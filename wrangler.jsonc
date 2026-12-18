@@ -2,5 +2,10 @@
   // Serves the static site in this folder. Files listed in .assetsignore are not published.
   "name": "hatimint-studio",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "hatimintstudio.com", "custom_domain": true },
+    { "pattern": "www.hatimintstudio.com", "custom_domain": true }
+  ],
   "assets": { "directory": ".", "not_found_handling": "404-page" }
 }
