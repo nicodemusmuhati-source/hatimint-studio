@@ -57,7 +57,7 @@
       ['Leaves the results to the achievement statements, without repeating them',!echo&&!/\[/.test(t)],
       ['Names the role you want next',has(/\b(I (now )?(seek|want|am looking|am seeking|aim|hope)|seeking|looking for|my next role|next step)\b/i)],
       ['Says how the new employer would gain',/\b(where (I|my)|so that|help\w*|contribut\w+|strengthen\w*|benefit\w*|support\w*|build\w*|develop\w*|serve\w*|give|raise|grow|bring|offer|improves?)\b/i.test(end)],
-      ['Is long enough to say something, and short enough to read',w>=60&&w<=200],
+      ['Is full enough to stand out, at 120 to 215 words',w>=120&&w<=215],
       ['Uses no worn-out phrases',!worn]].map(function(x){return{t:x[0],ok:!!x[1]}})}}
   // Figures an employer may doubt, so that each one can be checked before the CV is sent.
   function claims(t){t=String(t);var m,o=[];

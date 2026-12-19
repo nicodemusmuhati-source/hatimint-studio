@@ -18,7 +18,7 @@ async function free(env, system, user, tried) {
   }
   return null;
 }
-async function write(env, system, user) {
+export async function write(env, system, user) {
   const tried = [];
   if (env.ANTHROPIC_API_KEY) try { const j = parse(await claude(env, system, user)); if (j) return { result: j, by: 'Claude', tried } } catch (e) { tried.push(e.message) }
   if (env.AI) { const f = await free(env, system, user, tried); if (f) return { result: f.j, by: f.model, tried } }
