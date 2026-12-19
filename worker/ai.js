@@ -34,10 +34,3 @@ export async function ai(req, env, url) {
   if (r.result) return out(200, { result: r.result, by: r.by });
   return out(503, { error: r.tried.some(t => /neuron|allocation|limit|429/i.test(t)) ? 'limit' : 'busy' });
 }
-// Temporary check that the models answer. Removed after testing.
-export async function test(req, env) {
-  const u = new URL(req.url), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.searchParams.get('k') || '')))].map(x => x.toString(16).padStart(2, '0')).join('');
-  if (h !== 'ec6457ccbcedb3433e756d64db91409297d5024d05f43f93af36f48c1c2acb61') return new Response('Not found.', { status: 404 });
-  const t = Date.now(), r = await write(env, u.searchParams.get('s') || 'Answer only with JSON.', u.searchParams.get('u') || 'Return {"ok":true}');
-  return out(200, { ...r, ms: Date.now() - t });
-}
