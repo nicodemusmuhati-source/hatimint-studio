@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>CV maker | HatiMint</title>
+<link rel="icon" href="/careers/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="/careers/cv-maker/maker.css?v=1">
+<script src="/careers/ats-checker/engine.js?v=6" defer></script><script src="/careers/ats-checker/reader.js?v=2" defer></script><script src="/careers/cv-maker/designs.js?v=1" defer></script><script src="/careers/cv-maker/write.js?v=1" defer></script><script src="/careers/cv-maker/maker.js?v=1" defer></script>
+</head>
+<body data-tab="edit">
+<header><a href="/careers/cv-maker/" aria-label="CV maker"><img src="/careers/img/wordmark.svg" width="478" height="90" alt="HatiMint"></a><nav aria-label="Tools"><a href="/careers/cv-maker/" aria-current="page">CV maker</a><a href="/careers/report/">Report maker</a><form method="post" action="/careers/report/sign-in"><input type="hidden" name="do" value="out"><button>Sign out</button></form></nav></header>
+<div id="bar"><label class="vh" for="who">Client</label><select id="who"></select><button type="button" id="new">New CV</button><span class="sp"></span><span id="sc" role="status"></span><button type="button" id="word">Word</button><button type="button" id="pdf" class="go">Download PDF</button></div>
+<div id="tabs" role="tablist" aria-label="Steps"><button role="tab" data-t="edit">Write</button><button role="tab" data-t="store">Designs</button><button role="tab" data-t="check">Check</button><button role="tab" data-t="view" class="ph">Preview</button></div>
+<p id="say" role="status" hidden></p>
+<main>
+<section id="edit" role="tabpanel" aria-label="Write"></section>
+<section id="store" role="tabpanel" aria-label="Designs"><h1>The HatiMint design store</h1><p>Choose a design and a colour. Your text stays the same, so you can change your mind at any time.</p><div id="cols" role="group" aria-label="Colour"></div><div class="pg"><label for="lim">Page limit</label><select id="lim"><option value="1">1 page</option><option value="2">2 pages</option><option value="3">3 pages</option><option value="0">No limit</option></select></div><ul id="shop"></ul></section>
+<section id="check" role="tabpanel" aria-label="Check"></section>
+<aside id="view" aria-label="Preview"><div id="pages"></div><p id="vs"></p></aside>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh"></h2><div id="db"></div></dialog>
+</body>
+</html>
