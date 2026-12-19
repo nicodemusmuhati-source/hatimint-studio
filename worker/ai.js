@@ -23,18 +23,23 @@ async function free(env, system, user, tried, small) {
 // Backups, tried in this order when the Cloudflare allowance is used up. Each one works as soon as its secret is set.
 // Every model has an allowance of its own. Left out on purpose: Gemini's free tier (people may read the text), NVIDIA and Cohere (no business use).
 const GROQ = 'https://api.groq.com/openai/v1/chat/completions', SAMBA = 'https://api.sambanova.ai/v1/chat/completions', ROUTER = 'https://openrouter.ai/api/v1/chat/completions', OVH = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', VERCEL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
+// These models can spend the whole answer thinking, so thinking is off.
+const CALM = { chat_template_kwargs: { enable_thinking: false } };
 export const BACKUPS = [
   { n: 'Vercel, Claude Haiku', key: 'AI_GATEWAY_API_KEY', url: VERCEL, model: 'anthropic/claude-haiku-4.5' },
   { n: 'SambaNova, GPT-OSS 120B', key: 'SAMBANOVA_API_KEY', url: SAMBA, model: 'gpt-oss-120b' },
   { n: 'Groq, GPT-OSS 120B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-120b', room: 7800, more: { reasoning_effort: 'low' } },
-  { n: 'Groq, Qwen 3.8', key: 'GROQ_API_KEY', url: GROQ, model: 'qwen/qwen3.8-27b', room: 7800 },
-  { n: 'OpenRouter, Qwen 3.8', key: 'OPENROUTER_API_KEY', url: ROUTER, model: 'qwen/qwen3.8-27b:free', more: { provider: { data_collection: 'deny' } } },
+  { n: 'Groq, Qwen 3.8', key: 'GROQ_API_KEY', url: GROQ, model: 'qwen/qwen3.8-27b', room: 7800, more: { reasoning_effort: 'none' } },
+  { n: 'OpenRouter, Qwen 3.8', key: 'OPENROUTER_API_KEY', url: ROUTER, model: 'qwen/qwen3.8-27b:free', more: { reasoning: { enabled: false }, provider: { data_collection: 'deny' } } },
   { n: 'SambaNova, Gemma 4', key: 'SAMBANOVA_API_KEY', url: SAMBA, model: 'gemma-4-31B-it' },
   { n: 'OpenRouter, Apodex', key: 'OPENROUTER_API_KEY', url: ROUTER, model: 'apodex/apodex-1.1-mini:free', more: { provider: { data_collection: 'deny' } } },
   { n: 'Groq, GPT-OSS 20B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-20b', room: 7800, more: { reasoning_effort: 'low' } },
   // OVHcloud (France) needs no key for two requests a minute for each model, and says it keeps and trains on nothing.
-  { n: 'OVHcloud, GPT-OSS 120B', url: OVH, model: 'gpt-oss-120b' },
-  { n: 'OVHcloud, Qwen 3.8', url: OVH, model: 'Qwen3.8-27B' },
+  { n: 'OVHcloud, Qwen 3.5 397B', url: OVH, model: 'Qwen3.5-397B-A17B', more: CALM },
+  { n: 'OVHcloud, DeepSeek V4.1 Flash', url: OVH, model: 'DeepSeek-V4.1-Flash-1017', more: CALM },
+  { n: 'OVHcloud, GPT-OSS 120B', url: OVH, model: 'gpt-oss-120b', more: { reasoning_effort: 'low' } },
+  { n: 'OVHcloud, Qwen 3.8', url: OVH, model: 'Qwen3.8-27B', more: CALM },
+  { n: 'OVHcloud, Gemma 4', url: OVH, model: 'gemma-4-26b-a4b' },
   { n: 'Cerebras, GPT-OSS 120B', key: 'CEREBRAS_API_KEY', url: 'https://api.cerebras.ai/v1/chat/completions', model: 'gpt-oss-120b' },
   { n: 'Scaleway, GPT-OSS 120B', key: 'SCALEWAY_API_KEY', url: 'https://api.scaleway.ai/v1/chat/completions', model: 'gpt-oss-120b' },
   { n: 'Baseten, GPT-OSS 120B', key: 'BASETEN_API_KEY', url: 'https://inference.baseten.co/v1/chat/completions', model: 'openai/gpt-oss-120b' },
