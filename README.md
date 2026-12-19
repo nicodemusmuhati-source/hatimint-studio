@@ -16,7 +16,7 @@ The pages under `/careers/` are written in `tools/careers.py` and built by the s
 `careers/ats-checker/engine.js` holds the checks and scores, `ats.js` the page. Files are read in the browser and never uploaded. `lib/` holds pdf.js (Apache 2.0) and mammoth (BSD).
 
 ## CV maker
-`/careers/cv-maker/` (same sign-in) writes and designs client CVs. `designs.js` is the design store (the first three designs are the defaults every client receives), `write.js` the requests to the writing help, `maker.js` the editor, `worker/ai.js` the writing help: Workers AI free allowance, or Claude when the `ANTHROPIC_API_KEY` secret is set. Drafts stay in the browser. `lib/` holds docx (MIT) and fonts (OFL).
+`/careers/cv-maker/` (same sign-in) writes and designs client CVs. `designs.js` is the design store (the first three designs are the defaults every client receives), `write.js` the requests to the writing help, `maker.js` the editor, `worker/ai.js` the writing help: Workers AI free allowance, or Claude when the `ANTHROPIC_API_KEY` secret is set. Every design can be shown as two columns, one column or plain ATS, split into pages or as one long page (`d.format`, `d.flow`). The Edit tab takes change requests in plain words (`HMASK.change`), the Cover letter tab writes a letter, and the Check tab makes the premium report by opening `/careers/report/` in a hidden frame and calling `HMREPORT`. Drafts stay in the browser. `lib/` holds docx (MIT) and fonts (OFL).
 
 ## Client reports
 `/careers/report/` makes premium reports as PDFs. `worker/report.js` signs in with a code emailed to the `INBOX` address. Client files stay on the device, and the job description is checked line by line in `report.js`, and `download.js` makes the PDF there with pdfmake (MIT).

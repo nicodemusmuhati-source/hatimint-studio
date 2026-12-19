@@ -70,7 +70,7 @@
   function change(b){
     if(!wish.trim()){say('Type at least one change first.');return $('wish').focus()}
     var back=JSON.parse(JSON.stringify(d)),src=(d.src||'')+'\n'+wish+'\n'+JSON.stringify(Object.assign({},d,{photo:''})),id=all.cur;say('Making your changes. This can take a minute or two…');
-    run(HMASK.change(ready(),wish.trim(),d.src,HMCV.store.map(function(s){return s.id+' ('+s.n+')'}).join(', ')),b,function(j){
+    run(HMASK.change(ready(),wish.trim(),d.src,HMCV.store.map(function(s){return s.id+(s.id===s.n.toLowerCase()?'':' ('+s.n+')')}).join(', ')),b,function(j){
       if(all.cur!==id)return say('You opened another CV, so the changes were not made.');
       var x=Object.assign({},d),n=0;
       ['name','role','city','phone','email','link','summary'].forEach(function(k){if(typeof j[k]==='string'){x[k]=j[k];n++}});
@@ -78,7 +78,7 @@
       if(Array.isArray(j.jobs)&&j.jobs.length){x.jobs=j.jobs.map(function(q){var o=d.jobs.filter(function(y){return y.o===q.o&&y.f===q.f})[0]||{};return Object.assign({},o,q)});n++}
       if(Array.isArray(j.refs)){x.refl=j.refs;x.refs='';n++}else if(typeof j.refs==='string'){x.refs=j.refs;x.refl=[];n++}
       if(j.letter&&typeof j.letter==='object'){x.letter=Object.assign({},d.letter,j.letter);if(Array.isArray(x.letter.body))x.letter.body=x.letter.body.join('\n\n');n++}
-      var k=j.look;if(k&&typeof k==='object'){if(HMCV.store.some(function(s){return s.id===k.design})){if(k.design!==d.design)x.colour='';x.design=k.design;n++}if(/^(two|one|ats)$/.test(k.format)){x.format=k.format;n++}if(/^(split|long)$/.test(k.pages)){x.flow=k.pages==='long'?'long':'';n++}if([0,1,2,3].indexOf(+k.limit)>=0&&k.limit!==''&&k.limit!=null)x.limit=+k.limit}
+      var k=j.look;if(k&&typeof k==='object'){var w=String(k.design||'').toLowerCase(),z=w&&HMCV.store.filter(function(s){return w===s.id||w===s.n.toLowerCase()||w.indexOf(s.id+' (')===0})[0];if(z){if(z.id!==d.design)x.colour='';x.design=z.id;n++}if(/^(two|one|ats)$/.test(k.format)&&/column|\bats\b|plain/i.test(wish)){x.format=k.format;n++}if(/^(split|long)$/.test(k.pages)){x.flow=k.pages==='long'?'long':'';n++}if([0,1,2,3].indexOf(+k.limit)>=0&&k.limit!==''&&k.limit!=null)x.limit=+k.limit}
       var no=str(j.not),done=str(j.done);if(!n){did={id:all.cur,done:[],not:no.length?no:['Nothing was changed. Try saying it in another way.']};draw();return say('Nothing was changed. See the note under your requests.')}
       d=all.cvs[all.cur]=fill(x);d.notes=(d.notes+'\n\n'+wish.trim()).trim().slice(-6000);
       var nn=newNumbers(src);if(nn.length)no.push('Please check these numbers, which were not in the CV or your requests: '+nn.join(', '));
@@ -86,12 +86,13 @@
   // Missing facts and questions, answered in one place.
   function finish(){
     var g=gaps(),q=HMCV.clean(d.ask);if(!g.length&&!q.length)return'';var box=el('div',{className:'ask'},[el('h2',{},'Finish the CV'),el('p',{className:'hint'},'Ask the client for these facts. Type in only what is true and can be proved, and leave the rest empty.')]),G=[],Q=[];
-    var where=function(x){var t=[d.summary].concat(d.jobs.map(function(j){return j.b.join('\n')}),d.projects.map(function(p){return p.d})).join('\n').split('\n').filter(function(l){return l.indexOf(x)>=0})[0]||'';return t};
-    g.forEach(function(x){var f=field(x.slice(1,-1).replace(/^./,function(c){return c.toUpperCase()}),'',function(){});G.push([x,f.querySelector('input')]);f.append(el('p',{className:'hint'},where(x)));box.append(f)});
+    // One box for each place, since "number of learners" can mean a different number in every statement.
+    var slot=function(text,put){(text.match(/\[[^\]]+\]/g)||[]).filter(function(x,i,l){return l.indexOf(x)===i}).forEach(function(x){var f=field(x.slice(1,-1).replace(/^./,function(c){return c.toUpperCase()}),'',function(){});G.push([x,f.querySelector('input'),put]);f.append(el('p',{className:'hint'},text));box.append(f)})};
+    slot(d.summary,function(fn){d.summary=fn(d.summary)});d.jobs.forEach(function(j){j.b.forEach(function(t,i){slot(t,function(fn){j.b[i]=fn(j.b[i])})})});d.projects.forEach(function(p){slot(p.d,function(fn){p.d=fn(p.d)})});
     q.forEach(function(x){var f=field(x,'',function(){});Q.push([x,f.querySelector('input')]);box.append(f)});
     f2();function f2(){box.append(el('div',{className:'row'},[btn('Put these in',function(e){use(e.target)},'go'),g.length?btn('Remove what is still missing',function(e){strip(e.target)},'tx'):null,q.length?btn('Clear the questions',function(){d.ask=[];draw();touch()},'tx'):null]))}
     function each(fn){d.summary=fn(d.summary);d.jobs.forEach(function(j){j.b=j.b.map(fn)});d.projects.forEach(function(p){p.d=fn(p.d)})}
-    function use(b){var n=0;G.forEach(function(a){var v=a[1].value.trim();if(v){n++;each(function(t){return t.split(a[0]).join(v)})}});var an=Q.filter(function(a){return a[1].value.trim()}).map(function(a){return'Question: '+a[0]+'\nAnswer: '+a[1].value.trim()});
+    function use(b){var n=0;G.forEach(function(a){var v=a[1].value.trim();if(v){n++;a[2](function(t){return t.split(a[0]).join(v)})}});var an=Q.filter(function(a){return a[1].value.trim()}).map(function(a){return'Question: '+a[0]+'\nAnswer: '+a[1].value.trim()});
       if(!n&&!an.length)return say('Type at least one answer first.');if(!an.length){draw();touch();return say('Done. The numbers are in the CV.')}
       d.notes=(d.notes+'\n\n'+an.join('\n')).trim();save();begin();improve(b,an.join('\n'))}
     async function strip(b){var old=b.textContent;b.disabled=true;b.textContent='Rewriting…';var L=[];each(function(t){if(/\[[^\]]+\]/.test(t)&&L.indexOf(t)<0)L.push(t);return t});for(var i=0;i<L.length;i++){var j=await quiet(HMASK.drop(L[i]));if(j&&j.text)each(function(t){return t===L[i]?HMCV.tidy(j.text):t})}b.textContent=old;b.disabled=false;draw();touch();say('The statements now read without the missing facts. Please check them.')}
@@ -222,7 +223,7 @@
     run(HMASK.read(t),b,function(j){var keep={design:d.design,colour:d.colour,limit:d.limit,jd:d.jd,target:d.target,notes:d.notes,photo:d.photo,extra:d.extra,format:d.format,flow:d.flow,src:t.slice(0,16000),first:first},nx=fill(Object.assign({},j,keep)),bmp=im;
       if(HMCV.has(d.name)&&d.name.trim().toLowerCase()!==nx.name.trim().toLowerCase()){all.cur='c'+Date.now()}d=all.cvs[all.cur]=nx;im=bmp;save();$('q1').value='';fresh();step('Step 3 of 3: writing the CV. This can take a minute…');setTimeout(function(){whole(b)},50)})});
   function quiet(q){return own()?Promise.resolve(null):fetch('/careers/cv-maker/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)}).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.result}).catch(function(){return null})}
-  function take(j){if(j.role&&!/undefined/.test(j.role))d.role=String(j.role);if(j.summary)d.summary=HMCV.tidy(j.summary);if(str(j.skills).length)d.skills=str(j.skills);(Array.isArray(j.jobs)?j.jobs:[]).forEach(function(q,i){if(d.jobs[i]&&q&&str(q.b).length)d.jobs[i].b=str(q.b)});if(Array.isArray(j.projects)&&HMCV.has(d.projects))d.projects=fill({projects:j.projects}).projects;d.ask=str(j.questions);all.cvs[all.cur]=d=fill(d)}
+  function take(j){if(j.role&&!/undefined/.test(j.role))d.role=String(j.role);if(j.summary)d.summary=HMCV.tidy(j.summary);if(str(j.skills).length)d.skills=str(j.skills);(Array.isArray(j.jobs)?j.jobs:[]).forEach(function(q,i){if(d.jobs[i]&&q&&str(q.b).length)d.jobs[i].b=str(q.b)});if(Array.isArray(j.projects)&&HMCV.has(d.projects))d.projects=fill({projects:j.projects}).projects;d.ask=str(j.questions);if(gaps().length>2)d.ask=d.ask.filter(function(q){return!/^how many/i.test(q)});all.cvs[all.cur]=d=fill(d)}
   var ready=function(){var o=Object.assign({},d);o.years=years();return o};
   function finished(before,src,t){var nn=newNumbers(src);if(nn.length)d.ask.unshift('These numbers were not in the original CV. Are they right? '+nn.join(', '));step('');fresh();show('cv');tab('cv');scrollTo(0,0);var u=btn('Undo',function(){d=all.cvs[all.cur]=before;fresh();say('')},'tx');say(t+' ');$('say').append(u)}
   // Writer, then editor, then the cover letter when there is a job description.
