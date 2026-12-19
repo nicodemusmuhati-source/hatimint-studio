@@ -31,3 +31,4 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 @media(max-width:700px){#fb{padding:6px 8px;gap:6px}#fd{flex:1}.fz{order:3;width:100%;margin:0}.fz button{flex:1;padding:0 6px}#fv{padding:10px}}
 #fv.row{flex-flow:row wrap;justify-content:center;align-content:safe center}
 #fd button{white-space:nowrap;flex:1 0 auto}
+@media(max-width:700px){#fmt{flex-wrap:wrap;border-radius:22px}#fmt button{flex:1 1 48%}#fmt button:nth-child(3){border-left:0}#fmt button:nth-child(n+3){border-top:2px solid var(--t)}}

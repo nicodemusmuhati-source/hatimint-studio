@@ -11,8 +11,10 @@
       d.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li').forEach(function(n){if(n.matches('li')){var c=n.cloneNode(true);c.querySelectorAll('ul,ol').forEach(function(q){q.remove()});L.push('• '+c.textContent.trim())}else if(!n.closest('li'))n.textContent.split('\n').forEach(function(q){L.push(q)})});
       return{lines:L,tables:d.querySelectorAll('table').length}}
     var P=await import(LIB+'pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.mjs';
-    var doc=await P.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,out={lines:[],columns:false,pages:doc.numPages};
-    for(var i=1;i<=Math.min(doc.numPages,12);i++){var p=await doc.getPage(i),r=HMATS.pdfPage((await p.getTextContent()).items,p.view[2]-p.view[0]);out.lines=out.lines.concat(r.lines,['']);out.columns=out.columns||r.columns;if(i===1)out.big=r.big}
+    var doc=await P.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,out={lines:[],columns:false,pages:doc.numPages},G=[];
+    for(var i=1;i<=Math.min(doc.numPages,12);i++){var p=await doc.getPage(i),r=HMATS.pdfPage((await p.getTextContent()).items,p.view[2]-p.view[0]);out.lines=out.lines.concat(r.lines,['']);G.push(r);out.columns=out.columns||r.columns;if(i===1)out.big=r.big}
+    // With side-by-side columns, the writing is judged in the order a person reads it: the main column of every page, then the other.
+    if(out.columns){var cut=0,A=[],B=[];G.forEach(function(r){cut=r.cut||cut;if(!cut){var f=G.filter(function(q){return q.cut})[0];cut=f.cut}var q=r.split(cut);A=A.concat(q.main,['']);B=B.concat(q.side,[''])});out.flow=A.concat(B)}
     doc.destroy();return out}
   window.HMREAD=read;
   // A job description chosen as a file: its text goes into the advert box, where it can be checked and edited.

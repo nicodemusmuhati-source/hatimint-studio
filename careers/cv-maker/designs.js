@@ -141,6 +141,16 @@
       var lab=function(x){if(!x.length)return[];var h=x[0].stack[0],t=h.stack?h.stack[0]:h;t.fontSize=z(8.8);delete t.margin;return[{canvas:[{type:'line',x1:0,y1:0,x2:full,y2:0,lineWidth:.6,lineColor:A}],margin:[0,0,0,z(7)]},{unbreakable:true,columns:[{width:100,stack:[t]},{width:'*',stack:[x[0].stack[1]]}],columnGap:12}].concat(x.slice(1).map(function(y){return y.text===''?y:{columns:[{width:100,text:''},{width:'*',stack:[y]}],columnGap:12}}))};
       var parts=function(x){var o=[],c=[];x.forEach(function(y){c.push(y);if(y.text===''&&y.margin[3]===gap){o.push(c);c=[]}});if(c.length)o.push(c);return flat(o.map(lab))};
       top.pop();content=top.concat([{text:'',fontSize:.1,margin:[0,0,0,z(11)]}],parts(S.summary),parts(S.skills),parts(S.jobs),parts(S.projects),parts(S.edu),parts(S.extra),parts(S.vol),parts(S.refs))}
+    else if(D.safe){
+      // Two columns that every reader can follow: short items stand side by side, and the experience always runs the full width,
+      // so no text from another column can be mixed into an achievement.
+      var gw=24,lw=full-196-gw,hw=(full-gw)/2,cell=function(l,r,wl,wr,tint){while(l.length&&l[l.length-1].text==='')l.pop();while(r.length&&r[r.length-1].text==='')r.pop();if(!l.length||!r.length)return l.concat(r,[{text:'',fontSize:.1,margin:[0,0,0,gap]}]);
+        return[{table:{dontBreakRows:true,widths:[wl,wr],body:[[{stack:l,margin:[0,tint?z(7):0,gw-10,0]},{stack:r,fillColor:tint?T2:undefined,margin:tint?[12,z(8),8,z(8)]:[0,0,0,0]}]]},layout:{defaultBorder:false,paddingLeft:function(){return 0},paddingRight:function(){return 0},paddingTop:function(){return 0},paddingBottom:function(){return 0}},margin:[0,0,0,gap+z(tint?4:0)]}]};
+      var sk=has(d.skills)?sec('Core Skills',lines(d.skills),180,1):[],su=has(d.summary)?sec('Professional Summary',[{text:d.summary.trim()}],lw):[];
+      var ed=eduL.length?sec('Education',edu(1),hw-10):[],ex={};extra.forEach(function(x){ex[x[0]]=has(d[x[0]])?sec(x[1],x[0]==='tools'||x[0]==='langs'?[inl(d[x[0]])]:lines(d[x[0]]),hw):[]});var named=(d.refl||[]).some(function(r){return r&&r.n}),rf=named?[]:sec('References',people(1),hw-10);
+      // Side by side only when the two are about the same height. Otherwise each takes the full width, so no page is left half empty.
+      var pair=has(d.skills)&&has(d.summary)&&d.skills.length<=Math.max(6,Math.ceil(d.summary.length/46)+2);
+      content=top.concat(pair?cell(su,sk,'*',196,1):S.summary.concat(S.skills),S.jobs,S.projects,S.vol,cell(ed.concat(ex.langs,rf),ex.certs.concat(ex.tools,ex.awards),'*',hw),named?S.refs:[])}
     else{var body=D.edu?[S.summary,S.edu,S.jobs,S.projects,S.skills,S.extra,S.vol,S.refs]:[S.summary,S.skills,S.jobs,S.projects,S.edu,S.extra,S.vol,S.refs];content=top.concat(flat(body))}
     while(content.length&&content[content.length-1].text==='')content.pop();
     // Marks the end of the text, so that one long page can be cut to the right length.
@@ -158,8 +168,8 @@
   var rounds={};
   function round(u){return rounds[u.length+u.slice(-60)]||(rounds[u.length+u.slice(-60)]=new Promise(function(a){var m=new Image();m.onload=function(){var c=document.createElement('canvas'),x;c.width=c.height=360;x=c.getContext('2d');x.beginPath();x.arc(180,180,179,0,7);x.clip();x.drawImage(m,0,0,360,360);a(c.toDataURL('image/png'))};m.onerror=function(){a('')};m.src=u}))}
   // The same design as two columns, one column, or plain text for ATS.
-  var kind=function(D){return D.ats?'ats':D.k==='side'?'two':'one'};
-  function shape(D,f){if(!f||f===kind(D))return D;if(f==='ats')return STORE.filter(function(x){return x.ats})[0];if(D.ats)return STORE.filter(function(x){return x.id===(f==='two'?'horizon':'meridian')})[0];
+  var kind=function(D){return D.safe?'safe':D.ats?'ats':D.k==='side'?'two':'one'};
+  function shape(D,f){if(!f||f===kind(D))return D;if(f==='ats')return STORE.filter(function(x){return x.ats})[0];if(f==='safe')return Object.assign({},D.ats?shape(STORE.filter(function(x){return x.id==='horizon'})[0],'one'):shape(D,'one'),{k:'one',safe:1,grid:0,edu:0,box:0,frame:0,h:D.h==='none'?'rule':D.h});if(D.ats)return STORE.filter(function(x){return x.id===(f==='two'?'horizon':'meridian')})[0];
     if(f==='one')return Object.assign({},D,{k:'one',head:D.mono?'left':D.head,mono:0,line:0,chips:0,tags:0});return Object.assign({},D,{k:'side',side:'right',box:0,edu:0,grid:0,frame:0,h:D.h==='none'||D.h==='twin'?'rule':D.h})}
   // Figures between single angle marks are estimates the client has not confirmed. They are always shown highlighted, never as plain facts.
   var MK=/\u2039[^\u203a]*\u203a/,bare=function(t){return String(t==null?'':t).replace(/[\u2039\u203a]/g,'')};
