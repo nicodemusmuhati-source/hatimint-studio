@@ -42,8 +42,9 @@
   // A number that measures something. "Grade 9", "Form 3" and "2025" are names, not measures.
   var counts=function(t){t=String(t).replace(/\b(grades?|forms?|years?|class(es)?|levels?|stages?|phases?|units?|paper)\s+\d+(\s*(-|–|,|&|and|to)\s*(and\s+)?\d+)*/gi,' ').replace(/\b(19|20)\d\d\b/g,' ');return/\d|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|half|halved|doubled|doubling|tripled|tripling|zero|hundred|thousand|million)\b/i.test(t)};
   // What a strong professional summary contains.
-  function summary(t,role){
-    t=String(t||'').replace(/\s+/g,' ').trim();var w=t?t.split(' ').length:0,first=(t.match(/^.*?[.!?](?=\s|$)/)||[t])[0],has=function(r){return r.test(t)},rw=String(role||'').toLowerCase().split(/[^a-z]+/).filter(function(x){return x.length>4}),rest=t.replace(/\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\+?[ -](years?|months?)/gi,' ');
+  function summary(t,role,lines){
+    t=String(t||'').replace(/\s+/g,' ').trim();var w=t?t.split(' ').length:0,first=(t.match(/^.*?[.!?](?=\s|$)/)||[t])[0],has=function(r){return r.test(t)},rw=String(role||'').toLowerCase().split(/[^a-z]+/).filter(function(x){return x.length>4}),sents=t.match(/[^.!?]+[.!?]+/g)||[t],end=sents.slice(-2).join(' '),K=function(x){return terms(x).map(function(y){return y.k})},L=(lines||[]).map(K),
+      echo=sents.some(function(x){var a=K(x);return a.length>3&&L.some(function(b){var c=a.filter(function(y){return b.indexOf(y)>=0}).length;return c>3&&c/Math.min(a.length,b.length)>=.55})})||(t.match(/\d[\d.,]*\s?%/g)||[]).some(function(n){return(lines||[]).some(function(x){return x.indexOf(n)>=0})});
     var worn=t.match(/\b(passionate|hard-?working|team player|results?-(driven|oriented)|dynamic|self-motivated|go-getter|detail-oriented|proven track record|think outside the box|leverag\w+|tech-savvy|highly motivated|seasoned)\b/i);
     return{words:w,worn:worn?worn[0]:'',checks:!w?[]:[
       ['Says who you are in the first sentence',(rw.some(function(x){return first.toLowerCase().indexOf(x.slice(0,6))>=0})||/\b(teacher|nurse|engineer|manager|accountant|officer|developer|coach|graduate|specialist|consultant|assistant|driver|chef|technician|analyst|designer|lecturer|administrator|director|lead|head|professional)\b/i.test(first))],
@@ -53,8 +54,9 @@
       ['Holds a clear belief or philosophy',has(/\b(I (now |still |have come to )?believe|belief|philosophy|conviction|convinced|principle)\b/i)],
       ['Shows how that belief grew',has(/\b(began|started|early in|at first|as a graduate|once (thought|believed|measured)|used to|I thought|over time|grew|has grown|taught me|shaped|changed my|widened|deepened|learned that|showed me|shown me)\b/i)],
       ['Shows that you are still learning',has(/\b(evolv\w+|still (learning|growing|taking shape)|continues? to|keeps? (growing|evolving|learning)|keep (learning|testing|refining)|is still|my thinking)\b/i)],
-      ['Proves it with a real result or number',counts(rest)&&!/\[/.test(rest)],
+      ['Leaves the results to the achievement statements, without repeating them',!echo&&!/\[/.test(t)],
       ['Names the role you want next',has(/\b(I (now )?(seek|want|am looking|am seeking|aim|hope)|seeking|looking for|my next role|next step)\b/i)],
+      ['Says how the new employer would gain',/\b(where (I|my)|so that|help\w*|contribut\w+|strengthen\w*|benefit\w*|support\w*|build\w*|develop\w*|serve\w*|give|raise|grow|bring|offer|improves?)\b/i.test(end)],
       ['Is long enough to say something, and short enough to read',w>=60&&w<=200],
       ['Uses no worn-out phrases',!worn]].map(function(x){return{t:x[0],ok:!!x[1]}})}}
   // Figures an employer may doubt, so that each one can be checked before the CV is sent.
