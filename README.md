@@ -23,3 +23,10 @@ The form emails the request and keeps a private copy in the `JOBS` Durable Objec
 
 ## Client reports
 `/careers/report/` makes premium reports as PDFs. `worker/report.js` signs in with a code emailed to the `INBOX` address. Client files stay on the device, and the job description is checked line by line in `report.js`, and `download.js` makes the PDF there with pdfmake (MIT).
+
+## Writing helpers and backups
+- Order: Claude API key (`ANTHROPIC_API_KEY`, if set), Cloudflare Workers AI, the backups in `worker/ai.js`, then the one-paste route with the user's own Claude account.
+- Backups switch on when their secret is set in Cloudflare: `SAMBANOVA_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`. Never put a key in this repository.
+- The client's name, email and phone are hidden before a request goes to a backup.
+- "Test the backup helpers" under Start sends one tiny request to each.
+- Cover letters: rules are `LETTER` in `write.js`, and `faults()` in `maker.js` sends a weak letter back once.
