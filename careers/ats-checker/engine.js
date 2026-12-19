@@ -39,6 +39,31 @@
   }
   var FLAT={};'professional summary,professional profile,career summary,executive summary,personal statement,summary,profile,about me,professional experience,work experience,teaching experience,experience,employment history,career history,education,education and training,academic background,qualifications,core skills,key skills,technical skills,skills,core competencies,key competencies,competencies,expertise,certifications,certificates,training,professional training,professional development,licences,languages,references,referees,key projects,selected projects,projects,awards,awards and memberships,awards and publications,achievements,volunteering,volunteering and community service,volunteer experience,interests,hobbies,contact,software,digital tools'.split(',').forEach(function(h){for(var i=0;i<SECT.length;i++)if(SECT[i][2].test(h)){FLAT[h.replace(/ /g,'')]=SECT[i][0];break}});
   function heading(l){var t=l.replace(/[:•|_]+/g,' ').replace(/\s+/g,' ').trim(),c=t;if(!t||t.length>80)return null;var fl=t.toLowerCase().replace(/&/g,'and').replace(/ /g,'');if(FLAT[fl])return FLAT[fl];if(t.length>48||t.split(' ').length>6)return null;c=c.toLowerCase();for(var i=0;i<SECT.length;i++)if(SECT[i][2].test(c))return SECT[i][0];return null}
+  // A number that measures something. "Grade 9", "Form 3" and "2025" are names, not measures.
+  var counts=function(t){t=String(t).replace(/\b(grades?|forms?|years?|class(es)?|levels?|stages?|phases?|units?|paper)\s+\d+(\s*(-|–|,|&|and|to)\s*(and\s+)?\d+)*/gi,' ').replace(/\b(19|20)\d\d\b/g,' ');return/\d|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|half|halved|doubled|doubling|tripled|tripling|zero|hundred|thousand|million)\b/i.test(t)};
+  // What a strong professional summary contains.
+  function summary(t,role){
+    t=String(t||'').replace(/\s+/g,' ').trim();var w=t?t.split(' ').length:0,first=(t.match(/^.*?[.!?](?=\s|$)/)||[t])[0],has=function(r){return r.test(t)},rw=String(role||'').toLowerCase().split(/[^a-z]+/).filter(function(x){return x.length>4}),rest=t.replace(/\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\+?[ -](years?|months?)/gi,' ');
+    var worn=t.match(/\b(passionate|hard-?working|team player|results?-(driven|oriented)|dynamic|self-motivated|go-getter|detail-oriented|proven track record|think outside the box|leverag\w+|tech-savvy|highly motivated|seasoned)\b/i);
+    return{words:w,worn:worn?worn[0]:'',checks:!w?[]:[
+      ['Says who you are in the first sentence',(rw.some(function(x){return first.toLowerCase().indexOf(x.slice(0,6))>=0})||/\b(teacher|nurse|engineer|manager|accountant|officer|developer|coach|graduate|specialist|consultant|assistant|driver|chef|technician|analyst|designer|lecturer|administrator|director|lead|head|professional)\b/i.test(first))],
+      ['Gives your years of experience',has(/\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\+?[ -](years?|months?)/i)],
+      ['Says what you bring',has(/\b(I (also )?(bring|offer|contribute|add|combine|build|create|help|lead|deliver|turn)|what I bring|bringing)\b/i)],
+      ['States what you value',has(/\b(I (also )?(value|care about|respect|put|protect|insist)|values?|integrity|honesty|fairness|respect|safety comes first|comes first)\b/i)],
+      ['Holds a clear belief or philosophy',has(/\b(I (now |still |have come to )?believe|belief|philosophy|conviction|convinced|principle)\b/i)],
+      ['Shows how that belief grew',has(/\b(began|started|early in|at first|as a graduate|once (thought|believed|measured)|used to|I thought|over time|grew|has grown|taught me|shaped|changed my|widened|deepened|learned that|showed me|shown me)\b/i)],
+      ['Shows that you are still learning',has(/\b(evolv\w+|still (learning|growing|taking shape)|continues? to|keeps? (growing|evolving|learning)|keep (learning|testing|refining)|is still|my thinking)\b/i)],
+      ['Proves it with a real result or number',counts(rest)&&!/\[/.test(rest)],
+      ['Names the role you want next',has(/\b(I (now )?(seek|want|am looking|am seeking|aim|hope)|seeking|looking for|my next role|next step)\b/i)],
+      ['Is long enough to say something, and short enough to read',w>=60&&w<=200],
+      ['Uses no worn-out phrases',!worn]].map(function(x){return{t:x[0],ok:!!x[1]}})}}
+  // Figures an employer may doubt, so that each one can be checked before the CV is sent.
+  function claims(t){t=String(t);var m,o=[];
+    if((m=t.match(/\b(\d{2,4}(?:\.\d+)?) ?(%|per ?cent)/g)))m.forEach(function(x){var n=parseFloat(x),up=/\b(increas|rais|lift|improv|grew|grow|boost|cut|reduc|lower|trim|slash|sav|elevat|expand)/i.test(t);if(n>=100&&up&&n>100)o.push('a change of '+n+'%');else if(n===100)o.push('100%');else if(up&&n>=50&&!/\bfrom\b/i.test(t))o.push('a change of '+n+'%')});
+    if(/\b(zero|no) (incidents?|errors?|complaints?|accidents?|absences?|losses)\b/i.test(t))o.push('a perfect record');
+    if(/\b(doubled|tripled|quadrupled|(three|four|five|ten)fold)\b/i.test(t))o.push('a result that doubled or more');
+    if(/\b(best|top|leading|number one|first ever|unmatched|unprecedented)\b.{0,30}\b(school|country|region|county|company|industry|team)\b/i.test(t))o.push('a claim to be the best');
+    return o}
   function analyse(doc,advert){
     var lines=doc.lines.map(function(l){return l.replace(/[\u00a0\u2000-\u200a]/g,' ').replace(/[\u200b\ufeff\u00ad]/g,'').replace(/\s+$/,'')}),text=lines.join('\n'),words=(text.match(/[A-Za-z0-9][\w’'&+#.-]*/g)||[]),wc=words.length,C=[];
     function add(g,ok,max,good,bad,fix){var v=ok===true?1:ok===false?0:Math.max(0,Math.min(1,ok));C.push({g:g,got:v*max,max:max,state:v>=.95?'ok':v>=.5?'part':'fix',t:v>=.95?good:bad,fix:v>=.95?'':fix,lost:(1-v)*max})}
@@ -81,7 +106,7 @@
     var mix=dr.filter(function(d){return d[1]||d[2]}).length;
     add('sections',dr.length>=2?(mix===dr.length||mix===0?(mix?true:.7):.6):dr.length?.6:0,5,'Your job dates are complete and easy to read.',dr.length?(mix?'Your job dates are written in different ways, or there are very few of them.':'Your jobs show years but not months.'):'No job dates were found.','Give every job a start and end date in one style, such as "Mar 2021 – Present".');
     // writing
-    var num=main.filter(function(x){return /\d|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|half|halved|doubled|doubling|tripled|tripling|zero|hundred|thousand|million)\b/i.test(x.t)}).length,vb=main.map(function(x){return VERB[(x.t.match(/^[A-Za-z-]+/)||[''])[0].toLowerCase()]||null}),good=vb.filter(function(v){return v&&!SOFT[v]}).length,cnt={};vb.forEach(function(v){if(v)cnt[v]=(cnt[v]||0)+1});
+    var num=main.filter(function(x){return counts(x.t)}).length,vb=main.map(function(x){return VERB[(x.t.match(/^[A-Za-z-]+/)||[''])[0].toLowerCase()]||null}),good=vb.filter(function(v){return v&&!SOFT[v]}).length,cnt={};vb.forEach(function(v){if(v)cnt[v]=(cnt[v]||0)+1});
     var rep=Object.keys(cnt).filter(function(v){return cnt[v]>2}),low=text.toLowerCase(),wk=WEAK.filter(function(w){return low.indexOf(w)>=0});
     if(N<3){add('writing',false,28,'','Very few achievement statements were found under your jobs.','Under each job, write three to six bullet points. Start each with a strong verb and say what changed because of your work.')}
     else{
@@ -96,7 +121,7 @@
     var G=[['read','Can software read it?'],['contact','Can they contact you?'],['sections','Are the parts labelled?'],['writing','Does the writing prove it?']].map(function(g){var c=C.filter(function(x){return x.g===g[0]}),a=0,b=0;c.forEach(function(x){a+=x.got;b+=x.max});return{id:g[0],t:g[1],pct:Math.round(a/b*100),items:c}}),W={read:.3,contact:.12,sections:.23,writing:.35},score=0;G.forEach(function(g){score+=g.pct*W[g.id]});
     if(G[3].pct<50)score=Math.min(score,64);if(wc<200)score=Math.min(score,55);
     var R={score:Math.round(score),groups:G,fixes:C.filter(function(c){return c.state!=='ok'}).sort(function(a,b){return b.lost-a.lost}),words:wc,pages:doc.pages,text:text,statements:N,found:{name:(function(){if(doc.big&&/^[^\d@,|·]+$/.test(doc.big)&&/^(\S+ ){1,4}\S+$/.test(doc.big)&&doc.big.length<60&&!heading(doc.big))return doc.big;var n=lines.filter(function(l){return l.trim()&&!heading(l)&&!/@|\d/.test(l)&&/^[^,|·]+$/.test(l)&&/^(\S+ ){1,4}\S+$/.test(l.trim())&&/\S{3,}/.test(l)})[0]||'';return n.length<60?n.trim():''})(),email:em&&em[0],phone:ph||null,sections:SECT.filter(function(s){return sec[s[0]]&&s[0]!=='other'}).map(function(s){return s[1]})}};
-    R.detail={by:by,exp:by.experience||[],verbs:cnt,statements:main.map(function(x,i){var w=x.t.split(/\s+/).length,l=x.t.toLowerCase();return{t:x.t,s:x.s,number:/\d|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|half|halved|doubled|doubling|tripled|tripling|zero|hundred|thousand|million)\b/i.test(x.t),verb:!!vb[i]&&!SOFT[vb[i]],soft:!!vb[i]&&!!SOFT[vb[i]],weak:WEAK.filter(function(q){return l.indexOf(q)>=0}),words:w}})};
+    R.detail={by:by,exp:by.experience||[],verbs:cnt,statements:main.map(function(x,i){var w=x.t.split(/\s+/).length,l=x.t.toLowerCase();return{t:x.t,s:x.s,number:counts(x.t),verb:!!vb[i]&&!SOFT[vb[i]],soft:!!vb[i]&&!!SOFT[vb[i]],weak:WEAK.filter(function(q){return l.indexOf(q)>=0}),words:w}})};
     if(advert&&advert.trim().split(/\s+/).length>=15){var ks=keywords(advert),cs=stems(text),hit=[],miss=[];ks.forEach(function(k){(cs.indexOf(stems(k))>=0?hit:miss).push(k)});if(ks.length>=4)var as=stems(advert),cnt2=function(t,k){var q=stems(k).trim(),c=0,i=-1;while((i=t.indexOf(' '+q+' ',i+1))>=0)c++;return c};R.match={rows:ks.map(function(k){return{t:k,ad:Math.max(1,cnt2(as,k)),cv:cnt2(cs,k)}}),pct:Math.round(hit.length/ks.length*100),hit:hit,miss:miss}}
     return R;
   }
@@ -113,6 +138,6 @@
   }
     // The meaningful words of a piece of text, shortened so that "managing" and "managed" match.
   function terms(t){var o=[],s={};norm(t).trim().split(/[ \/]/).forEach(function(w){w=w.replace(/^[.\-&]+/,'');if(w.length<3||STOP[w]||/^\d+$/.test(w))return;var k=stem(w);if(!s[k]){s[k]=1;o.push({w:w,k:k,v:VERB[w]!==undefined||/ing$/.test(w)&&(VERB[w.slice(0,-3)]!==undefined||VERB[w.slice(0,-3)+'e']!==undefined)})}});return o}
-  var api={terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
+  var api={counts:counts,summary:summary,claims:claims,terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HMATS=api;
 })(this);
