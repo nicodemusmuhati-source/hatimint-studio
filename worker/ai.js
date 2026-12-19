@@ -22,8 +22,8 @@ async function free(env, system, user, tried, small) {
 }
 // Backups, tried in this order when the Cloudflare allowance is used up. Each one works as soon as its secret is set.
 // Every model has an allowance of its own. Left out on purpose: Gemini's free tier (people may read the text), NVIDIA and Cohere (no business use).
-const GROQ = 'https://api.groq.com/openai/v1/chat/completions', SAMBA = 'https://api.sambanova.ai/v1/chat/completions', ROUTER = 'https://openrouter.ai/api/v1/chat/completions', VERCEL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
-const BACKUPS = [
+const GROQ = 'https://api.groq.com/openai/v1/chat/completions', SAMBA = 'https://api.sambanova.ai/v1/chat/completions', ROUTER = 'https://openrouter.ai/api/v1/chat/completions', OVH = 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', VERCEL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
+export const BACKUPS = [
   { n: 'Vercel, Claude Haiku', key: 'AI_GATEWAY_API_KEY', url: VERCEL, model: 'anthropic/claude-haiku-4.5' },
   { n: 'SambaNova, GPT-OSS 120B', key: 'SAMBANOVA_API_KEY', url: SAMBA, model: 'gpt-oss-120b' },
   { n: 'Groq, GPT-OSS 120B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-120b', room: 7800, more: { reasoning_effort: 'low' } },
@@ -32,6 +32,13 @@ const BACKUPS = [
   { n: 'SambaNova, Gemma 4', key: 'SAMBANOVA_API_KEY', url: SAMBA, model: 'gemma-4-31B-it' },
   { n: 'OpenRouter, Apodex', key: 'OPENROUTER_API_KEY', url: ROUTER, model: 'apodex/apodex-1.1-mini:free', more: { provider: { data_collection: 'deny' } } },
   { n: 'Groq, GPT-OSS 20B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-20b', room: 7800, more: { reasoning_effort: 'low' } },
+  // OVHcloud (France) needs no key for two requests a minute for each model, and says it keeps and trains on nothing.
+  { n: 'OVHcloud, GPT-OSS 120B', url: OVH, model: 'gpt-oss-120b' },
+  { n: 'OVHcloud, Qwen 3.8', url: OVH, model: 'Qwen3.8-27B' },
+  { n: 'Cerebras, GPT-OSS 120B', key: 'CEREBRAS_API_KEY', url: 'https://api.cerebras.ai/v1/chat/completions', model: 'gpt-oss-120b' },
+  { n: 'Scaleway, GPT-OSS 120B', key: 'SCALEWAY_API_KEY', url: 'https://api.scaleway.ai/v1/chat/completions', model: 'gpt-oss-120b' },
+  { n: 'Baseten, GPT-OSS 120B', key: 'BASETEN_API_KEY', url: 'https://inference.baseten.co/v1/chat/completions', model: 'openai/gpt-oss-120b' },
+  { n: 'Z.ai, GLM 4.7 Flash', key: 'ZAI_API_KEY', url: 'https://api.z.ai/api/paas/v4/chat/completions', model: 'glm-4.7-flash' },
   { n: 'Vercel, GPT-OSS 120B', key: 'AI_GATEWAY_API_KEY', url: VERCEL, model: 'openai/gpt-oss-120b' },
 ];
 // The client's name, email addresses and phone numbers never reach a backup. They are put back in the answer.
@@ -45,16 +52,16 @@ export function hide(text) {
   text = text.replace(/\+?\(?\d[\d ()-]{7,20}\d/g, x => { const n = x.replace(/\D/g, ''); return n.length < 9 || n.length > 15 || /(?:19|20)\d\d\s*-\s*(?:19|20)\d\d/.test(x) ? x : swap(x, '0000000' + String(100 + kept.length)) });
   return { text, show: t => kept.reduce((a, [token, real]) => a.split(token).join(real), t) };
 }
-async function backup(env, b, system, user, max) {
+export async function backup(env, b, system, user, max) {
   // Groq counts the request and the space for the answer against one small limit for each minute.
   const size = Math.ceil((system.length + user.length) / 3.8), room = b.room ? Math.min(max, b.room - size) : max;
   if (room < Math.min(max, 2000)) throw new Error('request too big for it');
-  const r = await fetch(b.url, { method: 'POST', signal: AbortSignal.timeout(100000), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env[b.key] }, body: JSON.stringify({ model: b.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: room, temperature: 0.5, ...b.more }) });
+  const r = await fetch(b.url, { method: 'POST', signal: AbortSignal.timeout(100000), headers: { 'content-type': 'application/json', ...(b.key ? { authorization: 'Bearer ' + env[b.key] } : {}) }, body: JSON.stringify({ model: b.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: room, temperature: 0.5, ...b.more }) });
   if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 160));
   return words(await r.json());
 }
 async function backups(env, system, user, tried) {
-  const list = BACKUPS.filter(b => env[b.key]); if (!list.length) return null;
+  const list = BACKUPS.filter(b => !b.key || env[b.key]); if (!list.length) return null;
   const h = hide(user);
   for (const b of list) try { const j = parse(h.show(await backup(env, b, system, h.text, 6000))); if (j) return { j, by: b.n }; tried.push(b.n + ': no JSON') } catch (e) { tried.push(b.n + ': ' + (e && e.message)) }
   return null;
@@ -62,7 +69,7 @@ async function backups(env, system, user, tried) {
 // One tiny request to each backup, so the person can see which ones work.
 async function test(env) {
   return Promise.all(BACKUPS.map(async b => {
-    if (!env[b.key]) return { n: b.n, key: b.key, state: 'off' };
+    if (b.key && !env[b.key]) return { n: b.n, key: b.key, state: 'off' };
     try { const t = await backup(env, b, 'Answer with one JSON object.', 'Return {"ok":true}', 300); return { n: b.n, key: b.key, state: 'works', empty: !t } } catch (e) { const m = String(e && e.message); return { n: b.n, key: b.key, state: /^(401|403)/.test(m) ? 'key' : /^429/.test(m) ? 'used' : 'down', why: m.slice(0, 120) } }
   }));
 }
