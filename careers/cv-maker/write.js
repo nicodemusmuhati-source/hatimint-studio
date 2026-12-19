@@ -29,6 +29,7 @@ STATEMENTS
 - No "I", "responsible for", "helped with", "various", "leveraged", "fostered", "ensuring" as filler, "team player", "hard-working", "results-driven" or "passionate".
 
 READERS
+- When there is a job description, it is the compass. It decides which facts come first, which statements get the most detail, which true skills are listed and in whose words, and what the headline and summary stress. Cover every essential requirement that the person truly meets, and ask about the ones the notes leave open. Never bend a fact to fit it.
 - The first reader skims in seconds, so the first statement of each job must be the one that wins the interview, and the first four words of each statement must carry weight. Never open with a date, a tool or "During".
 - Write to express, not to impress: specific rather than general, active rather than passive, exact rather than flowery. Cut every word that the meaning does not need.
 - One professional brand runs through the whole CV. The headline names it, the summary explains it, and the order of skills and statements proves it. Choose which facts to put first by asking what this employer needs.
@@ -63,8 +64,10 @@ Statements: "Orchestrated a 24-lesson swimming curriculum that brought 94% of Gr
   // The cover letter is an argument for one person in one job. The CV is attached, so the letter never retells it.
   var LETTER=`PURPOSE. The reader already has the CV. The letter makes the argument that the CV cannot: why this person, for this job, at this employer, and why that is a logical step for both sides. It tells the same story as the CV in a different way, and it is also a sample of the person's writing.
 
+THE JOB DESCRIPTION IS THE COMPASS. When there is one, it decides everything: which evidence to choose, what comes first, how much room each point gets, the technical terms, the level of formality and what the plan contains. Rank its needs by what is repeated, listed first, called essential or tied to the purpose of the job. Every paragraph must serve one of the top needs, and every essential requirement that the person meets must be visible somewhere in the letter. If these rules and an instruction in the job description about the application ever differ, follow the job description, except that nothing may be invented. Being guided by it is not the same as repeating it: answer it, do not quote it.
+
 PLAN FIRST, one sentence for each point:
-- need: the two or three things this employer needs most. Read beneath the duties: what would go wrong if they hired badly?
+- need: the three things this employer needs most, in order, and beside each the evidence that will answer it. Read beneath the duties: what would go wrong if they hired badly?
 - brand: who this person is at work: their field, the distinctive way they do it, and whom it serves. It must come from the pattern in the CV and be narrow enough that few others could say it.
 - claim: the one idea that will run through every paragraph.
 - proof: the two pieces of the person's work that best answer the two greatest needs, chosen for relevance and not for size.
@@ -118,7 +121,7 @@ Parts of letters for other people, to show that no two should sound alike:
 "Openness has a price, and I am willing to pay it. It means telling a director about an overspend in the week it happens. I hold my own work to the test I set for others: if I cannot explain a figure in a sentence, it is not ready to leave my desk."
 "I am applying to be your Clinic Administrator because I believe a patient decides whether to trust a clinic at the front desk, before seeing a doctor. I have spent four years learning what that first minute should sound like."`;
   var cut=function(s,n){s=String(s||'');return s.length>n?s.slice(0,n):s},KEYS=['name','role','target','summary','skills','jobs','projects','edu','certs','tools','awards','vol','langs'],slim=function(d){var o={};KEYS.forEach(function(k){if(HMCV.has(d[k]))o[k]=d[k]});return JSON.stringify(o)};
-  var extra=function(d){return(d.years?'\n\nYears of experience counted from the job dates: '+d.years+'. Use this figure, not any other.':'')+(HMCV.has(d.notes)?'\n\nExtra instructions and facts from HatiMint. Follow the instructions, and treat the facts as true:\n'+cut(d.notes,6000):'')+(HMCV.has(d.jd)?'\n\nJob description they are applying for:\n'+cut(d.jd,9000):'')};
+  var extra=function(d){return(d.years?'\n\nYears of experience counted from the job dates: '+d.years+'. Use this figure, not any other.':'')+(HMCV.has(d.notes)?'\n\nExtra instructions and facts from HatiMint. Follow the instructions, and treat the facts as true:\n'+cut(d.notes,6000):'')+(HMCV.has(d.jd)?'\n\nTHE JOB DESCRIPTION, which is the compass for every choice you make. Rank its needs, then let them decide what comes first and what gets the most room. Answer it truthfully, and never invent anything to fit it:\n'+cut(d.jd,9000):'')};
   var KEY='Keys: t = title, o = organisation, f = start date, to = end date, b = statements, d = description, y = year.',SHAPE='{"role":"a headline of two or three short terms separated by  | ","summary":"","skills":["14 to 16 skills"],"jobs":[{"b":["statements"]}],"projects":[{"t":"","d":""}],"questions":["up to 6"]}',
     SK='Skills: 14 to 16 core skills that the CV supports, each 1 to 4 words and under 32 characters, such as "Lesson Planning" or "Data Analysis". No brackets, and no skill that repeats another. Never list a skill only because the job asks for it.',
     ASK='Questions: up to 6 short questions for the client, each asking for one missing fact, number or result that would make the CV stronger, such as "What was the average Mathematics mark before and after you took the class?" Not interview questions.';
