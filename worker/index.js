@@ -1,7 +1,8 @@
 import { handle } from './cv.js';
 import { report, Login } from './report.js';
 import { Jobs } from './jobs.js';
-export { Login, Jobs };
+import { Clients } from './clients.js';
+export { Login, Jobs, Clients };
 export default {
   fetch: (req, env) => {
     const path = new URL(req.url).pathname;

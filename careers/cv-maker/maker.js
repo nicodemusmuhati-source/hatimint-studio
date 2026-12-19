@@ -29,7 +29,65 @@
     if(d.projects.some(function(p){return/\b(training|workshop|course|seminar|retooling)\b/i.test(p.t)}))o.push('A training course is listed as a project. It belongs under certificates and training.');
     return o}
   function load(){try{var x=JSON.parse(localStorage.getItem(K));if(x&&x.cvs)all=x}catch(e){}if(!all.cvs[all.cur]){var k=Object.keys(all.cvs)[0];if(k)all.cur=k;else{all.cur='c'+Date.now();all.cvs[all.cur]=blank()}}d=all.cvs[all.cur]=fill(all.cvs[all.cur])}
-  function save(){try{localStorage.setItem(K,JSON.stringify(all))}catch(e){say('This browser could not save the draft. Use "Back up this CV" before you close the page.')}}
+  function store(){localStorage.setItem(K,JSON.stringify(all))}
+  function save(){try{store()}catch(e){
+      // Full: drop working copies that are safe in the library, then try once more.
+      Object.keys(all.cvs).forEach(function(k){if(k!==all.cur&&SY[k]&&!dirty(k))delete all.cvs[k]});try{store()}catch(e){say('This browser is out of space. Your CV is still being saved in your client library.')}}
+    later(all.cur)}
+  // The client library. Every CV is saved on the website as you work, so it opens on any device.
+  var CL='/careers/cv-maker/clients',S='hm-sync',SY={},lib=null,tried=false,wait={},busy={};try{SY=JSON.parse(localStorage.getItem(S))||{}}catch(e){}
+  function mem(){try{localStorage.setItem(S,JSON.stringify(SY))}catch(e){}}
+  function sum(t){for(var h=5381,i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+t.length}
+  function empty(c){return !HMCV.has(c.name)&&!HMCV.has(c.jobs)&&!HMCV.has(c.summary)}
+  // The same CV always gives the same text, so opening one never counts as a change.
+  function norm(c){return JSON.stringify(fill(JSON.parse(JSON.stringify(c))))}
+  function dirty(k){var c=all.cvs[k];return !!c&&!empty(c)&&(!SY[k]||SY[k].h!==sum(norm(c)))}
+  function net(t){$('net').textContent=t||''}
+  function later(k){if(!dirty(k))return;net('Saving…');clearTimeout(wait[k]);wait[k]=setTimeout(function(){push(k)},2000)}
+  async function push(k){
+    clearTimeout(wait[k]);if(busy[k]){busy[k]=2;return}if(!dirty(k))return;busy[k]=1;var t=norm(all.cvs[k]),c=all.cvs[k];
+    try{var a=await fetch(CL+'/'+k+'?base='+(SY[k]?SY[k].v:0),{method:'PUT',headers:{'content-type':'application/json'},body:t});
+      if(a.status===401){net('Not saved. Please sign in again.');busy[k]=0;return}if(a.status===413){net('Not saved: this CV is too large. Try a smaller photo.');busy[k]=0;return}if(!a.ok)throw 0;
+      var j=await a.json();SY[k]={v:j.ver,h:sum(t)};mem();var row={id:k,name:c.name,role:c.role,email:c.email,phone:c.phone,job:c.job,at:j.at,ver:j.ver};if(lib){lib=[row].concat(lib.filter(function(x){return x.id!==k}));past()}net('Saved')}
+    catch(e){net('Not saved yet. Trying again…');wait[k]=setTimeout(function(){push(k)},15000);busy[k]=0;return}
+    var again=busy[k]===2||dirty(k);busy[k]=0;if(again)push(k)}
+  async function sync(){
+    tried=true;try{var a=await fetch(CL);if(!a.ok)throw 0;lib=await a.json()}catch(e){past();net('The client list could not be loaded.');return}
+    var on={};lib.forEach(function(x){on[x.id]=x});
+    for(var k of Object.keys(all.cvs)){var x=on[k];
+      if(x&&SY[k]&&x.ver>SY[k].v&&!dirty(k)){if(k===all.cur)await open1(k,true);else delete all.cvs[k]}
+      else if(!x&&SY[k]&&!dirty(k)){delete all.cvs[k];delete SY[k];mem()}
+      else if(dirty(k)){if(!x)delete SY[k];push(k)}}
+    try{store()}catch(e){}if(!all.cvs[all.cur]){im=null;load();fresh()}
+    past();who()}
+  // Opens a CV from the library, or the working copy when that is up to date.
+  async function open1(k,stay){
+    var x=(lib||[]).filter(function(q){return q.id===k})[0],here=all.cvs[k];
+    if(!here||x&&!dirty(k)&&(!SY[k]||x.ver>SY[k].v)){say('Opening…');try{var a=await fetch(CL+'/'+k);if(!a.ok)throw 0;var j=await a.json();all.cvs[k]=fill(j.data);SY[k]={v:j.ver,h:sum(norm(all.cvs[k]))};mem()}catch(e){say('That CV could not be opened. Check your connection and try again.');who();return false}say('')}
+    im=null;did=null;wish='';all.cur=k;d=all.cvs[k]=fill(all.cvs[k]);fresh();if(!stay)say('');return true}
+  function day(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+  function past(){
+    var P=$('past'),q=$('find').value.trim().toLowerCase();P.textContent='';if(!lib&&!tried)return P.append(el('p',{},'Loading…'));if(!lib)return P.append(el('p',{},'The list could not be loaded. CVs opened on this device are still in the menu at the top.'),btn('Try again',sync,'tx'));
+    var l=lib.filter(function(x){return !q||[x.name,x.role,x.email,x.phone].join(' ').toLowerCase().indexOf(q)>=0});
+    if(!l.length)return P.append(el('p',{},q?'No client matches that search.':'No CVs yet. Every CV you make is kept here until you delete it.'));
+    l.forEach(function(x){P.append(el('div',{className:'cl'},[el('h2',{},x.name||'Untitled CV'),el('p',{className:'hint'},HMCV.clean([x.role,x.email]).join(' | ')),el('p',{className:'hint'},'Last changed '+day(x.at)),el('div',{className:'row'},[
+      btn('Open and edit',async function(){if(await open1(x.id)){tab('edit');scrollTo(0,0)}},'go'),
+      btn('Copy for a new job',async function(){if(!await open1(x.id))return;var c=JSON.parse(JSON.stringify(d));c.jd='';c.target='';c.job='';c.letter={};add(c);tab('start');say('This is a copy. The earlier CV stays as it was. Add the new job description, then press "Rewrite everything again" under "Edit", or type your changes there.')}),
+      btn('Earlier versions',function(){versions(x)},'tx'),
+      btn('Delete',function(){drop(x.id,x.name)},'tx')])]))})}
+  async function versions(x){
+    var l;try{var a=await fetch(CL+'/'+x.id+'/versions');if(!a.ok)throw 0;l=await a.json()}catch(e){return say('The earlier versions could not be loaded. Please try again.')}
+    box('Earlier versions of '+(x.name||'this CV'),l.length?[el('p',{},'Going back keeps the current version in this list too.')].concat(l.map(function(v){return el('div',{className:'fi'},[el('b',{},'Until '+day(v.at)),btn('Go back to this one',async function(){
+      try{var a=await fetch(CL+'/'+x.id+'/versions/'+v.ver);if(!a.ok)throw 0;var o=await a.json();if(!await open1(x.id))return;await push(x.id);SY[x.id].v=-1;d=all.cvs[x.id]=fill(o);$('dlg').close();fresh();tab('cv');say('The earlier version is back.')}catch(e){$('dlg').close();say('That version could not be opened. Please try again.')}})])})):[el('p',{},'There are no earlier versions yet. One is kept each time you come back and change the CV.')])}
+  // A returning client: their old CV opens with the new instructions ready in the edit box, and the empty draft goes.
+  async function again(k,id,r,note){
+    var tmp=all.cur;if(!await open1(k))return;
+    if(tmp!==k&&all.cvs[tmp]&&all.cvs[tmp].job===id&&!HMCV.has(all.cvs[tmp].jobs)){clearTimeout(wait[tmp]);delete all.cvs[tmp];if(SY[tmp]||(lib||[]).some(function(x){return x.id===tmp})){delete SY[tmp];mem();lib=(lib||[]).filter(function(x){return x.id!==tmp});fetch(CL+'/'+tmp,{method:'DELETE'}).catch(function(){})}}
+    d.job=id;wish=note||'';$('edit').textContent='';draw();save();who();past();tab('edit');scrollTo(0,0);say(wish?'Their new instructions are in the box below. Check them, then press "Make these changes".':'This is their earlier CV. Type the changes they want below.')}
+  async function drop(k,n){
+    if(!confirm('Delete '+(n||'this CV')+' and all its earlier versions for good? This cannot be undone.'))return;clearTimeout(wait[k]);
+    try{if((lib||[]).some(function(x){return x.id===k})||SY[k]){var a=await fetch(CL+'/'+k,{method:'DELETE'});if(!a.ok)throw 0}}catch(e){return say('It could not be deleted. Please try again.')}
+    delete all.cvs[k];delete SY[k];mem();if(lib)lib=lib.filter(function(x){return x.id!==k});if(all.cur===k){all.cur='';im=null;try{store()}catch(e){}load();save();fresh()}else{save();who()}past();net('');say('The CV was deleted.')}
   function say(t){$('say').textContent=t||'';$('say').hidden=!t}
   function el(t,p,kids){var n=document.createElement(t);Object.keys(p||{}).forEach(function(k){if(k==='on')Object.keys(p.on).forEach(function(e){n.addEventListener(e,p.on[e])});else if(k in n&&k!=='list')n[k]=p[k];else n.setAttribute(k,p[k])});[].concat(kids||[]).forEach(function(c){if(c!=null)n.append(c)});return n}
   var btn=function(t,fn,c){return el('button',{type:'button',className:c||'',textContent:t,on:{click:fn}})},uid=0;
@@ -61,8 +119,8 @@
       part('Certificates, tools and languages','',[list('Certifications and training','certs'),el('div',{className:'g2'},[field('Heading for tools',d.toolsTitle,function(v){d.toolsTitle=v},{ph:'Tools and Systems'}),list('Tools','tools')]),list('Awards and memberships','awards'),list('Languages','langs',{ph:'English – Fluent',rows:2})],o('Certificates, tools and languages')),
       part('Volunteering','',jobs('vol','role').concat([plus('Add a role','vol',{t:'',o:'',f:'',to:'',b:['']})]),o('Volunteering')),
       part('References','',rows('refl',[['n','Name'],['r','Position'],['o','Organisation'],['c','Phone or email']],'reference').concat([plus('Add a reference','refl',{n:'',r:'',o:'',c:''}),field('If no one is listed',d.refs,function(v){d.refs=v})]),o('References')),
-      el('div',{className:'row'},[btn('Rewrite everything again',function(e){whole(e.target)},'ai'),btn('Back up this CV',function(){give(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),fname()+' backup.json')},'tx'),btn('Open a backup',function(){back.click()},'tx'),btn('Delete this CV',function(){if(confirm('Delete this CV from this browser? This cannot be undone.')){delete all.cvs[all.cur];all.cur='';save();load();fresh();tab('start')}},'tx'),back]),
-      el('p',{className:'hint'},'Drafts are saved in this browser only. Back up a CV to keep it safe or to open it on another device.'))}
+      el('div',{className:'row'},[btn('Rewrite everything again',function(e){whole(e.target)},'ai'),btn('Back up this CV',function(){give(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),fname()+' backup.json')},'tx'),btn('Open a backup',function(){back.click()},'tx'),btn('Delete this CV',function(){drop(all.cur,d.name)},'tx'),back]),
+      el('p',{className:'hint'},'Every change is saved in your client library. Open "Clients" to find this CV again, on any device.'))}
   // Change requests in plain words: typed or pasted, then carried out together.
   var wish='',did=null;
   function asks(){
@@ -117,10 +175,10 @@
     async function strip(b){var old=b.textContent;b.disabled=true;b.textContent='Rewriting…';var L=[];each(function(t){if(/\[[^\]]+\]/.test(t)&&L.indexOf(t)<0)L.push(t);return t});for(var i=0;i<L.length;i++){var j=await quiet(HMASK.drop(L[i]));if(j&&j.text)each(function(t){return t===L[i]?HMCV.tidy(j.text):t})}b.textContent=old;b.disabled=false;draw();touch();say('The statements now read without the missing facts. Please check them.')}
     return box}
   // Drafts
-  function who(){var s=$('who');s.textContent='';Object.keys(all.cvs).forEach(function(k){s.append(el('option',{value:k,textContent:all.cvs[k].name||'Untitled CV',selected:k===all.cur}))});s.value=all.cur}
+  function who(){var s=$('who');s.textContent='';var N={};(lib||[]).forEach(function(x){N[x.id]=x.name});Object.keys(all.cvs).forEach(function(k){N[k]=all.cvs[k].name});Object.keys(N).sort(function(a,b){return(N[a]||'~').localeCompare(N[b]||'~')}).forEach(function(k){s.append(el('option',{value:k,textContent:N[k]||'Untitled CV'}))});s.value=all.cur}
   function fresh(){if(!HMCV.has(d.letter.body))now='cv';$('edit').textContent='';draw();mail();who();shop();touch();$('lim').value=String(d.limit);begin()}
   function add(x){all.cur='c'+Date.now();d=all.cvs[all.cur]=fill(x);save();fresh()}
-  $('who').addEventListener('change',function(){im=null;all.cur=$('who').value;d=all.cvs[all.cur]=fill(all.cvs[all.cur]);say('');fresh()});$('new').addEventListener('click',function(){say('');im=null;add({flow:all.flow||''});tab('start')});
+  $('who').addEventListener('change',function(){open1($('who').value)});$('find').addEventListener('input',past);document.addEventListener('visibilitychange',function(){if(document.hidden)Object.keys(all.cvs).forEach(function(k){if(dirty(k))push(k)})});$('new').addEventListener('click',function(){say('');im=null;add({flow:all.flow||''});tab('start')});
   function tab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t)});if(t==='check')check();if(made)paint()}
   document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.t)})});
   // CV or letter, and the format of the CV
@@ -271,13 +329,14 @@
   async function request(id){
     var R=$('req'),r;R.hidden=false;R.textContent='Opening the client\'s request…';
     try{var a=await fetch(J+id);if(a.status===401)return location.reload();if(a.status===404){R.textContent='This request is no longer here. Requests are deleted after 30 days. The email still has the details and the files.';return}if(!a.ok)throw 0;r=await a.json()}catch(e){R.textContent='';R.append('The request could not be opened. ',btn('Try again',function(){request(id)},'tx'));return}
-    var had=Object.keys(all.cvs).filter(function(k){return all.cvs[k].job===id})[0],url=/^(https?:\/\/|www\.)\S+$/i.test(r.advert);
-    if(had){all.cur=had;load();im=null;fresh()}else{
+    await first;var had=Object.keys(all.cvs).filter(function(k){return all.cvs[k].job===id})[0]||((lib||[]).filter(function(x){return x.job===id})[0]||{}).id,url=/^(https?:\/\/|www\.)\S+$/i.test(r.advert);
+    if(had){if(!await open1(had))return}else{
       var sty=/light blue/i.test(r.style)?'horizon':/navy/i.test(r.style)?'anchor':/plain/i.test(r.style)?'plain':'';im=null;
       add({flow:all.flow||'',job:id,name:r.name,email:r.email,phone:r.phone,target:r.role,design:sty||undefined,jd:r.advert&&!url?r.advert:'',notes:[r.role?'Target role: '+r.role:'',r.needs.length?'The client asked for: '+r.needs.join(', '):'',r.note].filter(Boolean).join('\n')})}
     tab(had&&HMCV.has(d.jobs)?'cv':'start');
     R.textContent='';var row=function(k,v){return v?[el('dt',{},k),el('dd',{},v)]:[]};
-    R.append(el('h2',{},'Request from '+r.name),el('dl',{},[].concat(row('Reference',r.ref),row('Aiming for',r.role),row('Needs',r.needs.join(', ')),row('CV design',r.style),row('Closing date',r.by),row('Email',r.email),row('Phone',r.phone),row('Instructions',r.note))));
+    var tail=function(t){return String(t||'').replace(/\D/g,'').slice(-9)},same=(lib||[]).filter(function(x){return x.job!==id&&(r.email&&String(x.email).toLowerCase()===r.email.toLowerCase()||tail(r.phone).length>8&&String(x.phone||'').split('/').some(function(q){return tail(q)===tail(r.phone)}))});
+    R.append(el('h2',{},'Request from '+r.name),same.length?el('div',{},[el('b',{},'This is a returning client.'),el('div',{className:'row'},same.map(function(x){return btn('Open their CV from '+new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),function(){again(x.id,id,r,[r.role?'They are now aiming for: '+r.role:'',r.note].filter(Boolean).join('\n'))})}))]):'',el('dl',{},[].concat(row('Reference',r.ref),row('Aiming for',r.role),row('Needs',r.needs.join(', ')),row('CV design',r.style),row('Closing date',r.by),row('Email',r.email),row('Phone',r.phone),row('Instructions',r.note))));
     if(url)R.append(el('p',{},['The client gave a link to the advert. Open it and paste the job description below: ',el('a',{className:'lnk',href:/^http/i.test(r.advert)?r.advert:'https://'+r.advert,target:'_blank',rel:'noopener noreferrer',textContent:'open the advert'})]));
     var files=[];for(var i=0;i<r.files.length;i++){try{var q=await fetch(J+id+'/'+i);if(!q.ok)throw 0;files.push({f:new File([await q.blob()],r.files[i].name,{type:r.files[i].type})})}catch(e){files.push({bad:r.files[i].name})}}
     // Guess which file is which. The choice can be changed.
@@ -291,6 +350,7 @@
     if(!had||!HMCV.has(d.jobs))files.forEach(set);
     R.append(el('p',{className:'hint'},'Everything is filled in below. Check it, then press the button to make the CV.'),el('div',{className:'row'},[btn('Delete this request from the website',function(){if(confirm('Delete the copy of this request and its files? The email in your inbox stays.'))fetch(J+id,{method:'DELETE'}).then(function(a){if(!a.ok)throw 0;R.hidden=true;say('The request was deleted from the website.')}).catch(function(){say('It could not be deleted. Please try again.')})},'tx')]))}
   load();draw();mail();who();shop();begin();$('lim').value=String(d.limit);tab(HMCV.has(d.name)?'cv':'start');render();
+  past();var first=sync();
   var JID=(new URLSearchParams(location.search).get('job')||'');if(/^[0-9a-f]{32}$/.test(JID)){request(JID);history.replaceState(null,'','/careers/cv-maker/')}
   $('own').checked=own();$('own').addEventListener('change',function(){try{localStorage.setItem('hm-own',$('own').checked?'1':'0')}catch(e){}});
 })();
