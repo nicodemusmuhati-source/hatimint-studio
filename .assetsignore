@@ -8,3 +8,4 @@ wrangler.jsonc
 .gitignore
 tools
 worker
+.dev.vars
