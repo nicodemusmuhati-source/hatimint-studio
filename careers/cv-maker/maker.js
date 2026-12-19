@@ -48,7 +48,7 @@
   // Store
   function shop(){
     var c=$('cols');c.textContent='';var cur=d.colour||HMCV.store.filter(function(s){return s.id===d.design})[0].col;Object.keys(HMCV.colours).forEach(function(k){var q=HMCV.colours[k],i=el('i');i.style.background='linear-gradient(135deg,'+q[1]+' 50%,'+q[2]+' 50%)';var b=el('button',{type:'button',on:{click:function(){d.colour=k;shop();touch()}}},[i,q[0]]);b.setAttribute('aria-pressed',k===cur);c.append(b)});
-    var u=$('shop'),G='';u.textContent='';HMCV.store.forEach(function(s){var gr=s.base?'HatiMint defaults':s.k==='side'?'Two columns':'One column';if(gr!==G){G=gr;u.append(el('li',{className:'hd'},el('h2',{},gr)))}var b=el('button',{type:'button',on:{click:function(){d.design=s.id;d.colour='';if(!s.base)d.extra=s.id;shop();begin();touch()}}},[el('img',{src:'/careers/cv-maker/img/'+s.id+'.webp',width:596,height:842,alt:'',loading:'lazy'}),el('b',{},s.n),el('span',{},s.f)]);b.setAttribute('aria-pressed',s.id===d.design);u.append(el('li',{},b))})}
+    var u=$('shop'),G='';u.textContent='';HMCV.store.forEach(function(s){var gr=s.base?'HatiMint defaults':s.k==='side'?'Two columns':'One column';if(gr!==G){G=gr;u.append(el('li',{className:'hd'},el('h2',{},gr)))}var b=el('button',{type:'button',on:{click:function(){d.design=s.id;d.colour='';if(!s.base)d.extra=s.id;shop();begin();touch()}}},[el('img',{src:'/careers/cv-maker/img/'+s.id+'.webp?v=2',width:596,height:842,alt:'',loading:'lazy'}),el('b',{},s.n),el('span',{},s.f)]);b.setAttribute('aria-pressed',s.id===d.design);u.append(el('li',{},b))})}
   $('lim').addEventListener('change',function(){d.limit=+$('lim').value;touch()});
   // Preview and check
   function touch(){save();clearTimeout(timer);timer=setTimeout(render,700)}
