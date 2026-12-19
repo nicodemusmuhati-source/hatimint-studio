@@ -244,11 +244,31 @@
     var me=++turn;try{var m=await HMCV.make(d,d.design,d.colour,d.limit,now==='letter')}catch(e){console.error(e);$('vs').textContent='The preview could not be made. Please undo the last change.';return}
     if(me!==turn)return;made=m;var r=mark();$('sc').textContent=r.unreadable?'':'Score '+r.score+'/100';
     $('vs').textContent=now==='letter'?(m.over?'The letter is longer than one page. Cut a few lines.':'One page. This is exactly what will download.'):m.long?'One long page, without breaks. Best for reading on a screen. For printing, choose "Split into pages".':m.over?'This is '+m.pages+' pages, more than your limit. Cut some words, or allow more pages.':m.pages+(m.pages===1?' page':' pages')+'. This is exactly what will download.';
-    paint();if(document.body.dataset.tab==='check')check()}
+    paint();large();if(document.body.dataset.tab==='check')check()}
   var P,drawn=0;async function paint(){
     var v=$('pages');if(!made||!v.offsetParent)return;var me=++drawn,m=made;P=P||await import('/careers/ats-checker/lib/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='/careers/ats-checker/lib/pdf.worker.min.mjs';
     var doc=await P.getDocument({data:m.data.slice(),isEvalSupported:false}).promise,o=[];for(var i=1;i<=doc.numPages;i++){var p=await doc.getPage(i),w=Math.min(1400,v.clientWidth*Math.min(2,devicePixelRatio||1)),q=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=el('canvas',{width:Math.round(q.width),height:Math.round(q.height),role:'img'});c.setAttribute('aria-label','Page '+i+' of the CV');await p.render({canvasContext:c.getContext('2d'),viewport:q}).promise;o.push(c)}
     doc.destroy();if(me===drawn)v.replaceChildren.apply(v,o)}
+  // Full screen: the same pages, as large as the person likes. F opens it, and Esc or F closes it.
+  var size='page',zoom=1,wide=0;
+  async function large(keep){
+    if($('full').hidden||!made)return;var v=$('fv'),me=large.n=(large.n||0)+1,m=made,top=keep?v.scrollTop/(v.scrollHeight||1):0;
+    document.querySelectorAll('#fd button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===now);b.disabled=b.dataset.d==='letter'&&!HMCV.has(d.letter.body)});$('ff').setAttribute('aria-pressed',size==='page');$('fw').setAttribute('aria-pressed',size==='width');
+    P=P||await import('/careers/ats-checker/lib/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='/careers/ats-checker/lib/pdf.worker.min.mjs';
+    var doc=await P.getDocument({data:m.data.slice(),isEvalSupported:false}).promise,o=[],cs=getComputedStyle(v),W=v.clientWidth-2*parseFloat(cs.paddingLeft),H=v.clientHeight-2*parseFloat(cs.paddingTop);
+    for(var i=1;i<=doc.numPages;i++){var p=await doc.getPage(i),a=p.getViewport({scale:1}),r=a.height/a.width,w=size==='width'?W:size==='page'?Math.min(W,H/Math.min(r,1.45)):W*zoom;w=Math.max(200,Math.round(w));wide=w/W;
+      var k=Math.min(window.devicePixelRatio||1,3,Math.sqrt(16e6/(w*w*r))),q=p.getViewport({scale:w*k/a.width}),c=el('canvas',{width:Math.round(q.width),height:Math.round(q.height),role:'img'});c.style.width=w+'px';c.style.height=Math.round(w*r)+'px';c.setAttribute('aria-label','Page '+i+' of the '+(now==='letter'?'cover letter':'CV'));await p.render({canvasContext:c.getContext('2d'),viewport:q}).promise;if(me!==large.n)return doc.destroy();o.push(c)}
+    doc.destroy();v.classList.toggle('row',size==='page');v.replaceChildren.apply(v,o);v.scrollTop=top*v.scrollHeight}
+  function full(on){var f=$('full');if(on===!f.hidden)return;f.hidden=!on;[].forEach.call(document.body.children,function(x){if(x!==f)x.inert=on});document.documentElement.style.overflow=on?'hidden':'';
+    if(on){size='page';$('fv').replaceChildren();large();$('fv').focus();var R=document.documentElement;if(R.requestFullscreen)R.requestFullscreen().catch(function(){})}
+    else{if(document.fullscreenElement)document.exitFullscreen().catch(function(){});$('fs').focus()}}
+  function bigger(x){wide=zoom=Math.max(.2,Math.min(2.5,wide*x));size='';large(true)}
+  $('fs').addEventListener('click',function(){full(true)});$('fx').addEventListener('click',function(){full(false)});$('ff').addEventListener('click',function(){size='page';large(true)});$('fw').addEventListener('click',function(){size='width';large(true)});$('fp').addEventListener('click',function(){bigger(1.2)});$('fm').addEventListener('click',function(){bigger(1/1.2)});
+  document.querySelectorAll('#fd button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.d)})});
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)full(false)});
+  var late;addEventListener('resize',function(){if($('full').hidden)return;clearTimeout(late);late=setTimeout(function(){large(true)},200)});
+  document.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||$('dlg').open)return;var up=!$('full').hidden,k=e.key;if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+    if(k==='f'||k==='F'){if(up||$('pages').offsetParent){e.preventDefault();full(!up)}}else if(up&&k==='Escape')full(false);else if(up&&(k==='+'||k==='='))bigger(1.2);else if(up&&k==='-')bigger(1/1.2)});
   // The premium report, made by the report maker in a hidden frame, so both tools always give the same report.
   var memo='',vs=true,frame;
   function maker(){return frame||(frame=new Promise(function(a,c){var f=el('iframe',{src:'/careers/report/',title:'Report maker',tabIndex:-1});f.setAttribute('aria-hidden','true');f.style.cssText='position:absolute;width:900px;height:10px;left:-9999px;border:0';f.onload=function(){f.contentWindow&&f.contentWindow.HMREPORT?a(f.contentWindow):(f.remove(),frame=null,c(new Error('report')))};f.onerror=c;document.body.append(f)}))}
