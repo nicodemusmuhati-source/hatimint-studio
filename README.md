@@ -16,4 +16,4 @@ The pages under `/careers/` are written in `tools/careers.py` and built by the s
 `careers/ats-checker/engine.js` holds the checks and scores, `ats.js` the page. Files are read in the browser and never uploaded. `lib/` holds pdf.js (Apache 2.0) and mammoth (BSD).
 
 ## Client reports
-`/careers/report/` makes premium reports as PDFs. `worker/report.js` signs in with a code emailed to the `INBOX` address. Client files stay on the device.
+`/careers/report/` makes premium reports as PDFs. `worker/report.js` signs in with a code emailed to the `INBOX` address. Client files stay on the device, and `download.js` makes the PDF there with pdfmake (MIT).
