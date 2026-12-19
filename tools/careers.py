@@ -29,12 +29,12 @@ def end(h='Your next role starts with a message.',p='Send your current CV with y
     return f'<section class="end"><div class="w"><div><h2>{h}</h2><p>{p}</p></div><div class="bt">{btn("Send your CV",B+"contact/")}<span class="num"><a href="{wa(m)}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<b>{TEL}</b></a></span></div></div></section>'
 WD=f'''<dialog id="wd" aria-labelledby="wh"><button type="button" class="wx" id="wx" aria-label="Close">Close</button>
 <form id="wf" class="fm" novalidate><h2 id="wh" tabindex="-1">Send your CV with your message.</h2><p>Attach your CV and tell us your preferences. They go to our inbox, then WhatsApp opens with your message written.</p>
-<label for="w1">Your name</label><input id="w1" name="name" autocomplete="name" maxlength="80"><label for="w2">Your WhatsApp number</label><input id="w2" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +254 7XX XXX XXX">
+<label for="w1">Your name</label><input id="w1" name="name" autocomplete="name" maxlength="80"><label for="w2">Your WhatsApp number</label><input id="w2" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +254 7XX XXX XXX"><label for="w6">Your email</label><input id="w6" name="email" type="email" autocomplete="email" maxlength="120">
 <label for="w4">Your CV <i>(optional)</i></label><div class="up"><input id="w4" name="files" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="w4h"><span class="ub" aria-hidden="true">Choose files</span><span id="w4h">PDF, Word or a clear photo. Up to three files, 8 MB together.</span></div><ul id="wl" class="fl"></ul>
 <label for="w3">The job you want <i>(optional)</i></label><input id="w3" name="role" autocomplete="off" maxlength="120">
 <label for="w5">Your preferences <i>(optional)</i></label><textarea id="w5" name="note" rows="4" maxlength="1200" placeholder="For example: two pages, navy design, ready by Friday."></textarea><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p id="we" class="er" role="alert"></p><button class="btn" type="submit" id="wg">Send and open WhatsApp</button><a class="wj" id="wj" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp without sending a CV</a></form>
-<div id="wdn" class="fm" tabindex="-1" hidden><h2 id="wc">Your CV is in our inbox.</h2><p>Your reference is <b id="wr"></b>. WhatsApp should now be open with your message written. Press send there, and we will reply in the chat.</p><a class="btn" id="wo" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp</a></div></dialog>'''
+<div id="wdn" class="fm" tabindex="-1" hidden><h2 id="wc">Your CV is in our inbox.</h2><p>Your reference is <b id="wr"></b>. WhatsApp should now be open with your message written. Press send there, and we will reply there or by email.</p><a class="btn" id="wo" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp</a></div></dialog>'''
 URLS=[]
 def page(path,title,desc,body,cur=''):
     url=SITE+B+(path+'/' if path else ''); URLS.append(url)
@@ -52,7 +52,7 @@ def page(path,title,desc,body,cur=''):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&amp;display=swap">
 <link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=9">
-<script src="/careers/careers.js?v=3" defer></script>
+<script src="/careers/careers.js?v=4" defer></script>
 </head>
 <body class="cr">
 <a class="skip" href="#main">Skip to content</a>

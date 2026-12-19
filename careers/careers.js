@@ -64,6 +64,7 @@
       var n=$('w1').value.trim(),p=$('w2').value.trim(),r=$('w3').value.trim(),x=$('w5').value.trim();
       if(!n)return fail('Please add your name.',$('w1'));
       if(p.replace(/\D/g,'').length<9)return fail('Please check your WhatsApp number, so that we can match your message to your CV.',$('w2'));
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('w6').value.trim()))return fail('Please check your email address, so that we can reply.',$('w6'));
       m.n=n;m.r=r;save();
       var d=new FormData(w);d.delete('files');d.append('via','whatsapp');if(req)d.append('need',req);list.forEach(function(q){d.append('files',q)});
       wg.disabled=true;wg.textContent=list.length?'Sending your CV…':'Sending…';
