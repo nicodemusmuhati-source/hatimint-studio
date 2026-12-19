@@ -5,9 +5,9 @@
   var COLOURS={sky:['Light blue','#4F7FAF','#D7E6F5','#EEF4FA','#8FB3DA'],slate:['Slate blue','#3E5C76','#E9EFF4'],navy:['Soft navy','#1F2E4D','#E6ECF4','#E6ECF4','#8593B5'],sage:['Sage','#4F6B5C','#EAF0EC'],teal:['Mint teal','#1F6F78','#E6F1F1'],stone:['Stone','#6B6256','#F2EFEA'],sand:['Sand','#7A5C14','#F5F0E4'],plum:['Dusty plum','#6A4C5C','#F3EDF0'],charcoal:['Charcoal','#333A42','#EEF0F2']};
   var STORE=[
     // The three versions every client receives.
-    {id:'horizon',n:'Light Blue',f:'HatiMint default, as in our website samples: rounded skill tags and a soft side column',ic:1,tags:1,big:1,k:'side',side:'right',head:'band',hf:'Lora',bf:'DM',col:'sky',h:'rule',chips:1,rc:1,black:1,base:1},
-    {id:'anchor',n:'Navy',f:'HatiMint default, as in our website samples: initials or a photo, with gold details',ic:1,k:'side',side:'left',mono:1,hf:'Mont',bf:'Source',col:'navy',h:'rule',caps:1,rc:1,gold:1,base:1},
-    {id:'plain',n:'Plain ATS',f:'HatiMint default: for online applications',k:'one',head:'left',hf:'Source',bf:'Source',col:'charcoal',h:'rule',ats:1,base:1},
+    {id:'horizon',n:'Light Blue',f:'On our website: the nurse, engineer, graduate and PE teacher samples',ic:1,tags:1,big:1,k:'side',side:'right',head:'band',hf:'Lora',bf:'DM',col:'sky',h:'rule',chips:1,rc:1,black:1,base:1},
+    {id:'anchor',n:'Navy',f:'On our website: the Olivia Rose Bennett, accountant and developer samples',ic:1,k:'side',side:'left',mono:1,hf:'Mont',bf:'Source',col:'navy',h:'rule',caps:1,rc:1,gold:1,base:1},
+    {id:'plain',n:'Plain ATS',f:'On our website: the ATS version of every sample',k:'one',head:'left',hf:'Source',bf:'Source',col:'charcoal',h:'rule',ats:1,base:1},
     // Two columns
     {id:'canopy',n:'Canopy',f:'Name across the top, side notes below a fine line',k:'side',side:'right',head:'center',line:1,hf:'Lora',bf:'Source',col:'sage',h:'rule'},
     {id:'keystone',n:'Keystone',f:'A tinted column that frames your story',k:'side',side:'left',head:'band',hf:'Fraunces',bf:'Source',col:'sand',h:'rule'},
@@ -41,7 +41,7 @@
   var dates=function(j){return [j.f,j.to].filter(function(x){return x&&x.trim()}).join(' – ')};
   function build(d,D,colour,k,opt,tight){
     var g=tight||1;
-    var P=COLOURS[colour]||COLOURS[D.col],A=D.ats?'#111111':P[1],T=P[2],T2=P[3]||P[2],LN=P[4]||P[1],ink=D.ats?'#111111':'#1d2430',soft=D.ats?'#222222':'#4a5362',s=(D.size||1)*k,z=function(n){return Math.round(n*s*100)/100},W=595,mx=D.k==='side'?38:46,base=z(10),sideW=D.sw||(D.side==='left'?158:164),gold=D.gold&&A==='#1F2E4D';
+    var P=COLOURS[colour]||COLOURS[D.col],A=D.ats?'#111111':P[1],T=P[2],T2=P[3]||P[2],LN=P[4]||P[1],ink=D.ats?'#111111':'#1d2430',soft=D.ats?'#222222':'#4a5362',s=(D.size||1)*k,z=function(n){return Math.round(n*s*100)/100},W=595,PH=opt&&opt.high||841.89,mx=D.k==='side'?38:46,base=z(10),sideW=D.sw||(D.side==='left'?158:164),gold=D.gold&&A==='#1F2E4D';
     var full=W-mx*2,mainW=D.k==='side'?full-sideW-26:D.k==='rail'?full-100:D.k==='label'?full-112:full;
     function H(t,w,side){
       var tx={text:D.caps||side||D.h==='plain'||D.k==='label'?t.toUpperCase():t,font:side&&D.ic&&D.hf==='Lora'?D.bf:D.hf,bold:D.black&&!side?D.hf!=='Lora':true,color:D.black?'#111111':A,fontSize:z(side?(D.ic?8.6:9):D.big?15:D.caps||D.h==='plain'?10.6:D.ats?11.5:13.4),characterSpacing:D.ats?0:D.ic&&(side||D.caps)?.8:(D.caps||side||D.h==='plain')?.35:0};
@@ -114,10 +114,12 @@
       top.pop();content=top.concat([{text:'',fontSize:.1,margin:[0,0,0,z(11)]}],parts(S.summary),parts(S.skills),parts(S.jobs),parts(S.projects),parts(S.edu),parts(S.extra),parts(S.vol),parts(S.refs))}
     else{var body=D.edu?[S.summary,S.edu,S.jobs,S.projects,S.skills,S.extra,S.vol,S.refs]:[S.summary,S.skills,S.jobs,S.projects,S.edu,S.extra,S.vol,S.refs];content=top.concat(flat(body))}
     while(content.length&&content[content.length-1].text==='')content.pop();
-    return{pageSize:'A4',pageMargins:[mx,38,mx,34],info:{title:(d.name||'CV')+' - CV',author:d.name||''},defaultStyle:{font:D.bf,fontSize:base,lineHeight:(D.bf==='Garamond'?1.16:1.22)-(g<.8?.05:0),color:ink},content:content,
+    // Marks the end of the text, so that one long page can be cut to the right length.
+    var nm=0,mark=function(){return{text:' ',id:'end'+(++nm),fontSize:1,lineHeight:1}};if(opt&&opt.long){var lastc=content[content.length-1];if(D.k==='side'&&lastc&&lastc.columns)lastc.columns.forEach(function(c){c.stack.push(mark())});else content.push(mark())}
+    return{pageSize:opt&&opt.long?{width:595.28,height:PH}:'A4',pageBreakBefore:opt&&opt.long?function(n){if(/^end\d/.test(n.id||'')&&n.startPosition)opt.bottom=Math.max(opt.bottom||0,n.startPosition.top);return false}:undefined,pageMargins:[mx,38,mx,34],info:{title:(d.name||'CV')+' - CV',author:d.name||''},defaultStyle:{font:D.bf,fontSize:base,lineHeight:(D.bf==='Garamond'?1.16:1.22)-(g<.8?.05:0),color:ink},content:content,
       background:function(i){var o=[];
-        if(D.k==='side'&&!D.line)o.push({type:'rect',x:D.side==='left'?0:W-mx-sideW-7,y:0,w:D.side==='left'?mx+sideW+5:mx+sideW+7,h:841.8,color:T2});
-        if(D.k==='side'&&D.line)o.push({type:'line',x1:D.side==='left'?mx+sideW+6:W-mx-sideW+1,y1:i===1?z(ph&&D.head==='center'?198:122):38,x2:D.side==='left'?mx+sideW+6:W-mx-sideW+1,y2:806,lineWidth:.8,lineColor:A});
+        if(D.k==='side'&&!D.line)o.push({type:'rect',x:D.side==='left'?0:W-mx-sideW-7,y:0,w:D.side==='left'?mx+sideW+5:mx+sideW+7,h:PH-.1,color:T2});
+        if(D.k==='side'&&D.line)o.push({type:'line',x1:D.side==='left'?mx+sideW+6:W-mx-sideW+1,y1:i===1?z(ph&&D.head==='center'?198:122):38,x2:D.side==='left'?mx+sideW+6:W-mx-sideW+1,y2:PH-36,lineWidth:.8,lineColor:A});
         if(D.head==='band'&&i===1){o.push({type:'rect',x:0,y:0,w:W,h:38+bandH*.82,color:T});o.push({type:'line',x1:0,y1:38+bandH*.82,x2:W,y2:38+bandH*.82,lineWidth:D.big?3.2:2.2,lineColor:LN})}
         return o.length?{canvas:o}:null},
       footer:function(i,n){if(opt)opt.pages=n;return null}}}
@@ -130,7 +132,8 @@
   // Makes the PDF, trying slightly smaller or larger text so that it fills, and does not pass, the page limit. Text never goes below about 9.4 pt.
   async function make(d,id,colour,limit,letter){
     var D=shape(STORE.filter(function(x){return x.id===id})[0]||STORE[0],d.format);if(letter&&D.k!=='one')D=shape(D,'one');await fonts([D.hf,D.bf].concat(D.mono?['Mont']:[]));d=deep(d);if(letter)limit=1;if(d.photo&&!D.ats)d.photo=await round(d.photo);
-    var run=function(k,t){var o={letter:letter};return new Promise(function(a,b){try{pdfMake.createPdf(build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t)).getBuffer(function(u){a({data:new Uint8Array(u),pages:o.pages,scale:k})})}catch(e){b(e)}})};
+    var run=function(k,t,x){var o=Object.assign({letter:letter},x||{});return new Promise(function(a,b){try{pdfMake.createPdf(build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t)).getBuffer(function(u){a({data:new Uint8Array(u),pages:o.pages,scale:k,bottom:o.bottom})})}catch(e){b(e)}})};
+    if(d.flow==='long'&&!letter){var one=await run(1.04,1,{long:1,high:9000}),end=await run(1.04,1,{long:1,high:Math.ceil((one.bottom||800)+44)});end.long=true;return end}
     var sizes=[[1.08,1],[1.04,1],[1,1],[.98,.85],[.96,.7],[.94,.55]].concat(D.size>1.05?[[.89,.5]]:[]),best=null;for(var i=0;i<sizes.length;i++){best=await run(sizes[i][0],sizes[i][1]);if(!limit||best.pages<=limit)break}
     // A last page with only a few lines looks careless: use slightly smaller text when that saves a page.
     if(best.pages>1&&best.scale>.96){for(var k=i+1;k<sizes.length&&sizes[k][0]>=.96;k++){var less=await run(sizes[k][0],sizes[k][1]);if(less.pages<best.pages){best=less;break}}}
