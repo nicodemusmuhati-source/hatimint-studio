@@ -23,31 +23,35 @@ export async function handle(req, env) {
   if (!size || size > MAX + 65536) return json(413, { error: 'Your files are larger than 8 MB together. Please send a smaller copy.' });
   if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get('cf-connecting-ip') || 'x' })).success) return json(429, { error: 'Please wait a minute, then press Send again.' });
   let d; try { d = await req.formData() } catch { return json(400, { error: 'The form did not arrive complete. Please press Send again.' }) }
-  if (line(d, 'website', 50)) return json(200, { ok: true }); // filled in only by robots
+  if (line(d, 'website', 50)) return json(200, { ok: true, ref: 'HM-00000' }); // filled in only by robots
   const name = line(d, 'name', 80), email = line(d, 'email', 120), phone = line(d, 'phone', 40), role = line(d, 'role', 120), style = line(d, 'style', 60), by = line(d, 'by', 40), advert = line(d, 'advert', 400);
   const note = String(typeof d.get('note') === 'string' ? d.get('note') : '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 4000);
   const needs = d.getAll('need').filter(x => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').slice(0, 60)).slice(0, 10);
+  const chat = line(d, 'via', 20) === 'whatsapp', ref = 'HM-' + (10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000);
   if (!name) return json(400, { error: 'Please add your name.', field: 'name' });
-  if (!/^[^\s@<>",;:]+@[^\s@<>",;:]+\.[^\s@<>",;:]{2,}$/.test(email)) return json(400, { error: 'Please check your email address.', field: 'email' });
+  if (chat && phone.replace(/\D/g, '').length < 9) return json(400, { error: 'Please check your WhatsApp number.', field: 'phone' });
+  if (!(chat && !email) && !/^[^\s@<>",;:]+@[^\s@<>",;:]+\.[^\s@<>",;:]{2,}$/.test(email)) return json(400, { error: 'Please check your email address.', field: 'email' });
   const files = d.getAll('files').filter(f => typeof f === 'object' && f.size);
   if (files.length > FILES) return json(400, { error: 'Please attach up to three files.', field: 'files' });
   if (files.reduce((n, f) => n + f.size, 0) > MAX) return json(413, { error: 'Your files are larger than 8 MB together. Please send a smaller copy.', field: 'files' });
-  if (!files.length && !note && !needs.length) return json(400, { error: 'Please attach your CV or tell us what you need.', field: 'files' });
+  if (!chat && !files.length && !note && !needs.length) return json(400, { error: 'Please attach your CV or tell us what you need.', field: 'files' });
   const attachments = [];
   for (const f of files) {
     const t = TYPES[(f.name.split('.').pop() || '').toLowerCase()], buf = await f.arrayBuffer(), head = new Uint8Array(buf.slice(0, 4));
     if (!t || !t[1].every((b, i) => head[i] === b)) return json(400, { error: `We could not open ${f.name.slice(0, 60)}. Please attach a PDF, Word, JPG or PNG file.`, field: 'files' });
     attachments.push({ content: buf, filename: f.name.replace(/[^\p{L}\p{N} ._()-]+/gu, '_').slice(-100), type: t[0], disposition: 'attachment' });
   }
-  const rows = [['Name', name], ['Email', email], ['Phone or WhatsApp', phone], ['Aiming for', role], ['Needs', needs.join(', ')], ['CV design', style], ['Closing date', by], ['Job advert', advert], ['Files', attachments.map(a => a.filename).join(', ') || 'None attached']].filter(r => r[1]);
+  let num = phone.replace(/\D/g, '').replace(/^00/, ''); if (/^0[17]\d{8}$/.test(num)) num = '254' + num.slice(1); // Kenyan numbers typed without the country code
+  const chatLink = chat && !num.startsWith('0') ? `https://wa.me/${num}` : '', how = chat ? (chatLink ? `Answer ${name} on WhatsApp: ${chatLink}` : `Answer ${name} on WhatsApp: ${phone}`) : `Press Reply to answer ${name} directly.`;
+  const rows = [['Reference', chat ? ref : ''], ['Name', name], ['Email', email], [chat ? 'WhatsApp' : 'Phone or WhatsApp', phone], ['Aiming for', role], ['Needs', needs.join(', ')], ['CV design', style], ['Closing date', by], ['Job advert', advert], ['Files', attachments.map(a => a.filename).join(', ') || 'None attached']].filter(r => r[1]);
   try {
     await env.EMAIL.send({
-      to: env.INBOX, from: { email: 'website@hatimintstudio.com', name: 'HatiMint Careers website' }, replyTo: { email, name },
-      subject: `CV request: ${name}${role ? `, ${role}` : ''}`.slice(0, 200),
-      text: rows.map(r => r.join(': ')).join('\n') + `\n\nInstructions from the client:\n${note || 'None given'}\n\nPress Reply to answer ${name} directly.`,
-      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:640px"><h2 style="color:#1f6f78;margin:0 0 14px">New CV request</h2><table cellpadding="0" cellspacing="0" style="font-size:16px">${rows.map(r => `<tr><td style="padding:5px 22px 5px 0;vertical-align:top;color:#4a5a6b;white-space:nowrap">${r[0]}</td><td style="padding:5px 0"><b>${esc(r[1])}</b></td></tr>`).join('')}</table><h3 style="margin:24px 0 6px">Instructions from the client</h3><div style="white-space:pre-wrap;background:#e6f4ef;padding:16px 18px">${esc(note || 'None given')}</div><p style="color:#4a5a6b">Press Reply to answer ${esc(name)} directly.</p></div>`,
+      to: env.INBOX, from: { email: 'website@hatimintstudio.com', name: 'HatiMint Careers website' }, ...(email ? { replyTo: { email, name } } : {}),
+      subject: `${chat ? `WhatsApp request ${ref}` : 'CV request'}: ${name}${role ? `, ${role}` : ''}`.slice(0, 200),
+      text: rows.map(r => r.join(': ')).join('\n') + `\n\nInstructions from the client:\n${note || 'None given'}\n\n${how}`,
+      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:640px"><h2 style="color:#1f6f78;margin:0 0 14px">${chat ? 'New WhatsApp request' : 'New CV request'}</h2><table cellpadding="0" cellspacing="0" style="font-size:16px">${rows.map(r => `<tr><td style="padding:5px 22px 5px 0;vertical-align:top;color:#4a5a6b;white-space:nowrap">${r[0]}</td><td style="padding:5px 0"><b>${esc(r[1])}</b></td></tr>`).join('')}</table><h3 style="margin:24px 0 6px">Instructions from the client</h3><div style="white-space:pre-wrap;background:#e6f4ef;padding:16px 18px">${esc(note || 'None given')}</div><p style="color:#4a5a6b">${chatLink ? `<a href="${chatLink}" style="color:#1f6f78;font-weight:bold">Answer ${esc(name)} on WhatsApp</a>` : esc(how)}</p></div>`,
       attachments,
     });
   } catch (e) { console.error('send failed', e && e.code, e && e.message); return json(502, { error: 'unavailable' }) }
-  return json(200, { ok: true });
+  return json(200, { ok: true, ...(chat ? { ref } : {}) });
 }

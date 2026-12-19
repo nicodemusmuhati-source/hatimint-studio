@@ -15,16 +15,21 @@
     $('try').addEventListener('submit',function(e){e.preventDefault()});
     if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 40px Fraunces'),document.fonts.load('700 20px "DM Sans"')]).then(up);
   }
+  // Shared by both forms: keeps the chosen files in `list` and draws them with Remove buttons.
+  function files(inp,ul,list,fail,clear){
+    function draw(){ul.textContent='';list.forEach(function(x,i){var l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=x.name;b.type='button';b.textContent='Remove';b.setAttribute('aria-label','Remove '+x.name);b.onclick=function(){list.splice(i,1);draw();inp.focus()};l.append(s,b);ul.append(l)})}
+    inp.addEventListener('change',function(){clear();[].forEach.call(inp.files,function(x){var t=list.reduce(function(a,b){return a+b.size},0);if(!/\.(pdf|docx?|jpe?g|png)$/i.test(x.name))fail('Please attach a PDF, Word, JPG or PNG file.');else if(list.length>=3)fail('Please attach up to three files.');else if(t+x.size>8388608)fail('Those files are larger than 8 MB together. Please choose a smaller copy.');else list.push(x)});inp.value='';draw()});
+    return draw;
+  }
+  var wd=$('wd'),ready=(wd||$('ask'))?fetch('/api/cv').then(function(r){return r.json()}).then(function(x){return !!x.ready}).catch(function(){return false}):Promise.resolve(false);
   var f=$('ask');
   if(f){$('c1').value=m.n||'';$('c2').value=m.r||'';
     var live=false,go=$('go'),er=$('er'),cf=$('cf'),list=[];
-    fetch('/api/cv').then(function(r){return r.json()}).then(function(x){if(x.ready){live=true;f.classList.add('live');go.textContent='Send to HatiMint'}}).catch(function(){});
+    ready.then(function(y){if(y){live=true;f.classList.add('live');go.textContent='Send to HatiMint'}});
     function waText(){var n=$('c1').value.trim(),r=$('c2').value.trim(),x=$('c3').value.trim(),s=[].map.call(f.querySelectorAll('.ck input:checked'),function(i){return i.value});
       return WA+encodeURIComponent('Hello HatiMint Careers.'+(n?' My name is '+n+'.':'')+(r?' I am aiming for: '+r+'.':'')+(s.length?' I need: '+s.join(', ')+'.':' I would like help with my career documents.')+(x?'\n\n'+x:''))}
-    function size(){return list.reduce(function(a,b){return a+b.size},0)}
-    function show(){var u=$('fl');u.textContent='';list.forEach(function(x,i){var l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=x.name;b.type='button';b.textContent='Remove';b.setAttribute('aria-label','Remove '+x.name);b.onclick=function(){list.splice(i,1);show();cf.focus()};l.append(s,b);u.append(l)})}
-    function fail(t,el,w){er.textContent=t;if(w){var a=document.createElement('a');a.href=waText();a.textContent='Send it on WhatsApp instead';er.append(' ',a,'.')}if(el){el.setAttribute('aria-invalid','true');el.focus()}}
-    cf.addEventListener('change',function(){er.textContent='';[].forEach.call(cf.files,function(x){if(!/\.(pdf|docx?|jpe?g|png)$/i.test(x.name))fail('Please attach a PDF, Word, JPG or PNG file.');else if(list.length>=3)fail('Please attach up to three files.');else if(size()+x.size>8388608)fail('Those files are larger than 8 MB together. Please choose a smaller copy.');else list.push(x)});cf.value='';show()});
+    function fail(t,el,w){er.textContent=t;if(w){var a=document.createElement('a');a.href=waText();a.setAttribute('data-direct','');a.textContent='Send it on WhatsApp instead';er.append(' ',a,'.')}if(el){el.setAttribute('aria-invalid','true');el.focus()}}
+    files(cf,$('fl'),list,fail,function(){er.textContent=''});
     f.addEventListener('input',function(e){e.target.removeAttribute('aria-invalid')});
     f.addEventListener('submit',function(e){e.preventDefault();er.textContent='';
       if(!live){location.href=waText();return}
@@ -38,4 +43,38 @@
         if(x.ok){$('okn').textContent=n;$('oke').textContent=em;f.hidden=true;$('ok').hidden=false;$('ok').focus();$('ok').scrollIntoView({block:'center'});return}
         throw x}).catch(function(x){var m=x&&x.error&&x.error!=='unavailable'&&x.error;fail(m||'Your request did not send. Your answers are still here, so please try again in a moment.',null,!m)}).then(function(){go.disabled=false;go.textContent='Send to HatiMint'})});
   }
+  // Every WhatsApp link opens this step first: the CV and preferences are emailed to us, then WhatsApp opens with the message written.
+  if(wd&&wd.showModal)ready.then(function(y){
+    if(!y)return;
+    var w=$('wf'),we=$('we'),wg=$('wg'),wdn=$('wdn'),inp=$('w4'),list=[],req='',direct='';
+    function fail(t,el){we.textContent=t;if(el){el.setAttribute('aria-invalid','true');el.focus()}}
+    var draw=files(inp,$('wl'),list,fail,function(){we.textContent=''});
+    document.addEventListener('click',function(e){
+      var l=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');
+      if(!l||l.hasAttribute('data-direct')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      e.preventDefault();direct=l.href;$('wj').href=direct;
+      req=l.id==='send'?'':(new URL(direct).searchParams.get('text')||'').replace(/^Hello HatiMint Careers,\s*/,'').trim();
+      if(m.n)$('w1').value=m.n;if(m.r)$('w3').value=m.r;
+      w.hidden=false;wdn.hidden=true;we.textContent='';wd.showModal();$('wh').focus();wd.scrollTop=0;
+    });
+    $('wx').addEventListener('click',function(){wd.close()});
+    $('wj').addEventListener('click',function(){wd.close()});
+    w.addEventListener('input',function(e){e.target.removeAttribute('aria-invalid')});
+    w.addEventListener('submit',function(e){e.preventDefault();we.textContent='';
+      var n=$('w1').value.trim(),p=$('w2').value.trim(),r=$('w3').value.trim(),x=$('w5').value.trim();
+      if(!n)return fail('Please add your name.',$('w1'));
+      if(p.replace(/\D/g,'').length<9)return fail('Please check your WhatsApp number, so that we can match your message to your CV.',$('w2'));
+      m.n=n;m.r=r;save();
+      var d=new FormData(w);d.delete('files');d.append('via','whatsapp');if(req)d.append('need',req);list.forEach(function(q){d.append('files',q)});
+      wg.disabled=true;wg.textContent=list.length?'Sending your CV…':'Sending…';
+      fetch('/api/cv',{method:'POST',body:d}).then(function(q){return q.json()}).then(function(q){
+        if(!q.ok)throw q;
+        var c=list.length,t='Hello HatiMint Careers. My name is '+n+'. '+(r?'I am aiming for: '+r+'. ':'')+(req||(r?'':'I would like help with my CV.'));
+        t=t.trim()+(x?'\n\nMy preferences: '+x:'')+'\n\n'+(c?'I have sent my CV to your inbox through the website.':'I have also sent these details to your inbox.')+' Reference: '+q.ref;
+        var u=WA+encodeURIComponent(t);
+        $('wo').href=u;$('wr').textContent=q.ref;$('wc').textContent=c?'Your CV is in our inbox.':'Your details are in our inbox.';
+        w.hidden=true;wdn.hidden=false;wdn.focus();wd.scrollTop=0;list.length=0;draw();$('w5').value='';location.href=u;
+      }).catch(function(q){fail(q&&q.error&&q.error!=='unavailable'?q.error:'Your CV did not send. Your answers are still here, so please try again, or use the link below and attach your CV in WhatsApp.')}).then(function(){wg.disabled=false;wg.textContent='Send and open WhatsApp'});
+    });
+  });
 })();

@@ -27,6 +27,14 @@ def sw(on):
     return f'<div class="sw"><div>{a("/","HatiMint Studio",on=="s")}{a(B,"HatiMint Careers",on=="c")}</div></div>'
 def end(h='Your next role starts with a message.',p='Send your current CV with your instructions, or WhatsApp or call us. You get a clear price before any work starts.',m='I would like help with my career documents.'):
     return f'<section class="end"><div class="w"><div><h2>{h}</h2><p>{p}</p></div><div class="bt">{btn("Send your CV",B+"contact/")}<span class="num"><a href="{wa(m)}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<b>{TEL}</b></a></span></div></div></section>'
+WD=f'''<dialog id="wd" aria-labelledby="wh"><button type="button" class="wx" id="wx" aria-label="Close">Close</button>
+<form id="wf" class="fm" novalidate><h2 id="wh" tabindex="-1">Send your CV with your message.</h2><p>Attach your CV and tell us your preferences. They go to our inbox, then WhatsApp opens with your message written.</p>
+<label for="w1">Your name</label><input id="w1" name="name" autocomplete="name" maxlength="80"><label for="w2">Your WhatsApp number</label><input id="w2" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +254 7XX XXX XXX">
+<label for="w4">Your CV <i>(optional)</i></label><div class="up"><input id="w4" name="files" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="w4h"><span class="ub" aria-hidden="true">Choose files</span><span id="w4h">PDF, Word or a clear photo. Up to three files, 8 MB together.</span></div><ul id="wl" class="fl"></ul>
+<label for="w3">The job you want <i>(optional)</i></label><input id="w3" name="role" autocomplete="off" maxlength="120">
+<label for="w5">Your preferences <i>(optional)</i></label><textarea id="w5" name="note" rows="4" maxlength="1200" placeholder="For example: two pages, navy design, ready by Friday."></textarea><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p id="we" class="er" role="alert"></p><button class="btn" type="submit" id="wg">Send and open WhatsApp</button><a class="wj" id="wj" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp without sending a CV</a></form>
+<div id="wdn" class="fm" tabindex="-1" hidden><h2 id="wc">Your CV is in our inbox.</h2><p>Your reference is <b id="wr"></b>. WhatsApp should now be open with your message written. Press send there, and we will reply in the chat.</p><a class="btn" id="wo" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp</a></div></dialog>'''
 URLS=[]
 def page(path,title,desc,body,cur=''):
     url=SITE+B+(path+'/' if path else ''); URLS.append(url)
@@ -43,8 +51,8 @@ def page(path,title,desc,body,cur=''):
 <link rel="icon" href="/careers/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="{N}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=8">
-<script src="/careers/careers.js?v=2" defer></script>
+<link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=9">
+<script src="/careers/careers.js?v=3" defer></script>
 </head>
 <body class="cr">
 <a class="skip" href="#main">Skip to content</a>
@@ -54,6 +62,7 @@ def page(path,title,desc,body,cur=''):
 {body}
 </main>
 <footer><div class="w"><div><a href="{B}" aria-label="HatiMint Careers home">{LOGOW}</a><p class="pl">Your career, freshly minted.</p></div><div class="fc"><b>Services</b>{sv}</div><div class="fc"><b>HatiMint</b><a href="{B}samples/">Sample CVs</a><a href="{B}how-it-works/">How it works</a><a href="{B}contact/">Send your CV</a><a href="/">HatiMint Studio</a></div><div class="fc"><b>Talk to us</b><span class="num"><a href="{wa("I would like help with my career documents.")}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<span>{TEL}</span></a></span><a href="{ML}">{MAIL}</a></div><p class="sm2">© 2026 HatiMint Career and Professional Services. The CVs and profiles pictured are samples. The names of individuals and institutions in them are fictional.</p></div></footer>
+{WD}
 </body>
 </html>
 '''
@@ -72,7 +81,7 @@ steps=lambda t:'<ol>'+''.join(f'<li><{t}>{a}</{t}><p>{b}</p></li>' for a,b in ST
 P=json.load(open(os.path.join(ROOT,'tools/careers-hero.json')))
 tx=lambda k,s,w,f,t,wt:f'<text id="t-{k}" data-s="{s}" data-w="{w}" transform="translate({P[k][0]} {P[k][1]}) rotate(4)" fill="{f}" font-weight="{wt}" style="font-size:{s}px">{t}</text>'
 page('','HatiMint Careers | CVs, cover letters and career coaching','CV revamps, cover letters, LinkedIn profiles, interview preparation and career coaching for professionals in every field.',f'''<section class="hero"><div class="ph"><div class="in"><img src="/careers/img/hero.webp?v=3" width="1800" height="960" alt="A printed CV on a navy desk with a pen, glasses and a cup of coffee" fetchpriority="high"><svg class="ov" viewBox="0 0 1800 960" aria-hidden="true">{tx("name",50,500,N,"Your Name",700)}{tx("role",24,500,T,"The job you want",700)}</svg></div></div>
-<div class="tx"><h1>Your career, <i>freshly minted.</i></h1><p>Type your name and the job you want. See how it looks on a CV.</p><form id="try"><label for="n1">Your name</label><input id="n1" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Joel Thompson"><label for="n2">The job you want</label><input id="n2" type="text" maxlength="36" autocomplete="off" placeholder="e.g. Project Manager"></form><a class="btn" id="send" href="{wa("I would like help with my CV.")}">Start on WhatsApp</a></div></section>
+<div class="tx"><h1>Your career, <i>freshly minted.</i></h1><p>Type your name and the job you want. See how it looks on a CV.</p><form id="try"><label for="n1">Your name</label><input id="n1" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Joel Thompson"><label for="n2">The job you want</label><input id="n2" type="text" maxlength="36" autocomplete="off" placeholder="e.g. Project Manager"></form><a class="btn" id="send" href="{wa("I would like help with my CV.")}">Start on WhatsApp</a><p class="at">You can attach your CV in the next step.</p></div></section>
 <section class="b ms"><div class="w two"><div><h2>Is your CV getting you <i>interviews?</i></h2><p class="yes">If you say yes to any of these, HatiMint can help.</p></div><ul class="qs"><li>Applying, but not hearing back?</li><li>Not sure your CV gets past screening software?</li><li>Changing careers or moving abroad?</li><li>Ready to step up into a leadership role?</li></ul></div></section>
 <section class="b"><div class="w"><div class="hh"><h2>Everything you need to apply.</h2><p>For teachers, educators and professionals in every field, wherever your career takes you.</p></div><div class="six">{"".join(map(tile,CV))}</div></div></section>
 <section class="b ms"><div class="w"><div class="hh"><h2>One career, three ways to <i>send it.</i></h2><p>A plain version for online applications and designed versions to print or email.</p></div>{strip}{btn("See the sample CVs",B+"samples/")}</div></section>
@@ -100,5 +109,5 @@ page('contact','Send your CV | HatiMint Careers',f'Send your CV and tell us what
 {opt("c3","Your instructions")}<textarea id="c3" name="note" rows="6" maxlength="4000" placeholder="For example: keep it to two pages, use British spelling, bring out my leadership experience, leave out my first job."></textarea>
 <div class="em">{opt("cd","Closing date",1)}<input id="cd" name="by" type="date"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 <p id="er" class="er" role="alert"></p><p class="nl">WhatsApp opens with your message written. Attach your CV there before you press send.</p><button class="btn" type="submit" id="go">Open in WhatsApp</button><p class="em pv">Your CV goes straight to our inbox. It is not kept on this website.</p></form>
-<div id="ok" class="fm" tabindex="-1" hidden><h2>We have your request.</h2><p>Thank you, <b id="okn"></b>. We will read it and reply to <b id="oke"></b>.</p><p>If your closing date is near, send us a message on WhatsApp as well.</p><a class="btn" href="{wa("I have just sent my CV through the website.")}">Message us on WhatsApp</a></div></div></div></section>''','contact')
+<div id="ok" class="fm" tabindex="-1" hidden><h2>We have your request.</h2><p>Thank you, <b id="okn"></b>. We will read it and reply to <b id="oke"></b>.</p><p>If your closing date is near, send us a message on WhatsApp as well.</p><a class="btn" data-direct href="{wa("I have just sent my CV through the website.")}">Message us on WhatsApp</a></div></div></div></section>''','contact')
 p=os.path.join(ROOT,'sitemap.xml'); x=open(p).read().replace('</urlset>',''.join(f'<url><loc>{u}</loc></url>' for u in URLS)+'</urlset>'); open(p,'w').write(x)
