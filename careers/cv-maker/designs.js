@@ -9,6 +9,7 @@
     {id:'anchor',n:'Navy',f:'On our website: the Olivia Rose Bennett, accountant and developer samples',ic:1,k:'side',side:'left',mono:1,hf:'Mont',bf:'Source',col:'navy',h:'rule',caps:1,rc:1,gold:1,base:1},
     {id:'plain',n:'Plain ATS',f:'On our website: the ATS version of every sample',k:'one',head:'left',hf:'Source',bf:'Source',col:'charcoal',h:'rule',ats:1,base:1},
     // Two columns
+    {id:'signet',n:'Signet',f:'Spaced capitals, fine lines and a personal seal',k:'side',side:'left',head:'sig',sig:1,line:1,ic:1,rc:1,sw:158,hf:'Garamond',bf:'Garamond',col:'charcoal',h:'over',size:1.1},
     {id:'canopy',n:'Canopy',f:'Name across the top, side notes below a fine line',k:'side',side:'right',head:'center',line:1,hf:'Lora',bf:'Source',col:'sage',h:'rule'},
     {id:'keystone',n:'Keystone',f:'A tinted column that frames your story',k:'side',side:'left',head:'band',hf:'Fraunces',bf:'Source',col:'sand',h:'rule'},
     {id:'linen',n:'Linen',f:'Photo or initials on the right, soft and modern',k:'side',side:'right',mono:1,hf:'Fraunces',bf:'DM',col:'stone',h:'plain',tags:1},
@@ -64,6 +65,7 @@
       if(D.h==='mark'&&!side)return{columnGap:0,columns:[{width:13,canvas:[{type:'rect',x:0,y:z(4.5),w:7,h:7,r:1.5,color:A}]},Object.assign(tx,{width:'*'})],margin:m};
       if(D.h==='twin'&&!side)return{stack:[ln(0,.6),Object.assign(tx,{alignment:'center',margin:[0,3,0,2]}),ln(0,.6)],margin:m};
       if(D.h==='plain')return{stack:[tx],margin:m};
+      if(D.h==='over')return{stack:[{canvas:[{type:'line',x1:0,y1:0,x2:w,y2:0,lineWidth:.8,lineColor:A}],margin:[0,0,0,z(side?7:8)]},Object.assign(tx,{text:t.toUpperCase(),bold:false,fontSize:z(side?11:13.5),characterSpacing:side?.9:1.15})],margin:[0,0,0,z(side?5:6)]};
       if(D.h==='under')return{stack:[tx,{canvas:[{type:'rect',x:0,y:0,w:side?18:26,h:z(2.2),r:1,color:gold?'#C9A961':A}],margin:[0,2,0,1]}],margin:m};
       if(D.h==='pill'&&!side)return{columnGap:0,columns:[{width:'auto',table:{body:[[Object.assign(tx,{text:t.toUpperCase(),color:'#FFFFFF',fontSize:z(9.6),characterSpacing:.4,margin:[6,1.5,6,1.5]})]]},layout:{defaultBorder:false,fillColor:function(){return A},paddingTop:function(){return 1},paddingBottom:function(){return 1}}},{width:'*',text:''}],margin:m};
       if(D.h==='lead'){var tw=wide(tx.text,FONT[tx.font][1].split('/').pop(),tx.fontSize)+tx.text.length*(tx.characterSpacing||0)+9;if(w-tw>14)return{columnGap:0,columns:[{width:tw,stack:[Object.assign(tx,{noWrap:true})]},{width:'*',canvas:[{type:'line',x1:0,y1:tx.fontSize*.72,x2:w-tw,y2:tx.fontSize*.72,lineWidth:.8,lineColor:LN}]}],margin:m}}
@@ -87,6 +89,8 @@
     S.vol=has(d.vol)?sec('Volunteering and Community Service',flat(d.vol.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
     var eduL=(d.edu||[]).filter(function(e){return has([e])});
     var edu=function(side){return eduL.map(function(e){return side?{unbreakable:true,stack:[{text:e.t,bold:true},{text:clean([e.o,e.y]).join(', '),color:soft}],margin:[0,0,0,z(5)]}:D.ats?{text:[{text:e.t,bold:true},' | '+clean([e.o,e.y]).join(' | ')],margin:[0,0,0,z(3)]}:ind({columnGap:0,columns:[{width:'*',text:[{text:e.t,bold:true},e.o?', '+e.o:'']},{width:'auto',text:e.y||'',color:A,bold:true,fontSize:z(9.4),margin:[8,0,0,0]}],margin:[0,0,0,z(3.5)]})})};
+    // Skills as a quiet list with hairlines between them.
+    var row=function(t){return{unbreakable:true,stack:[{text:t,margin:[0,0,0,z(2.6)]},{canvas:[{type:'line',x1:0,y1:0,x2:sideW-14,y2:0,lineWidth:.5,lineColor:'#C9CED4'}]}],margin:[0,0,0,z(4*g)]}};
     var chip=function(t){return{table:{body:[[{text:t,margin:[4,1.5,4,1.5]}]]},layout:{hLineColor:function(){return A},vLineColor:function(){return A},hLineWidth:function(){return .7},vLineWidth:function(){return .7},fillColor:function(){return'#FFFFFF'},paddingLeft:function(){return 1},paddingRight:function(){return 1},paddingTop:function(){return 0},paddingBottom:function(){return 0}},margin:[0,0,0,z(3.4*g)]}};
     // Rounded tag, sized to its words.
     var tag=function(t){var fs=z(8.9),k=FONT[D.bf][0].split('/').pop(),max=sideW-26-13,w=0,L=[''];t.trim().split(/\s+/).forEach(function(x){var q=(L[L.length-1]+' '+x).trim();if(wide(q,k,fs)>max&&L[L.length-1])L.push(x);else L[L.length-1]=q});L.forEach(function(x){w=Math.max(w,wide(x,k,fs))});var lh=fs*1.24,hh=lh*L.length+z(6);
@@ -97,7 +101,7 @@
     var lines=function(l){return clean(l).map(li)},inl=function(l){return ind({text:clean(l).join(D.ats?' | ':'  ·  '),margin:[0,0,0,z(2)]})},two=function(l){l=clean(l);var n=D.grid?3:2,c=[],q=Math.ceil(l.length/n);for(var i=0;i<n;i++)c.push({width:'*',stack:l.slice(i*q,i*q+q).map(li)});return ind({columns:c,columnGap:12})};
     var extra=[['certs','Certifications'],['tools',d.toolsTitle||'Tools and Systems'],['awards','Awards and Memberships'],['langs','Languages']];
     if(D.k==='side'){
-      S.skills=has(d.skills)?sec('Core Skills',D.tags?clean(d.skills).map(tag):D.chips?clean(d.skills).map(chip):lines(d.skills),sideW-(D.line?14:26),1):[];S.edu=eduL.length?sec('Education',edu(1),sideW-(D.line?14:26),1):[];
+      S.skills=has(d.skills)?sec('Core Skills',D.sig?clean(d.skills).map(row):D.tags?clean(d.skills).map(tag):D.chips?clean(d.skills).map(chip):lines(d.skills),sideW-(D.line?14:26),1):[];S.edu=eduL.length?sec('Education',edu(1),sideW-(D.line?14:26),1):[];
       S.extra=flat(extra.map(function(x){return has(d[x[0]])?sec(x[1],lines(d[x[0]]),sideW-(D.line?14:26),1):[]}));
       S.refs=sec('References',people(1),sideW-(D.line?14:26),1)}
     else{
@@ -115,6 +119,11 @@
     else if(D.head==='center')top=[ph?Object.assign(ph(z(70),[0,0,0,z(6)]),{alignment:'center'}):null,Object.assign(name,{alignment:'center'}),Object.assign(role,{alignment:'center'}),ct('center'),D.k==='side'?rule(1):{text:'',fontSize:.1,margin:[0,0,0,z(11)]}];
     else if(D.head==='split')top=[{columnGap:ph?14:0,columns:(ph?[ph(z(64))]:[]).concat([{width:'*',stack:[name,role]},{width:'auto',stack:contact.map(function(c){return{text:c,alignment:'right',fontSize:z(9.4),color:soft,margin:[0,0,0,1.5]}}),margin:[12,z(4),0,0]}])},rule(1.4)];
     else if(D.head==='left')top=[ph?{columnGap:0,columns:[{width:'*',stack:[name,role,ct('left')]},ph(z(68),[12,0,0,0])]}:{stack:[name,role,ct('left')]},D.ats?{text:'',fontSize:.1,margin:[0,0,0,z(9)]}:rule(1)];
+    else if(D.head==='sig'){
+      // The seal: first and last initials on either side of a slanted line, inside two fine rings.
+      var ini=(d.name||'').replace(/[<&]/g,'').trim().split(/\s+/).filter(Boolean),i1=(ini[0]||' ')[0].toUpperCase(),i2=ini.length>1?ini[ini.length-1][0].toUpperCase():'',sg='<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="36.500" fill="none" stroke="'+A+'" stroke-width="1"/><circle cx="38" cy="38" r="32.500" fill="none" stroke="'+A+'" stroke-width=".5"/><text x="'+(i2?27:38)+'" y="'+(i2?38:46)+'" text-anchor="middle" font-family="Garamond" font-size="25" fill="'+A+'">'+i1+'</text>'+(i2?'<path d="M26 56 50 20" stroke="'+A+'" stroke-width=".8"/><text x="49" y="55" text-anchor="middle" font-family="Garamond" font-size="25" fill="'+A+'">'+i2+'</text>':'')+'</svg>';
+      Object.assign(name,{text:(d.name||'').toUpperCase(),bold:false,characterSpacing:1.9,fontSize:z((d.name||'').length>22?21:25)});Object.assign(role,{bold:false,characterSpacing:.5,fontSize:z(9.4),margin:[0,z(6),0,0]});
+      top=[{columnGap:16,columns:[{width:'*',stack:[name,role].concat(D.k==='side'?[]:[ct('left')]),margin:[0,z(16),0,0]},ph?ph(z(80)):{svg:sg,width:z(76)}]},{id:'rule1',text:' ',fontSize:1,lineHeight:1,margin:[0,z(14),0,z(8)]}]}
     else if(D.head==='seal')top=[{columnGap:z(16),columns:[ph?ph(z(66)):{svg:seal(z(58)),width:z(58)},{width:'*',stack:[name,role,ct('left')]}]},rule(gold?1.4:1)];
     else if(D.head==='strip')top=[{stack:[name,role]},{table:{widths:['*'],body:[[Object.assign(ct('left'),{color:ink,margin:[8,3,8,3]})]]},layout:{defaultBorder:false,fillColor:function(){return T}},margin:[0,z(9),0,z(13)]}];
     if(D.head==='strip'&&ph)top[0]={columnGap:0,columns:[{width:'*',stack:[name,role]},ph(z(58),[12,0,0,0])]};
@@ -123,7 +132,7 @@
       var q=d.letter||{},para=function(t,m,x){return Object.assign({text:t,margin:[0,0,0,z(m)]},x||{})};
       content=top.concat(D.head==='band'?[{text:'',fontSize:.1,margin:[0,0,0,z(34)]}]:[{text:'',fontSize:.1,margin:[0,0,0,z(6)]}],[para(q.date||'',12)],clean([q.to,q.org]).map(function(t,i,l){return para(t,i===l.length-1?12:1,{bold:i===0})}),[para(q.greeting||'Dear Hiring Manager,',9)],q.subject?[para(q.subject,9,{bold:true,color:A})]:[],String(q.body||'').split(/\n\s*\n/).filter(function(t){return t.trim()}).map(function(t){return para(t.trim(),9,{lineHeight:1.34})}),[{unbreakable:true,stack:[para(q.close||'Yours faithfully,',24),{text:d.name||'',bold:true}]}])}
     else if(D.k==='side'){
-      var sidebar=[].concat(D.mono?[ph?ph(z(92),[0,0,0,z(16)]):{svg:seal(66),width:66,margin:[0,0,0,z(16)]}].concat(contact.length?sec('Contact',D.ic?who.map(down):contact.map(function(c){return{text:c,margin:[0,0,0,z(3)]}}),sideW-26,1):[]):[],S.skills,S.edu,S.extra,S.refs);
+      var sidebar=[].concat(D.sig&&who.length?sec('Contact',who.map(down),sideW-14,1):[],D.mono?[ph?ph(z(92),[0,0,0,z(16)]):{svg:seal(66),width:66,margin:[0,0,0,z(16)]}].concat(contact.length?sec('Contact',D.ic?who.map(down):contact.map(function(c){return{text:c,margin:[0,0,0,z(3)]}}),sideW-26,1):[]):[],S.skills,S.edu,S.extra,S.refs);
       mainCol={width:'*',stack:(D.mono?[name,role,{text:'',fontSize:.1,margin:[0,0,0,z(12)]}]:[]).concat(S.summary,S.jobs,S.projects,S.vol)};
       var sc={width:sideW-(D.line?(D.side==='left'?10:0):12),stack:sidebar,fontSize:z(9.3),margin:D.line&&D.side==='right'?[14,0,0,0]:[0,0,0,0]};
       content=top.concat(D.head==='band'?[{text:'',fontSize:.1,margin:[0,0,0,z(30)]}]:[],[{columns:D.side==='left'?[sc,mainCol]:[mainCol,sc],columnGap:D.line?(D.side==='left'?22:12):38}])}
@@ -141,7 +150,8 @@
         if(D.edge)o.push({type:'rect',x:0,y:0,w:14,h:PH-.1,color:LN});if(D.topbar)o.push({type:'rect',x:0,y:0,w:W,h:8,color:LN});if(D.frame)o.push({type:'rect',x:17,y:17,w:W-34,h:PH-34,lineWidth:.9,lineColor:LN});
         if(D.k==='side'&&D.panel)o.push({type:'rect',x:D.side==='left'?16:W-mx-sideW-8,y:20,w:mx+sideW-10+(D.side==='left'?2:2),h:PH-40,r:12,color:T2});
         else if(D.k==='side'&&!D.line)o.push({type:'rect',x:D.side==='left'?0:W-mx-sideW-7,y:i===1&&opt&&opt.hr||0,w:D.side==='left'?mx+sideW+5:mx+sideW+7,h:PH-.1-(i===1&&opt&&opt.hr||0),color:T2});
-        if(D.k==='side'&&D.line)o.push({type:'line',x1:D.side==='left'?mx+sideW+1:W-mx-sideW+1,y1:i===1?z(ph&&D.head==='center'?198:122):38,x2:D.side==='left'?mx+sideW+1:W-mx-sideW+1,y2:PH-36,lineWidth:.8,lineColor:A});
+        if(D.k==='side'&&D.line)o.push({type:'line',x1:D.side==='left'?mx+sideW+1:W-mx-sideW+1,y1:i===1?(D.sig&&opt&&opt.hr?opt.hr-6:z(ph&&D.head==='center'?198:122)):D.sig?0:38,x2:D.side==='left'?mx+sideW+1:W-mx-sideW+1,y2:PH-36,lineWidth:.8,lineColor:A});
+        if(D.k==='side'&&D.sig&&i===1)o.push({type:'line',x1:mx+sideW+1,y1:0,x2:mx+sideW+1,y2:34,lineWidth:.8,lineColor:A});
         if(D.head==='band'&&i===1){o.push({type:'rect',x:0,y:0,w:W,h:38+bandH*.82,color:T});o.push({type:'line',x1:0,y1:38+bandH*.82,x2:W,y2:38+bandH*.82,lineWidth:D.big?3.2:2.2,lineColor:LN})}
         return o.length?{canvas:o}:null},
       footer:function(i,n){if(opt)opt.pages=n;return null}}}
@@ -155,7 +165,7 @@
   async function make(d,id,colour,limit,letter){
     var D=shape(STORE.filter(function(x){return x.id===id})[0]||STORE[0],d.format);if(letter&&D.k!=='one')D=shape(D,'one');await fonts([D.hf,D.bf].concat(D.mono||D.head==='seal'?['Mont']:[]));d=deep(d);if(letter)limit=1;if(d.photo&&!D.ats)d.photo=await round(d.photo);
     // Where the header ends in a rule, the tinted column starts under it, so the first pass only finds that line.
-    var low=D.k==='side'&&!D.line&&!D.panel&&/^(seal|split|left|center)$/.test(D.head||'');
+    var low=D.k==='side'&&(D.sig||!D.line&&!D.panel&&/^(seal|split|left|center)$/.test(D.head||''));
     var run=async function(k,t,x){if(!low)return once(k,t,x);var f=await once(k,t,Object.assign({},x,{see:1}));return once(k,t,Object.assign({},x,{hr:f.hr}))};
     var once=function(k,t,x){var o=Object.assign({letter:letter},x||{});return new Promise(function(a,b){try{pdfMake.createPdf(build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t)).getBuffer(function(u){a({data:new Uint8Array(u),pages:o.pages,scale:k,bottom:o.bottom,hr:o.hr})})}catch(e){b(e)}})};
     if(d.flow==='long'&&!letter){var one=await run(1.04,1,{long:1,high:9000}),end=await run(1.04,1,{long:1,high:Math.ceil((one.bottom||800)+44)});end.long=true;return end}

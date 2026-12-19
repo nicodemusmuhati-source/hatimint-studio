@@ -140,6 +140,8 @@
   }
     // The meaningful words of a piece of text, shortened so that "managing" and "managed" match.
   function terms(t){var o=[],s={};norm(t).trim().split(/[ \/]/).forEach(function(w){w=w.replace(/^[.\-&]+/,'');if(w.length<3||STOP[w]||/^\d+$/.test(w))return;var k=stem(w);if(!s[k]){s[k]=1;o.push({w:w,k:k,v:VERB[w]!==undefined||/ing$/.test(w)&&(VERB[w.slice(0,-3)]!==undefined||VERB[w.slice(0,-3)+'e']!==undefined)})}});return o}
-  var api={counts:counts,summary:summary,claims:claims,terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
+  // Does a statement say what came of the work?
+  function outcome(t){t=String(t);return /\b(from [^.]{1,50} to |by \d|(cut|reduc|rais|lift|increas|improv|sav|halv|doubl|achiev|earn|accelerat|shorten|lower|recover|generat|secur|eliminat|winn|grow|boost|strengthen|prevent|free|bring|deliver)(t?ing|ing)\b|grew|won|saved|cut |halved|reduced|raised|lifted|increased|improved|secured|earned|resulting in|leading to|which (gave|led|cut|raised|saved|meant|helped|allowed|reduced|made|brought|kept|won)|so that|enabling|allowing|ensuring that|giving|now used|adopted|with (zero|no) )/i.test(t)}
+  var api={outcome:outcome,counts:counts,summary:summary,claims:claims,terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HMATS=api;
 })(this);
