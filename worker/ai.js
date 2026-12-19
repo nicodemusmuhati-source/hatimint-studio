@@ -66,7 +66,7 @@ async function test(env) {
     try { const t = await backup(env, b, 'Answer with one JSON object.', 'Return {"ok":true}', 300); return { n: b.n, key: b.key, state: 'works', empty: !t } } catch (e) { const m = String(e && e.message); return { n: b.n, key: b.key, state: /^(401|403)/.test(m) ? 'key' : /^429/.test(m) ? 'used' : 'down', why: m.slice(0, 120) } }
   }));
 }
-async function write(env, system, user, small) {
+export async function write(env, system, user, small) {
   const tried = [];
   if (env.ANTHROPIC_API_KEY) try { const j = parse(await claude(env, system, user)); if (j) return { result: j, by: 'Claude', tried } } catch (e) { tried.push(e.message) }
   if (env.AI) { const f = await free(env, system, user, tried, small); if (f) return { result: f.j, by: f.model, tried } }
