@@ -55,7 +55,7 @@
       e.preventDefault();direct=l.href;$('wj').href=direct;
       req=l.id==='send'?'':(new URL(direct).searchParams.get('text')||'').replace(/^Hello HatiMint Careers,\s*/,'').trim();
       if(m.n)$('w1').value=m.n;if(m.r)$('w3').value=m.r;
-      w.hidden=false;wdn.hidden=true;we.textContent='';wd.showModal();$('wh').focus();wd.scrollTop=0;
+      w.hidden=false;wdn.hidden=true;we.textContent='';if(window.hmCV&&!list.length){list.push(window.hmCV);draw()}wd.showModal();$('wh').focus();wd.scrollTop=0;
     });
     $('wx').addEventListener('click',function(){wd.close()});
     $('wj').addEventListener('click',function(){wd.close()});

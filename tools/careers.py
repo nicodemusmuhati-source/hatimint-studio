@@ -21,7 +21,7 @@ CV=[
  dict(id='personal-branding',n='Personal branding',img='brand',h='Be known for what you do best.',p='One clear message about you, repeated everywhere an employer or client might look.',short='One clear message, everywhere',alt='A business card, a phone and a notebook carrying the same name and message',need='personal branding and career positioning',
   items=[('Career positioning','Decide what you want to be known for, and say it in a sentence.'),('Professional summaries','Short and long versions, ready for websites, events and applications.'),('Matching documents','Your CV, letter and profile with one look and one message.')]),
 ]
-NAV=[('services','Services'),('samples','Sample CVs'),('how-it-works','How it works'),('contact','Send your CV')]
+NAV=[('services','Services'),('samples','Sample CVs'),('ats-checker','Free ATS check'),('how-it-works','How it works'),('contact','Send your CV')]
 def sw(on):
     a=lambda h,t,o:f'<a href="{h}"{" aria-current=true" if o else ""}>{t}</a>'
     return f'<div class="sw"><div>{a("/","HatiMint Studio",on=="s")}{a(B,"HatiMint Careers",on=="c")}</div></div>'
@@ -51,8 +51,8 @@ def page(path,title,desc,body,cur=''):
 <link rel="icon" href="/careers/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="{N}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=9">
-<script src="/careers/careers.js?v=4" defer></script>
+<link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=10">
+<script src="/careers/careers.js?v=5" defer></script>
 </head>
 <body class="cr">
 <a class="skip" href="#main">Skip to content</a>
@@ -61,7 +61,7 @@ def page(path,title,desc,body,cur=''):
 <main id="main">
 {body}
 </main>
-<footer><div class="w"><div><a href="{B}" aria-label="HatiMint Careers home">{LOGOW}</a><p class="pl">Your career, freshly minted.</p></div><div class="fc"><b>Services</b>{sv}</div><div class="fc"><b>HatiMint</b><a href="{B}samples/">Sample CVs</a><a href="{B}how-it-works/">How it works</a><a href="{B}contact/">Send your CV</a><a href="/">HatiMint Studio</a></div><div class="fc"><b>Talk to us</b><span class="num"><a href="{wa("I would like help with my career documents.")}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<span>{TEL}</span></a></span><a href="{ML}">{MAIL}</a></div><p class="sm2">© 2026 HatiMint Career and Professional Services. The CVs and profiles pictured are samples. The names of individuals and institutions in them are fictional.</p></div></footer>
+<footer><div class="w"><div><a href="{B}" aria-label="HatiMint Careers home">{LOGOW}</a><p class="pl">Your career, freshly minted.</p></div><div class="fc"><b>Services</b>{sv}</div><div class="fc"><b>HatiMint</b><a href="{B}samples/">Sample CVs</a><a href="{B}ats-checker/">Free ATS check</a><a href="{B}how-it-works/">How it works</a><a href="{B}contact/">Send your CV</a><a href="/">HatiMint Studio</a></div><div class="fc"><b>Talk to us</b><span class="num"><a href="{wa("I would like help with my career documents.")}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<span>{TEL}</span></a></span><a href="{ML}">{MAIL}</a></div><p class="sm2">© 2026 HatiMint Career and Professional Services. The CVs and profiles pictured are samples. The names of individuals and institutions in them are fictional.</p></div></footer>
 {WD}
 </body>
 </html>
@@ -82,7 +82,7 @@ P=json.load(open(os.path.join(ROOT,'tools/careers-hero.json')))
 tx=lambda k,s,w,f,t,wt:f'<text id="t-{k}" data-s="{s}" data-w="{w}" transform="translate({P[k][0]} {P[k][1]}) rotate(4)" fill="{f}" font-weight="{wt}" style="font-size:{s}px">{t}</text>'
 page('','HatiMint Careers | CVs, cover letters and career coaching','CV revamps, cover letters, LinkedIn profiles, interview preparation and career coaching for professionals in every field.',f'''<section class="hero"><div class="ph"><div class="in"><img src="/careers/img/hero.webp?v=3" width="1800" height="960" alt="A printed CV on a navy desk with a pen, glasses and a cup of coffee" fetchpriority="high"><svg class="ov" viewBox="0 0 1800 960" aria-hidden="true">{tx("name",50,500,N,"Your Name",700)}{tx("role",24,500,T,"The job you want",700)}</svg></div></div>
 <div class="tx"><h1>Your career, <i>freshly minted.</i></h1><p>Type your name and the job you want. See how it looks on a CV.</p><form id="try"><label for="n1">Your name</label><input id="n1" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Joel Thompson"><label for="n2">The job you want</label><input id="n2" type="text" maxlength="36" autocomplete="off" placeholder="e.g. Project Manager"></form><a class="btn" id="send" href="{wa("I would like help with my CV.")}">Start on WhatsApp</a><p class="at">You can attach your CV in the next step.</p></div></section>
-<section class="b ms"><div class="w two"><div><h2>Is your CV getting you <i>interviews?</i></h2><p class="yes">If you say yes to any of these, HatiMint can help.</p></div><ul class="qs"><li>Applying, but not hearing back?</li><li>Not sure your CV gets past screening software?</li><li>Changing careers or moving abroad?</li><li>Ready to step up into a leadership role?</li></ul></div></section>
+<section class="b ms"><div class="w two"><div><h2>Is your CV getting you <i>interviews?</i></h2><p class="yes">If you say yes to any of these, HatiMint can help.</p><a class="btn" href="{B}ats-checker/">Check your CV free</a></div><ul class="qs"><li>Applying, but not hearing back?</li><li>Not sure your CV gets past screening software?</li><li>Changing careers or moving abroad?</li><li>Ready to step up into a leadership role?</li></ul></div></section>
 <section class="b"><div class="w"><div class="hh"><h2>Everything you need to apply.</h2><p>For teachers, educators and professionals in every field, wherever your career takes you.</p></div><div class="six">{"".join(map(tile,CV))}</div></div></section>
 <section class="b ms"><div class="w"><div class="hh"><h2>One career, three ways to <i>send it.</i></h2><p>A plain version for online applications and designed versions to print or email.</p></div>{strip}{btn("See the sample CVs",B+"samples/")}</div></section>
 <section class="b nv"><div class="w"><h2>Three steps to a stronger application</h2><div class="st3">{steps("h3")}</div></div></section>
@@ -110,4 +110,19 @@ page('contact','Send your CV | HatiMint Careers',f'Send your CV and tell us what
 <div class="em">{opt("cd","Closing date",1)}<input id="cd" name="by" type="date"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 <p id="er" class="er" role="alert"></p><p class="nl">WhatsApp opens with your message written. Attach your CV there before you press send.</p><button class="btn" type="submit" id="go">Open in WhatsApp</button><p class="em pv">Your CV goes straight to our inbox. It is not kept on this website.</p></form>
 <div id="ok" class="fm" tabindex="-1" hidden><h2>We have your request.</h2><p>Thank you, <b id="okn"></b>. We will read it and reply to <b id="oke"></b>.</p><p>If your closing date is near, send us a message on WhatsApp as well.</p><a class="btn" data-direct href="{wa("I have just sent my CV through the website.")}">Message us on WhatsApp</a></div></div></div></section>''','contact')
+page('ats-checker','Free ATS CV checker | HatiMint Careers','Check your CV free. See what screening software reads, what to fix first and how well your CV matches a job advert. No sign-up.',f'''<section class="b pt ctc"><div class="w two"><div><h1>See your CV the way software sees it.</h1><p>Many employers use an applicant tracking system (ATS) to read and sort CVs before a person does. Check yours free, with no sign-up.</p><ul class="tk"><li>What the software can and cannot read</li><li>What to fix first, and how</li><li>How well you match a job advert</li></ul></div>
+<form id="af" class="fm" novalidate><label for="a1">Your CV</label><div class="up" id="au"><input id="a1" type="file" accept=".pdf,.docx,.txt" aria-describedby="a1h"><span class="ub" aria-hidden="true">Choose your CV</span><span id="a1h">PDF or Word (.docx)</span></div><p id="an" class="an" aria-live="polite" hidden></p>
+<label for="a2">The job advert <i>(optional)</i></label><textarea id="a2" rows="5" maxlength="20000" placeholder="Paste the advert here to see which of its keywords your CV is missing."></textarea>
+<p id="ae" class="er" role="alert"></p><button class="btn" type="submit" id="ag">Check my CV</button><button type="button" class="lk" id="as">Try it with a sample CV</button><p class="pv">Your CV is checked on your own device. It is not sent to us or saved.</p></form></div></section>
+<section class="b" id="res" hidden><div class="w" id="rtop" tabindex="-1">
+<div id="ru" class="hh" hidden><h2>Software cannot read this CV.</h2><p>We found almost no text in the file. It is probably a scan or a picture, so an employer's system would see an empty page.</p><p>Open the original in Word or Google Docs and save it as a PDF or .docx. If you no longer have it, we can rebuild it for you.</p></div>
+<div id="rb"><div class="rh"><div class="rg" id="rg"><div><b id="rs">0</b><span>out of 100</span></div></div><div><h2 id="rh"></h2><p id="rn"></p></div><ul class="rc" id="rc"></ul></div>
+<div id="rfw"><h2>Fix these first</h2><ol class="rf" id="rf"></ol></div>
+<div id="rm" class="rm"><h2>Your match with the advert: <span id="rp"></span></h2><div><h3>Missing from your CV</h3><p>Add the ones that are true of you, in the advert's own words.</p><ul class="ch no" id="rmm"></ul></div><div><h3>Already there</h3><ul class="ch" id="rmh"></ul></div></div>
+<h2>Already working</h2><ul class="tk ro" id="ro"></ul>
+<h2>What the software reads</h2><dl class="rdd" id="rd"></dl><details class="rt"><summary>Show all the text it reads, in order</summary><pre id="rt" tabindex="0"></pre></details>
+<p class="pv">Employers use many different systems, and none of them shares its score. This check looks at what they have in common. It works best with CVs written in English.</p></div>
+<div class="re"><div><h2>Want us to fix it for you?</h2><p>Send us this CV and we will reply with a clear price before any work starts.</p></div><a class="btn" id="rw" href="{wa("I would like a CV revamp.")}">Send it to HatiMint</a><button type="button" class="lk" id="ra">Check another CV</button></div></div></section>
+<script src="/careers/ats-checker/engine.js?v=1" defer></script><script src="/careers/ats-checker/ats.js?v=1" defer></script>''','ats-checker')
 p=os.path.join(ROOT,'sitemap.xml'); x=open(p).read().replace('</urlset>',''.join(f'<url><loc>{u}</loc></url>' for u in URLS)+'</urlset>'); open(p,'w').write(x)
+
