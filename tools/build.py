@@ -25,7 +25,7 @@ SV=[
   items=[('Weddings','Programmes, welcome banners and T-shirts for the bridal party.'),('Graduations','Banners and T-shirts with the graduate’s name and class.'),('Church events','Programmes, banners and choir or youth T-shirts.'),('Fundraisers','Posters, banners and cards that explain the cause clearly.')]),
 ]
 NAV=[('services','Services'),('our-work','Our work'),('how-it-works','How it works'),('contact','Contact')]
-def img(i,alt,cls='',lazy=True): return f'<img src="/img/{i}.webp" width="1500" height="1125" alt="{e(alt)}"{" loading=lazy" if lazy else " fetchpriority=high"}{f" class={cls}" if cls else ""}>'
+def img(i,alt,cls='',lazy=True): return f'<img src="/img/{i}.webp?v=2" width="1500" height="1125" alt="{e(alt)}"{" loading=lazy" if lazy else " fetchpriority=high"}{f" class={cls}" if cls else ""}>'
 def btn(t,h,c=''): return f'<a class="btn {c}" href="{h}">{t}</a>'
 def cta(h='Tell us the name. We will do the rest.',p='Send a message on WhatsApp with what you need. You get a clear price before any work starts.',msg='I would like to ask about your services.'):
     return f'<section class="end"><div class="w"><div><h2>{h}</h2><p>{p}</p></div><div class="bt">{btn("Message us on WhatsApp",wa(msg))}{btn("Other ways to reach us","/contact/","ln")}</div></div></section>'
