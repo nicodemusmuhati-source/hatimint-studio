@@ -96,6 +96,10 @@ LANGUAGE
 - Never use: excited, thrilled, delighted, passion, passionate, dedicated, dynamic, esteemed, prestigious, renowned, resonate, align, proven, uniquely, unparalleled, flawless, beacon, embed, ethos, vision, hone, leverage, foster, nurture, holistic, seamless, cutting-edge, testament, extensive experience, strong background, perfect fit, ideal candidate, valuable asset, hard-working, team player, "I am confident that", "I look forward to hearing from you", "To whom it may concern".
 
 SPECIAL CASES
+- Show command of the field in its own terms. One or two sentences should prove that the person knows how this exact work is done: for a teacher, the course's approaches, its assessments and the mistakes students make; for a nurse, the protocol and the judgement behind it. A specialist reader hires the person who plainly knows the subject. Use only terms that the CV, the notes or the advert support.
+- Schools and colleges: besides the subject, cover in your own order how the person protects children, how they care for students outside lessons, and what they would add to the wider life of the school, each with evidence or a concrete plan. Show experience with students from different cultures through what it changed in their teaching.
+- A subject or role close to their own, but not the same: argue the bridge openly. Name what the two share, show the work that already crosses it, and say how the person would cover what is new.
+- If the notes give a start date, or say where the post was advertised, put it in one short sentence, in the opening or the close.
 - Little experience: use projects, attachments, volunteering, student leadership and part-time work as full evidence, and speak of what the person will contribute, never of what they lack or hope to gain.
 - A change of career: in the opening, join what the person has done to the new field as one story, and prove the skills that carry over.
 - Employer notes: use one fact from them as the reason for choosing this employer, or as the place where the plan begins. Use it, do not recite it.
