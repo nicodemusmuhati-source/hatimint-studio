@@ -8,3 +8,6 @@ Website for hatimintstudio.com. Pushing to `main` publishes it.
 
 ## HatiMint Careers
 The pages under `/careers/` are written in `tools/careers.py` and built by the same command, `python3 tools/build.py`.
+
+## The Send your CV form
+`worker/` receives the form and emails it through Cloudflare Email Routing. It needs one secret, `INBOX`: a verified destination address. Until it is set, the form opens WhatsApp instead.
