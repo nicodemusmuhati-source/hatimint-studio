@@ -54,6 +54,7 @@ const CV = "GRACE SAMPLE\nMathematics/Business teacher\nNakuru, 0700000000, 0711
 export async function trial(req, env) {
   const u = new URL(req.url), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.searchParams.get('k') || '')))].map(x => x.toString(16).padStart(2, '0')).join('');
   if (h !== '7efe36ceb914be34e7ed0920a8f7a5752878e0e29d57557fc2c6ad097836d5e6') return new Response('Not found.', { status: 404 });
+  if (!u.searchParams.get('go')) return new Response("<!DOCTYPE html><title>Trial</title><pre id=o style='white-space:pre-wrap'>working</pre><script>fetch(location.href+'&go=1').then(r=>r.text()).then(t=>{o.textContent=t.trim()}).catch(e=>{o.textContent='failed '+e})</script>", { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex' } });
   const enc = new TextEncoder(), A = window.HMASK;
   return new Response(new ReadableStream({ async start(c) {
     c.enqueue(enc.encode(' '.repeat(2048))); const tick = setInterval(() => c.enqueue(enc.encode(' ')), 3000), put = (n, v) => c.enqueue(enc.encode('\n##' + n + ' ' + JSON.stringify(v)));
