@@ -44,3 +44,6 @@ footer{background:var(--n);color:#fff;padding:clamp(44px,5vw,72px) var(--px) 34p
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}@view-transition{navigation:none}}
 
 .case h3{font:700 22px/1.2 Fraunces,serif;font-optical-sizing:none;font-variation-settings:"opsz" 30;margin:6px 0 -12px}
+.ll{width:min(100%,380px);border-radius:10px}
+.gal{display:grid;grid-template-columns:2.628fr 1fr;gap:clamp(24px,2.6vw,36px) clamp(16px,2vw,28px);margin-top:clamp(44px,6vw,84px)}.gal figure{margin:0}.gal figure:first-child{grid-column:1/-1}.gal img{width:100%;border-radius:10px}.gal figcaption{margin-top:10px;font-weight:500}
+@media(max-width:700px){.gal{grid-template-columns:1fr}.gal .q img{max-width:240px}}
