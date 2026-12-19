@@ -38,10 +38,10 @@
       else if(hasList(c))out=out.concat(flow(c));
       else if(c.textContent.trim())out.push({text:runs(c),margin:[0,0,0,6]})}
     return out}
-  window.HMPDF=async function(article,name){
+  window.HMPDF=async function(article,name,only){
     await load();var body=await walk(article);
     var def={pageSize:'A4',pageMargins:[40,42,40,46],info:{title:name,author:'HatiMint Career and Professional Services'},defaultStyle:{font:'DM',fontSize:10.5,lineHeight:1.25,color:N},styles:{h2:{font:'Fr',fontSize:18,margin:[0,18,0,7]}},content:body,
       pageBreakBefore:function(n,rest){return n.headlineLevel===1&&n.startPosition&&n.startPosition.top>690},
       footer:function(i,k){return{text:'HatiMint Career and Professional Services  ·  www.hatimintstudio.com/careers  ·  '+i+' of '+k,alignment:'center',fontSize:8,color:'#4a5a6b',margin:[0,14,0,0]}}};
-    var blob=await new Promise(function(a,b){try{pdfMake.createPdf(def).getBlob(a)}catch(e){b(e)}}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name+'.pdf';document.body.append(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},6e4)};
+    var blob=await new Promise(function(a,b){try{pdfMake.createPdf(def).getBlob(a)}catch(e){b(e)}});if(only)return blob;var u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name+'.pdf';document.body.append(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},6e4)};
 })();

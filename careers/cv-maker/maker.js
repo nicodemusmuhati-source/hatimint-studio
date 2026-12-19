@@ -1,7 +1,7 @@
 // The CV maker: drafts, editor, live preview, checks, writing help and downloads. Drafts stay in this browser.
 (function(){
   var $=function(i){return document.getElementById(i)},K='hm-cvs',all={cur:'',cvs:{}},d,timer,made=null,turn=0;
-  var blank=function(){return{name:'',role:'',target:'',city:'',phone:'',email:'',link:'',summary:'',skills:[],jobs:[{t:'',o:'',f:'',to:'',b:['']}],projects:[],edu:[{t:'',o:'',y:''}],certs:[],toolsTitle:'',tools:[],awards:[],vol:[],langs:[],refs:'Available upon request.',jd:'',design:'horizon',colour:'',limit:2,ask:[],notes:'',photo:'',extra:'',format:'',flow:'',src:'',refl:[],letter:{to:'',org:'',date:'',subject:'',greeting:'',body:'',close:''}}};
+  var blank=function(){return{name:'',role:'',target:'',city:'',phone:'',email:'',link:'',summary:'',skills:[],jobs:[{t:'',o:'',f:'',to:'',b:['']}],projects:[],edu:[{t:'',o:'',y:''}],certs:[],toolsTitle:'',tools:[],awards:[],vol:[],langs:[],refs:'Available upon request.',jd:'',design:'horizon',colour:'',limit:2,ask:[],notes:'',photo:'',extra:'',format:'',flow:'',src:'',first:'',refl:[],letter:{to:'',org:'',date:'',subject:'',greeting:'',body:'',close:''}}};
   var fill=function(x){var b=blank();x=x||{};Object.keys(b).forEach(function(k){if(k==='refl'){if(Array.isArray(x.refl)&&x.refl.length)b.refl=x.refl}else if(Array.isArray(b[k])){b[k]=Array.isArray(x[k])?x[k]:[]}else if(k==='letter'){var L=x.letter||{};Object.keys(b.letter).forEach(function(q){b.letter[q]=HMCV.tidy(L[q]||'')})}else if(k==='refs'&&Array.isArray(x[k])){b.refl=x[k];b.refs=x[k].length?'':'Available upon request.'}else if(x[k]!==undefined&&x[k]!==null)b[k]=k==='limit'?+x[k]:String(x[k])});
     var st=function(l){return l.map(function(v){return typeof v==='string'?v:v&&(v.t||v.name)||''}).filter(function(v){return v!==''})},ob=function(l,ks){return l.filter(function(v){return v&&typeof v==='object'}).map(function(v){var o={};ks.forEach(function(k){o[k]=k==='b'?(Array.isArray(v.b)?v.b.map(String):[]):String(v[k]==null?'':v[k])});return o})};
     ['skills','certs','tools','awards','langs','ask'].forEach(function(k){b[k]=st(b[k])});b.jobs=ob(b.jobs,['t','o','f','to','b']);b.vol=ob(b.vol,['t','o','f','to','b']);b.projects=ob(b.projects,['t','d']);b.edu=ob(b.edu,['t','o','y']);b.refl=ob(b.refl,['n','r','o','c']);b=polish(b);if(!HMCV.store.some(function(s){return s.id===b.design}))b.design='horizon';return b};
@@ -46,6 +46,7 @@
     var E=$('edit'),open={};E.querySelectorAll('details').forEach(function(n){open[n.dataset.k]=n.open});var first=!E.querySelector('details'),o=function(t,x){return first?x:open[t]};E.textContent='';E.append(Object.assign(btn('Done: back to the CV',function(){tab('cv');scrollTo(0,0)},'go'),{id:'back'}));
     var back=el('input',{type:'file',accept:'.json',className:'vh',tabIndex:-1,'aria-label':'Choose a backup',on:{change:function(){var x=back.files[0];back.value='';if(x)x.text().then(function(t){add(JSON.parse(t));say('The backup is open.')}).catch(function(){say('That file is not a HatiMint CV backup.')})}}});
     E.append(
+      asks(),
       finish(),
       part('Person','name, role and contacts',[el('div',{className:'g2'},[field('Full name',d.name,function(v){d.name=v;who()}),field('Headline',d.role,function(v){d.role=v},{ph:'Registered Nurse | Critical Care'}),field('City and country',d.city,function(v){d.city=v}),field('Phone',d.phone,function(v){d.phone=v},{ph:'+254 …'}),field('Email',d.email,function(v){d.email=v}),field('LinkedIn or website',d.link,function(v){d.link=v},{note:'(optional)'})])],o('Person',1)),
       part('The job they want','',[field('Role',d.target,function(v){d.target=v}),el('p',{className:'hint'},'The job description and extra instructions are under "Start".')],o('The job they want')),
@@ -59,6 +60,29 @@
       part('References','',rows('refl',[['n','Name'],['r','Position'],['o','Organisation'],['c','Phone or email']],'reference').concat([plus('Add a reference','refl',{n:'',r:'',o:'',c:''}),field('If no one is listed',d.refs,function(v){d.refs=v})]),o('References')),
       el('div',{className:'row'},[btn('Rewrite everything again',function(e){whole(e.target)},'ai'),btn('Back up this CV',function(){give(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),fname()+' backup.json')},'tx'),btn('Open a backup',function(){back.click()},'tx'),btn('Delete this CV',function(){if(confirm('Delete this CV from this browser? This cannot be undone.')){delete all.cvs[all.cur];all.cur='';save();load();fresh();tab('start')}},'tx'),back]),
       el('p',{className:'hint'},'Drafts are saved in this browser only. Back up a CV to keep it safe or to open it on another device.'))}
+  // Change requests in plain words: typed or pasted, then carried out together.
+  var wish='',did=null;
+  function asks(){
+    var t=el('textarea',{id:'wish',rows:5,value:wish,placeholder:'One request on each line, for example:\nMake the summary shorter and warmer\nHe teaches 42 learners in Grade 9\nRemove the Form 1 business lessons\nMove Microsoft Excel to the top of the skills',on:{input:function(){wish=t.value}}});
+    var box=el('div',{className:'ask'},[el('label',{htmlFor:'wish',className:'lh'},'Tell us what to change'),el('p',{className:'hint'},'Type or paste as many requests as you like. They can be about the words, the facts, the cover letter or the design.'),t,el('div',{className:'row'},[btn('Make these changes',function(e){change(e.target)},'go')])]);
+    if(did&&did.id===all.cur){var li=function(h,a){return a.length?el('div',{},[el('b',{},h),el('ul',{},a.map(function(x){return el('li',{},x)}))]):null};[li('Changed',did.done),li('Not changed',did.not)].forEach(function(n){if(n)box.append(n)});if(did.back)box.append(el('div',{className:'row'},[btn('Undo these changes',function(){if(JSON.stringify(d)!==did.now&&!confirm('This also removes anything you have changed since. Go on?'))return;d=all.cvs[all.cur]=did.back;did=null;fresh();say('The changes were undone.')},'tx')]))}
+    return box}
+  function change(b){
+    if(!wish.trim()){say('Type at least one change first.');return $('wish').focus()}
+    var back=JSON.parse(JSON.stringify(d)),src=(d.src||'')+'\n'+wish+'\n'+JSON.stringify(Object.assign({},d,{photo:''})),id=all.cur;say('Making your changes. This can take a minute…');
+    run(HMASK.change(ready(),wish.trim(),d.src,HMCV.store.map(function(s){return s.id+' ('+s.n+')'}).join(', ')),b,function(j){
+      if(all.cur!==id)return say('You opened another CV, so the changes were not made.');
+      var x=Object.assign({},d),n=0;
+      ['name','role','city','phone','email','link','summary'].forEach(function(k){if(typeof j[k]==='string'){x[k]=j[k];n++}});
+      ['skills','projects','edu','certs','tools','awards','vol','langs'].forEach(function(k){if(Array.isArray(j[k])){x[k]=j[k];n++}});
+      if(Array.isArray(j.jobs)&&j.jobs.length){x.jobs=j.jobs.map(function(q){var o=d.jobs.filter(function(y){return y.o===q.o&&y.f===q.f})[0]||{};return Object.assign({},o,q)});n++}
+      if(Array.isArray(j.refs)){x.refl=j.refs;x.refs='';n++}else if(typeof j.refs==='string'){x.refs=j.refs;x.refl=[];n++}
+      if(j.letter&&typeof j.letter==='object'){x.letter=Object.assign({},d.letter,j.letter);if(Array.isArray(x.letter.body))x.letter.body=x.letter.body.join('\n\n');n++}
+      var k=j.look;if(k&&typeof k==='object'){if(HMCV.store.some(function(s){return s.id===k.design})){if(k.design!==d.design)x.colour='';x.design=k.design;n++}if(/^(two|one|ats)$/.test(k.format)){x.format=k.format;n++}if(/^(split|long)$/.test(k.pages)){x.flow=k.pages==='long'?'long':'';n++}if([0,1,2,3].indexOf(+k.limit)>=0&&k.limit!==''&&k.limit!=null)x.limit=+k.limit}
+      var no=str(j.not),done=str(j.done);if(!n){did={id:all.cur,done:[],not:no.length?no:['Nothing was changed. Try saying it in another way.']};draw();return say('Nothing was changed. See the note under your requests.')}
+      d=all.cvs[all.cur]=fill(x);d.notes=(d.notes+'\n\n'+wish.trim()).trim().slice(-6000);
+      var nn=newNumbers(src);if(nn.length)no.push('Please check these numbers, which were not in the CV or your requests: '+nn.join(', '));
+      did={done:done.length?done:['Your changes are in the CV.'],not:no,back:back,id:all.cur,now:JSON.stringify(d)};wish='';fresh();did.now=JSON.stringify(d);show(j.letter&&n===1?'letter':'cv');tab('edit');say('Done. The CV on the right shows the changes.'+(no.length?' Some points need you: see the list.':''))})}
   // Missing facts and questions, answered in one place.
   function finish(){
     var g=gaps(),q=HMCV.clean(d.ask);if(!g.length&&!q.length)return'';var box=el('div',{className:'ask'},[el('h2',{},'Finish the CV'),el('p',{className:'hint'},'Ask the client for these facts. Type in only what is true and can be proved, and leave the rest empty.')]),G=[],Q=[];
@@ -109,11 +133,25 @@
     var v=$('pages');if(!made||!v.offsetParent)return;var me=++drawn,m=made;P=P||await import('/careers/ats-checker/lib/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='/careers/ats-checker/lib/pdf.worker.min.mjs';
     var doc=await P.getDocument({data:m.data.slice(),isEvalSupported:false}).promise,o=[];for(var i=1;i<=doc.numPages;i++){var p=await doc.getPage(i),w=Math.min(1400,v.clientWidth*Math.min(2,devicePixelRatio||1)),q=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=el('canvas',{width:Math.round(q.width),height:Math.round(q.height),role:'img'});c.setAttribute('aria-label','Page '+i+' of the CV');await p.render({canvasContext:c.getContext('2d'),viewport:q}).promise;o.push(c)}
     doc.destroy();if(me===drawn)v.replaceChildren.apply(v,o)}
+  // The premium report, made by the report maker in a hidden frame, so both tools always give the same report.
+  var memo='',vs=true,frame;
+  function maker(){return frame||(frame=new Promise(function(a,c){var f=el('iframe',{src:'/careers/report/',title:'Report maker',tabIndex:-1});f.setAttribute('aria-hidden','true');f.style.cssText='position:absolute;width:900px;height:10px;left:-9999px;border:0';f.onload=function(){f.contentWindow&&f.contentWindow.HMREPORT?a(f.contentWindow):(f.remove(),frame=null,c(new Error('report')))};f.onerror=c;document.body.append(f)}))}
+  function premium(){
+    var had=HMCV.has(d.first)||HMCV.has(d.src),t=el('textarea',{id:'memo',rows:3,value:memo,placeholder:'What impressed you, and what matters most for this client',on:{input:function(){memo=t.value}}}),c=el('input',{type:'checkbox',id:'vs1',checked:vs,on:{change:function(){vs=c.checked}}});
+    return el('div',{className:'ask'},[el('h2',{},'Premium ATS report'),el('p',{className:'hint'},'A full report for the client on this CV'+(HMCV.has(d.jd)?', checked against the job description.':'. Add a job description under "Start" to include a check of every requirement.')),
+      had?el('label',{className:'ck',htmlFor:'vs1'},[c,'Show before and after, compared with the CV they sent']):null,el('label',{htmlFor:'memo'},'Your message to the client (optional)'),t,el('div',{className:'row'},[btn('Download the report',function(e){report(e.target,had&&vs)},'go')])])}
+  async function report(b,cmp){
+    if(!sure())return;var o=b.textContent;b.disabled=true;b.textContent='Preparing…';
+    try{var w=await maker(),was=null;if(cmp){try{was=JSON.parse(d.first)}catch(e){}if(!was)was={lines:d.src.split('\n')}}
+      var x=await w.HMREPORT({name:d.name,role:HMCV.has(d.target)?d.target:HMCV.tidy(d.role).split('|')[0].trim(),ad:d.jd,now:{lines:plain(),columns:false,pages:made&&now==='cv'?made.pages:undefined,big:d.name},was:was,note:memo.trim()});
+      give(new Blob([x.pdf],{type:'application/pdf'}),x.name+'.pdf');say('The report is in your Downloads folder.'+(x.was!=null?' The score went from '+x.was+' to '+x.score+'.':''))}
+    catch(e){console.error(e);say('The report could not be made. Refresh the page and try again.')}b.disabled=false;b.textContent=o}
   function check(){
     var C=$('check'),r=mark(),g=gaps(),f=r.fixes||[];C.textContent='';if(r.unreadable)return C.append(el('h1',{},'Nothing to check yet'),el('p',{},'Bring in a CV or fill in the form first.'));
     C.append(el('div',{className:'score'},[el('b',{},String(r.score)),el('div',{},[el('h1',{},r.score>=90&&!g.length&&!lint().length?'Ready to send.':r.score>=75?'Nearly there.':'Keep building.'),el('p',{},'ATS score out of 100, for the text of this CV.')])]));
     r.groups.forEach(function(x){var i=el('i');i.style.width=x.pct+'%';C.append(el('div',{},[el('div',{className:'row'},[el('span',{},x.t),el('b',{},x.pct+'%')]),el('div',{className:'bar'},i)]))});
-    if(HMCV.store.filter(function(s){return s.id===d.design})[0].k==='side')C.append(el('p',{className:'hint'},'This design has two columns, which some systems mix together. For online applications, also send the Plain ATS design.'));
+    if((d.format||HMCV.kind(HMCV.store.filter(function(s){return s.id===d.design})[0]))==='two')C.append(el('p',{className:'hint'},'This design has two columns, which some systems mix together. For online applications, also send the Plain ATS design.'));
+    C.append(premium());
     if(g.length)C.append(el('h2',{},'Facts to fill in'),el('p',{},'Ask the client for these, then replace the words in brackets.'),el('ul',{className:'mw'},g.map(function(x){return el('li',{},x)})));
     var li=lint();if(li.length)C.append(el('h2',{},'What an editor would change'),el('ul',{},li.map(function(x){return el('li',{},x)})),el('div',{className:'row'},[btn('Fix these for me',function(e){improve(e.target)},'ai')]));
     if(f.length)C.append(el('h2',{},'Make it stronger'),el('ol',{},f.map(function(x){return el('li',{},[el('b',{},x.t),el('br'),x.fix])})));
@@ -178,10 +216,10 @@
   $('make').addEventListener('click',async function(){
     var b=$('make'),x=$('q1').files[0];say('');if(!x&&!HMCV.has(d.jobs)&&!HMCV.has(d.notes))return say("Please choose the client's current CV first.");if(x&&!/\.(pdf|docx|txt)$/i.test(x.name))return say('Please choose a PDF, .docx or .txt file. Save older Word files as .docx first.');
     if(!x)return whole(b);var t;step('Step 1 of 3: opening the CV…');
-    try{t=(await HMREAD(x)).lines.join('\n').trim()}catch(e){step('');return say('We could not open that CV. Save it again as a PDF or .docx and try once more.')}
+    var first='';try{var R=await HMREAD(x);t=R.lines.join('\n').trim();first=JSON.stringify(R);if(first.length>90000)first=''}catch(e){step('');return say('We could not open that CV. Save it again as a PDF or .docx and try once more.')}
     if(t.split(/\s+/).length<40){step('');return say('Software cannot read that CV. It is probably a scan or a picture. Ask the client for the original file, or type the details under "Edit".')}
     step('Step 2 of 3: putting every fact in its place. This can take a minute…');
-    run(HMASK.read(t),b,function(j){var keep={design:d.design,colour:d.colour,limit:d.limit,jd:d.jd,target:d.target,notes:d.notes,photo:d.photo,extra:d.extra,format:d.format,flow:d.flow,src:t.slice(0,16000)},nx=fill(Object.assign({},j,keep)),bmp=im;
+    run(HMASK.read(t),b,function(j){var keep={design:d.design,colour:d.colour,limit:d.limit,jd:d.jd,target:d.target,notes:d.notes,photo:d.photo,extra:d.extra,format:d.format,flow:d.flow,src:t.slice(0,16000),first:first},nx=fill(Object.assign({},j,keep)),bmp=im;
       if(HMCV.has(d.name)&&d.name.trim().toLowerCase()!==nx.name.trim().toLowerCase()){all.cur='c'+Date.now()}d=all.cvs[all.cur]=nx;im=bmp;save();$('q1').value='';fresh();step('Step 3 of 3: writing the CV. This can take a minute…');setTimeout(function(){whole(b)},50)})});
   function quiet(q){return own()?Promise.resolve(null):fetch('/careers/cv-maker/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)}).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.result}).catch(function(){return null})}
   function take(j){if(j.role&&!/undefined/.test(j.role))d.role=String(j.role);if(j.summary)d.summary=HMCV.tidy(j.summary);if(str(j.skills).length)d.skills=str(j.skills);(Array.isArray(j.jobs)?j.jobs:[]).forEach(function(q,i){if(d.jobs[i]&&q&&str(q.b).length)d.jobs[i].b=str(q.b)});if(Array.isArray(j.projects))d.projects=fill({projects:j.projects}).projects;d.ask=str(j.questions);all.cvs[all.cur]=d=fill(d)}

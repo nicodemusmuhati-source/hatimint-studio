@@ -21,3 +21,5 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 .seg{display:flex;width:100%;border:2px solid var(--t);border-radius:999px;overflow:hidden;background:#fff}.seg button{flex:1;border:0;border-radius:0;min-height:44px;padding:0 10px;font-size:15px}.seg button+button{border-left:2px solid var(--t)}.seg [aria-pressed=true]{background:var(--t);color:#fff}.seg button:focus-visible{outline-offset:-5px}#doc:has([data-d=letter][hidden]){display:none}[data-tab=start] .seg{display:none}#view{gap:10px}
 @media(max-width:960px){[data-tab=mail] #view{display:grid}}
 .pg{flex-wrap:wrap}.seg button:disabled{opacity:.45}
+.lh{font-size:22px}#wish{min-height:150px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:500}

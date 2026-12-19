@@ -115,6 +115,10 @@
     var A=$('r');A.innerHTML=h;A.hidden=false;$('bar').hidden=false;marks();A.scrollIntoView({block:'start'});
     document.title='HatiMint CV Report - '+name.replace(/[^\p{L}\p{N} ._-]/gu,'')}
   function marks(){document.querySelectorAll('.own').forEach(function(n){n.classList.toggle('off',!n.querySelector('[contenteditable]').textContent.trim())})}
+  // The CV maker asks for the same report through this, and gets the finished PDF back.
+  window.HMREPORT=async function(o){
+    $('cn').value=o.name||'Client';$('cr').value=o.role||'';$('ad').value=o.ad||'';var now=HMATS.analyse(o.now,o.ad||''),was=o.was?HMATS.analyse(o.was,o.ad||''):null;if(was&&was.unreadable)was=null;
+    if(was)build(was,now);else build(now,null);if(o.note)$('r').querySelector('.own [contenteditable]').textContent=o.note;marks();return{pdf:await HMPDF($('r'),document.title,true),name:document.title,score:now.score,was:was&&was.score}};
   HMJOB($('f3'),$('ad'),function(t){$('jm').textContent=t});
   $('r').addEventListener('input',marks);
   // Paste as plain text, so copied styles do not enter the report.
