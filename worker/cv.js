@@ -1,5 +1,6 @@
 // Receives the "Send your CV" form and emails it, with the attachments, to the address kept in the INBOX secret.
-// Nothing is stored. INBOX must be a verified destination address in Cloudflare Email Routing.
+// A private copy is kept for 30 days (jobs.js), so that the button in the email can open the request in the CV maker. INBOX must be a verified destination address in Cloudflare Email Routing.
+import { job, newId } from './jobs.js';
 const MAX = 8 * 1024 * 1024, FILES = 3;
 const TYPES = {
   pdf: ['application/pdf', [0x25, 0x50, 0x44, 0x46]],
@@ -44,14 +45,18 @@ export async function handle(req, env) {
   let num = phone.replace(/\D/g, '').replace(/^00/, ''); if (/^0[17]\d{8}$/.test(num)) num = '254' + num.slice(1); // Kenyan numbers typed without the country code
   const chatLink = chat && !num.startsWith('0') ? `https://wa.me/${num}` : '', how = chat ? (chatLink ? `Answer ${name} on WhatsApp: ${chatLink}` : `Answer ${name} on WhatsApp: ${phone}`) : `Press Reply to answer ${name} directly.`;
   const rows = [['Reference', chat ? ref : ''], ['Name', name], ['Email', email], [chat ? 'WhatsApp' : 'Phone or WhatsApp', phone], ['Aiming for', role], ['Needs', needs.join(', ')], ['CV design', style], ['Closing date', by], ['Job advert', advert], ['Files', attachments.map(a => a.filename).join(', ') || 'None attached']].filter(r => r[1]);
+  // Without the copy the email still goes out, only without the button.
+  let id = env.JOBS ? newId() : '';
+  if (id) try { await job(env, id).save({ name, email, phone, role, style, by, advert, note, needs, ref: chat ? ref : '', num }, attachments) } catch (e) { console.error('copy not kept', e && e.message); id = '' }
+  const start = id ? `https://${host}/careers/cv-maker/?job=${id}` : '';
   try {
     await env.EMAIL.send({
       to: env.INBOX, from: { email: 'website@hatimintstudio.com', name: 'HatiMint Careers website' }, ...(email ? { replyTo: { email, name } } : {}),
       subject: `${chat ? `WhatsApp request ${ref}` : 'CV request'}: ${name}${role ? `, ${role}` : ''}`.slice(0, 200),
-      text: rows.map(r => r.join(': ')).join('\n') + `\n\nInstructions from the client:\n${note || 'None given'}\n\n${how}${chat && email ? '\nOr press Reply to answer by email.' : ''}`,
-      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:640px"><h2 style="color:#1f6f78;margin:0 0 14px">${chat ? 'New WhatsApp request' : 'New CV request'}</h2><table cellpadding="0" cellspacing="0" style="font-size:16px">${rows.map(r => `<tr><td style="padding:5px 22px 5px 0;vertical-align:top;color:#4a5a6b;white-space:nowrap">${r[0]}</td><td style="padding:5px 0"><b>${esc(r[1])}</b></td></tr>`).join('')}</table><h3 style="margin:24px 0 6px">Instructions from the client</h3><div style="white-space:pre-wrap;background:#e6f4ef;padding:16px 18px">${esc(note || 'None given')}</div><p style="color:#4a5a6b">${chatLink ? `<a href="${chatLink}" style="color:#1f6f78;font-weight:bold">Answer ${esc(name)} on WhatsApp</a>` : esc(how)}${chat && email ? `<br>Or press Reply to answer by email.` : ''}</p></div>`,
+      text: rows.map(r => r.join(': ')).join('\n') + `\n\nInstructions from the client:\n${note || 'None given'}\n\n${start ? `Start this CV, with the details and files already filled in:\n${start}\nThe link works for 30 days and opens only for HatiMint.\n\n` : ''}${how}${chat && email ? '\nOr press Reply to answer by email.' : ''}`,
+      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:640px"><h2 style="color:#1f6f78;margin:0 0 14px">${chat ? 'New WhatsApp request' : 'New CV request'}</h2>${start ? `<p style="margin:0 0 8px"><a href="${start}" style="display:inline-block;background:#1f6f78;color:#ffffff;font-weight:bold;font-size:18px;text-decoration:none;padding:15px 30px;border-radius:30px">Start this CV</a></p><p style="margin:0 0 20px;color:#4a5a6b;font-size:14px">Opens the CV maker with the details and files already filled in. The link works for 30 days and opens only for HatiMint.</p>` : ''}<table cellpadding="0" cellspacing="0" style="font-size:16px">${rows.map(r => `<tr><td style="padding:5px 22px 5px 0;vertical-align:top;color:#4a5a6b;white-space:nowrap">${r[0]}</td><td style="padding:5px 0"><b>${esc(r[1])}</b></td></tr>`).join('')}</table><h3 style="margin:24px 0 6px">Instructions from the client</h3><div style="white-space:pre-wrap;background:#e6f4ef;padding:16px 18px">${esc(note || 'None given')}</div><p style="color:#4a5a6b">${chatLink ? `<a href="${chatLink}" style="color:#1f6f78;font-weight:bold">Answer ${esc(name)} on WhatsApp</a>` : esc(how)}${chat && email ? `<br>Or press Reply to answer by email.` : ''}</p></div>`,
       attachments,
     });
-  } catch (e) { console.error('send failed', e && e.code, e && e.message); return json(502, { error: 'unavailable' }) }
+  } catch (e) { console.error('send failed', e && e.code, e && e.message); if (id) await job(env, id).wipe().catch(() => {}); return json(502, { error: 'unavailable' }) }
   return json(200, { ok: true, ...(chat ? { ref } : {}) });
 }

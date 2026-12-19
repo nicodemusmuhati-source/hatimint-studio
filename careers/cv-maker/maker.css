@@ -23,3 +23,4 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 .pg{flex-wrap:wrap}.seg button:disabled{opacity:.45}
 .lh{font-size:22px}#wish{min-height:150px}
 .ck{display:flex;gap:10px;align-items:center;font-weight:500}
+#req dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}#req dt{font-weight:700}#req dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}.fi{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px solid var(--l);padding-top:10px}.fi b{flex:1 1 200px;overflow-wrap:anywhere}.fi select{width:auto}.idea{background:#fff;border-radius:10px;padding:14px 16px;display:grid;gap:8px}.idea p{margin:0}a.lnk{color:var(--t);font-weight:700}
