@@ -3,11 +3,11 @@
   var LIB='/careers/report/lib/',T='#1F6F78',N='#14213D',S='#8FD3C1',M='#E6F4EF',L='#cfe3db',W=515,ready;
   function load(){return ready||(ready=new Promise(function(a,b){var s=document.createElement('script');s.src=LIB+'pdfmake.min.js?v=1';s.onload=a;s.onerror=function(){ready=null;b()};document.head.append(s)}).then(async function(){
     var F=['DMSans_400Regular','DMSans_700Bold','DMSans_400Regular_Italic','Fraunces_700Bold'],v={};
-    await Promise.all(F.map(async function(n){var b=new Uint8Array(await (await fetch(LIB+n+'.ttf')).arrayBuffer()),t='';for(var i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));v[n+'.ttf']=btoa(t)}));
+    await Promise.all(F.map(async function(n){var b=new Uint8Array(await (await fetch(LIB+n+'.ttf?v=2')).arrayBuffer()),t='';for(var i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));v[n+'.ttf']=btoa(t)}));
     pdfMake.vfs=v;pdfMake.fonts={DM:{normal:F[0]+'.ttf',bold:F[1]+'.ttf',italics:F[2]+'.ttf',bolditalics:F[1]+'.ttf'},Fr:{normal:F[3]+'.ttf',bold:F[3]+'.ttf',italics:F[3]+'.ttf',bolditalics:F[3]+'.ttf'}}}))}
   var svg={};async function art(u){return svg[u]||(svg[u]=await (await fetch(u)).text())}
   // Inline text, keeping bold words and line breaks.
-  function runs(n,b){var o=[];n.childNodes.forEach(function(c){if(c.nodeType===3){var t=c.data.replace(/\s+/g,' ');if(t)o.push({text:t,bold:b})}else if(c.nodeName==='BR')o.push({text:'\n'});else if(c.nodeType===1){if(/^(DIV|P)$/.test(c.nodeName)&&o.length)o.push({text:'\n'});o=o.concat(runs(c,b||/^(B|STRONG|TH|DT)$/.test(c.nodeName)))}});return o}
+  function runs(n,b){var o=[];n.childNodes.forEach(function(c){if(c.nodeType===3){var t=c.data.replace(/[\u2010\u2011]/g,'-').replace(/\s+/g,' ');if(t)o.push({text:t,bold:b})}else if(c.nodeName==='BR')o.push({text:'\n'});else if(c.nodeType===1){if(/^(DIV|P)$/.test(c.nodeName)&&o.length)o.push({text:'\n'});o=o.concat(runs(c,b||/^(B|STRONG|TH|DT)$/.test(c.nodeName)))}});return o}
   function hasList(n){return n.querySelector&&n.querySelector('ul,ol')}
   function flow(n){var o=[],line=[];function end(){if(line.length){o.push({text:line,margin:[0,0,0,4]});line=[]}}n.childNodes.forEach(function(c){if(c.nodeType===1&&(/^(UL|OL)$/.test(c.nodeName)||hasList(c))){end();o=o.concat(/^(UL|OL)$/.test(c.nodeName)?[list(c)]:flow(c))}else if(c.nodeType===1&&/^(DIV|P)$/.test(c.nodeName)){end();line=runs(c);end()}else{var d=document.createElement('span');d.append(c.cloneNode(true));line=line.concat(runs(d))}});end();return o}
   function list(n){var q={margin:[0,2,0,8]};q[n.nodeName==='OL'?'ol':'ul']=[].filter.call(n.children,function(l){return l.textContent.trim()}).map(function(l){return{text:runs(l),margin:[0,0,0,4]}});return q}
