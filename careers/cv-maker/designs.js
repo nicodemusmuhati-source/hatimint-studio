@@ -117,7 +117,7 @@
   // Makes the PDF, trying slightly smaller or larger text so that it fills, and does not pass, the page limit. Text never goes below about 9.4 pt.
   async function make(d,id,colour,limit){
     var D=STORE.filter(function(x){return x.id===id})[0]||STORE[0];await fonts([D.hf,D.bf].concat(D.mono?['Mont']:[]));d=JSON.parse(JSON.stringify(d));if(d.photo&&!D.ats)d.photo=await round(d.photo);
-    var run=function(k,t){var o={};return new Promise(function(a,b){try{pdfMake.createPdf(build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t)).getBuffer(function(u){a({data:u,pages:o.pages,scale:k})})}catch(e){b(e)}})};
+    var run=function(k,t){var o={};return new Promise(function(a,b){try{pdfMake.createPdf(build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t)).getBuffer(function(u){a({data:new Uint8Array(u),pages:o.pages,scale:k})})}catch(e){b(e)}})};
     var sizes=[[1.08,1],[1.04,1],[1,1],[.98,.85],[.96,.7],[.94,.55]].concat(D.size>1.05?[[.89,.5]]:[]),best=null;for(var i=0;i<sizes.length;i++){best=await run(sizes[i][0],sizes[i][1]);if(!limit||best.pages<=limit)break}
     if(limit)best.over=best.pages>limit;return best}
   window.HMCV={store:STORE,colours:COLOURS,make:make,has:has,dates:dates,clean:clean};
