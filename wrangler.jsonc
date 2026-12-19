@@ -13,7 +13,7 @@
   // The "Send your CV" form. The receiving address is the INBOX secret, set in the Cloudflare dashboard.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["website@hatimintstudio.com"] }],
   // Public ID of the "Log in with Google" client. The Google button shows once it is filled in.
-  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "229435328611-ctut6eqimk81lvfln7b44pl6j8b0j0pj.apps.googleusercontent.com" },
   // LOGIN: sign-in codes and sessions. JOBS: client requests, kept for 30 days so the email button can open them in the CV maker.
   "durable_objects": { "bindings": [{ "name": "LOGIN", "class_name": "Login" }, { "name": "JOBS", "class_name": "Jobs" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Login"] }, { "tag": "v2", "new_sqlite_classes": ["Jobs"] }],
