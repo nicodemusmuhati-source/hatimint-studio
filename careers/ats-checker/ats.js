@@ -1,24 +1,11 @@
 // The page around engine.js: opens the file in this browser, shows the report. Nothing is uploaded.
 (function(){
-  var $=function(i){return document.getElementById(i)},LIB='/careers/ats-checker/lib/',f=$('af'),inp=$('a1'),pick=null,busy=false;
+  var $=function(i){return document.getElementById(i)},f=$('af'),inp=$('a1'),pick=null,busy=false;
   function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n}
   function err(t){$('ae').textContent=t}
   function choose(x){err('');if(!x)return;pick=null;$('an').hidden=true;if(/\.(jpe?g|png|heic|webp)$/i.test(x.name))return err('That is a picture, and screening software cannot read pictures. Please choose the PDF or Word file.');if(/\.(doc|pages|odt|rtf)$/i.test(x.name))return err('Please save that file as a PDF or .docx first, then choose it here.');if(!/\.(pdf|docx|txt)$/i.test(x.name))return err('Please choose a PDF, .docx or .txt file.');if(x.size>15e6)return err('That file is larger than 15 MB. Please choose a smaller copy.');pick=x;$('an').textContent=x.name;$('an').hidden=false}
   inp.addEventListener('change',function(){choose(inp.files[0]);inp.value=''});
   var up=$('au');['dragover','dragleave','drop'].forEach(function(v){up.addEventListener(v,function(e){e.preventDefault();up.classList.toggle('on',v==='dragover');if(v==='drop')choose(e.dataTransfer.files[0])})});
-  function script(u){return new Promise(function(a,b){if(window.mammoth)return a();var s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.head.append(s)})}
-  async function read(x){
-    var buf=await x.arrayBuffer();
-    if(/\.txt$/i.test(x.name))return{lines:new TextDecoder().decode(buf).split(/\r?\n/)};
-    if(/\.docx$/i.test(x.name)){await script(LIB+'mammoth.browser.min.js?v=1');
-      var h=(await mammoth.convertToHtml({arrayBuffer:buf},{convertImage:mammoth.images.imgElement(function(){return Promise.resolve({src:''})})})).value,d=new DOMParser().parseFromString(h,'text/html'),L=[];
-      d.querySelectorAll('br').forEach(function(b){b.replaceWith('\n')});
-      d.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li').forEach(function(n){if(n.matches('li')){var c=n.cloneNode(true);c.querySelectorAll('ul,ol').forEach(function(q){q.remove()});L.push('• '+c.textContent.trim())}else if(!n.closest('li'))n.textContent.split('\n').forEach(function(q){L.push(q)})});
-      return{lines:L,tables:d.querySelectorAll('table').length}}
-    var P=await import(LIB+'pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.mjs';
-    var doc=await P.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,out={lines:[],columns:false,pages:doc.numPages};
-    for(var i=1;i<=Math.min(doc.numPages,12);i++){var p=await doc.getPage(i),r=HMATS.pdfPage((await p.getTextContent()).items,p.view[2]-p.view[0]);out.lines=out.lines.concat(r.lines,['']);out.columns=out.columns||r.columns;if(i===1)out.big=r.big}
-    doc.destroy();return out}
   function chips(id,list){var u=$(id);u.textContent='';list.forEach(function(x){u.append(el('li','',x))});u.parentNode.hidden=!list.length}
   function show(r,name,sample){
     $('rb').hidden=!!r.unreadable;$('ru').hidden=!r.unreadable;
@@ -43,7 +30,7 @@
   }
   async function go(x,sample){
     if(busy)return;busy=true;err('');var b=$('ag');b.disabled=true;b.textContent='Reading your CV…';
-    try{var d=await read(x);show(HMATS.analyse(d,$('a2').value),sample?'Sample CV':x.name,sample)}
+    try{var d=await HMREAD(x);show(HMATS.analyse(d,$('a2').value),sample?'Sample CV':x.name,sample)}
     catch(e){err(e&&e.name==='PasswordException'?'That PDF is locked with a password. Employers cannot open it either, so please save a copy without one.':'We could not open that file. Please save the CV again as a PDF or .docx and choose the new copy.')}
     busy=false;b.disabled=false;b.textContent='Check my CV'}
   f.addEventListener('submit',function(e){e.preventDefault();if(!pick){err('Please choose your CV first.');inp.focus();return}go(pick)});

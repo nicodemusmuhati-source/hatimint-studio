@@ -14,3 +14,6 @@ The pages under `/careers/` are written in `tools/careers.py` and built by the s
 
 ## Free ATS check
 `careers/ats-checker/engine.js` holds the checks and scores, `ats.js` the page. Files are read in the browser and never uploaded. `lib/` holds pdf.js (Apache 2.0) and mammoth (BSD).
+
+## Client reports
+`/careers/report/` makes premium reports as PDFs. `worker/report.js` asks for the password kept in the `REPORT_PASSWORD` secret (Cloudflare dashboard). Client files stay on the device.

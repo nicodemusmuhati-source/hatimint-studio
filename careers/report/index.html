@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>CV report maker | HatiMint</title>
+<link rel="icon" href="/careers/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="/careers/report/report.css?v=1">
+<script src="/careers/ats-checker/engine.js?v=2" defer></script><script src="/careers/ats-checker/reader.js?v=1" defer></script><script src="/careers/report/report.js?v=1" defer></script>
+</head>
+<body>
+<header class="np"><img src="/careers/img/logo.svg" width="488" height="130" alt="HatiMint Career and Professional Services"><a href="/careers/">Back to the website</a></header>
+<main>
+<form id="f" class="np" novalidate>
+<h1>Make a client report</h1><p>Add the client's CV, check the report, write your comments, then save it as a PDF. Everything stays on this device.</p>
+<div class="g"><div><label for="cn">Client's name</label><input id="cn" autocomplete="off" maxlength="80"></div><div><label for="cr">Role they want <i>(optional)</i></label><input id="cr" autocomplete="off" maxlength="120"></div>
+<div><label for="f1">Their current CV</label><input id="f1" type="file" accept=".pdf,.docx,.txt"></div><div><label for="f2">Your revamped CV <i>(optional, adds before and after)</i></label><input id="f2" type="file" accept=".pdf,.docx,.txt"></div></div>
+<label for="ad">Job advert <i>(optional, adds the keyword match)</i></label><textarea id="ad" rows="5"></textarea>
+<p id="er" role="alert"></p><button type="submit" id="go">Make the report</button>
+</form>
+<div id="bar" class="np" hidden><p>Tap any text with a dotted outline to edit it. Empty comment boxes are left out of the PDF.</p><button type="button" id="pr">Save as PDF</button></div>
+<article id="r" hidden></article>
+</main>
+</body>
+</html>
