@@ -36,10 +36,11 @@ export const BACKUPS = [
   { n: 'Groq, GPT-OSS 20B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-20b', room: 7800, more: { reasoning_effort: 'low' } },
   // OVHcloud (France) needs no key for two requests a minute for each model, and says it keeps and trains on nothing.
   { n: 'OVHcloud, Qwen 3.5 397B', url: OVH, model: 'Qwen3.5-397B-A17B', more: CALM },
-  { n: 'OVHcloud, DeepSeek V4.1 Flash', url: OVH, model: 'DeepSeek-V4.1-Flash-1017', more: CALM },
+  { n: 'OVHcloud, DeepSeek V4.1 Flash', url: OVH, model: 'DeepSeek-V4.1-Flash-1017' },
   { n: 'OVHcloud, GPT-OSS 120B', url: OVH, model: 'gpt-oss-120b', more: { reasoning_effort: 'low' } },
   { n: 'OVHcloud, Qwen 3.8', url: OVH, model: 'Qwen3.8-27B', more: CALM },
-  { n: 'OVHcloud, Gemma 4', url: OVH, model: 'gemma-4-26b-a4b' },
+  { n: 'OVHcloud, Llama 3.3', url: OVH, model: 'Meta-Llama-3_3-70B-Instruct' },
+  { n: 'OVHcloud, Mistral Small', url: OVH, model: 'Mistral-Small-3.2-24B-Instruct-2506' },
   { n: 'Cerebras, GPT-OSS 120B', key: 'CEREBRAS_API_KEY', url: 'https://api.cerebras.ai/v1/chat/completions', model: 'gpt-oss-120b' },
   { n: 'Scaleway, GPT-OSS 120B', key: 'SCALEWAY_API_KEY', url: 'https://api.scaleway.ai/v1/chat/completions', model: 'gpt-oss-120b' },
   { n: 'Baseten, GPT-OSS 120B', key: 'BASETEN_API_KEY', url: 'https://inference.baseten.co/v1/chat/completions', model: 'openai/gpt-oss-120b' },

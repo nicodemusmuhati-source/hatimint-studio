@@ -33,6 +33,10 @@
     Object.keys(bi).forEach(function(b){if(bi[b]>1&&!found[b])found[b]={t:b,s:2+bi[b]}});
     (ad.match(/\b[A-Z][A-Z0-9+#&]{1,7}\b/g)||[]).forEach(function(a){var k=a.toLowerCase();if(ad===ad.toUpperCase()||STOP[k]||k.length<2)return;if(/^(the|and|for|you|our|kes|usd|gbp|eur|ltd|plc|inc|am|pm|uk|usa|us)$/.test(k))return;if(!found[k])found[k]={t:a,s:3}});
     Object.keys(uni).forEach(function(u){if(uni[u]>1&&!found[u]&&!VERB[u])found[u]={t:u,s:uni[u]}});
+    // The employer's own name, months and days are not skills. A short form is left out when the advert also gives the full one.
+    var own={};(ad.match(/(?:[A-Z][\w'’&.-]+ ){1,5}(?:School|Academy|College|University|Hospital|Clinic|Hotel|Resort|Limited|Ltd|Group|Company|Bank|Foundation|Trust|Church|Sacco)\b/g)||[]).forEach(function(q){norm(q).trim().split(' ').forEach(function(w){own[w]=1})});
+    var SHORT={pe:'physical education',hr:'human resources',it:'information technology',ict:'information and communication technology',sen:'special educational needs',seo:'search engine optimisation',crm:'customer relationship management'};
+    Object.keys(found).forEach(function(k){if(/^(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(k)||LEX.indexOf(k)<0&&k.split(' ').every(function(w){return own[w]})||SHORT[k]&&found[SHORT[k]])delete found[k]});
     out=Object.keys(found).map(function(k){return found[k]}).sort(function(a,b){return b.s-a.s});
     out=out.filter(function(x,i){var sx=stems(x.t);return !out.some(function(y,j){return j!==i&&((y.t.length>x.t.length&&stems(y.t).indexOf(sx)>=0&&y.s>=x.s-1)||(stems(y.t)===sx&&j<i))})});
     return out.slice(0,24).map(function(x){return x.t});

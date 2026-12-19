@@ -123,6 +123,6 @@ page('ats-checker','Free ATS CV checker | HatiMint Careers','Check your CV free.
 <h2>What the software reads</h2><dl class="rdd" id="rd"></dl><details class="rt"><summary>Show all the text it reads, in order</summary><pre id="rt" tabindex="0"></pre></details>
 <p class="pv">Employers use many different systems, and none of them shares its score. This check looks at what they have in common. It works best with CVs written in English.</p></div>
 <div class="re"><div><h2>Want us to fix it for you?</h2><p>Send us this CV and we will reply with a clear price before any work starts.</p></div><a class="btn" id="rw" href="{wa("I would like a CV revamp.")}">Send it to HatiMint</a><button type="button" class="lk" id="ra">Check another CV</button></div></div></section>
-<script src="/careers/ats-checker/engine.js?v=12" defer></script><script src="/careers/ats-checker/reader.js?v=2" defer></script><script src="/careers/ats-checker/ats.js?v=3" defer></script>''','ats-checker')
+<script src="/careers/ats-checker/engine.js?v=13" defer></script><script src="/careers/ats-checker/reader.js?v=2" defer></script><script src="/careers/ats-checker/ats.js?v=3" defer></script>''','ats-checker')
 p=os.path.join(ROOT,'sitemap.xml'); x=open(p).read().replace('</urlset>',''.join(f'<url><loc>{u}</loc></url>' for u in URLS)+'</urlset>'); open(p,'w').write(x)
 
