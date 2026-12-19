@@ -20,14 +20,62 @@ async function free(env, system, user, tried, small) {
   }
   return null;
 }
+// Backups, tried in this order when the Cloudflare allowance is used up. Each one works as soon as its secret is set.
+// Every model has an allowance of its own. Left out on purpose: Gemini's free tier (people may read the text), NVIDIA and Cohere (no business use).
+const GROQ = 'https://api.groq.com/openai/v1/chat/completions', SAMBA = 'https://api.sambanova.ai/v1/chat/completions', ROUTER = 'https://openrouter.ai/api/v1/chat/completions', VERCEL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
+const BACKUPS = [
+  { n: 'Vercel, Claude Haiku', key: 'AI_GATEWAY_API_KEY', url: VERCEL, model: 'anthropic/claude-haiku-4.5' },
+  { n: 'SambaNova, GPT-OSS 120B', key: 'SAMBANOVA_API_KEY', url: SAMBA, model: 'gpt-oss-120b' },
+  { n: 'Groq, GPT-OSS 120B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-120b', room: 7800, more: { reasoning_effort: 'low' } },
+  { n: 'Groq, Qwen 3.8', key: 'GROQ_API_KEY', url: GROQ, model: 'qwen/qwen3.8-27b', room: 7800 },
+  { n: 'OpenRouter, Qwen 3.8', key: 'OPENROUTER_API_KEY', url: ROUTER, model: 'qwen/qwen3.8-27b:free', more: { provider: { data_collection: 'deny' } } },
+  { n: 'SambaNova, Gemma 4', key: 'SAMBANOVA_API_KEY', url: SAMBA, model: 'gemma-4-31B-it' },
+  { n: 'OpenRouter, Apodex', key: 'OPENROUTER_API_KEY', url: ROUTER, model: 'apodex/apodex-1.1-mini:free', more: { provider: { data_collection: 'deny' } } },
+  { n: 'Groq, GPT-OSS 20B', key: 'GROQ_API_KEY', url: GROQ, model: 'openai/gpt-oss-20b', room: 7800, more: { reasoning_effort: 'low' } },
+  { n: 'Vercel, GPT-OSS 120B', key: 'AI_GATEWAY_API_KEY', url: VERCEL, model: 'openai/gpt-oss-120b' },
+];
+// The client's name, email addresses and phone numbers never reach a backup. They are put back in the answer.
+export function hide(text) {
+  const kept = [], swap = (real, token) => { const k = kept.find(x => x[1] === real); if (k) return k[0]; kept.push([token, real]); return token };
+  // The name is in the form, or on the first line of a raw CV. It is hidden in capitals too.
+  const line = (text.match(/\nThe (?:original )?CV(?:, for checking facts)?:\n\s*([^\n{]{4,60})/) || [])[1] || '', m = text.match(/"name":"((?:[^"\\]|\\.){3,80})"/);
+  const names = [m && m[1], /^[\p{L}.'’-]+(?: [\p{L}.'’-]+){1,4}$/u.test(line.trim()) && !/curriculum|vitae|resume|r[eé]sum[eé]/i.test(line) ? line : ''].map(x => String(x || '').trim()).filter(x => /\s/.test(x) && !/^(candidate|full) name$/i.test(x));
+  for (const x of names) { const proper = x === x.toUpperCase() ? x.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, c => c.toUpperCase()) : x; if (!kept.some(k => k[0] === 'Alex Candidate')) kept.push(['Alex Candidate', proper]); text = text.replace(new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi'), 'Alex Candidate') }
+  text = text.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, x => swap(x, 'contact' + (kept.length + 1) + '@hidden.example'));
+  text = text.replace(/\+?\(?\d[\d ()-]{7,20}\d/g, x => { const n = x.replace(/\D/g, ''); return n.length < 9 || n.length > 15 || /(?:19|20)\d\d\s*-\s*(?:19|20)\d\d/.test(x) ? x : swap(x, '0000000' + String(100 + kept.length)) });
+  return { text, show: t => kept.reduce((a, [token, real]) => a.split(token).join(real), t) };
+}
+async function backup(env, b, system, user, max) {
+  // Groq counts the request and the space for the answer against one small limit for each minute.
+  const size = Math.ceil((system.length + user.length) / 3.8), room = b.room ? Math.min(max, b.room - size) : max;
+  if (room < Math.min(max, 2000)) throw new Error('request too big for it');
+  const r = await fetch(b.url, { method: 'POST', signal: AbortSignal.timeout(100000), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env[b.key] }, body: JSON.stringify({ model: b.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: room, temperature: 0.5, ...b.more }) });
+  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 160));
+  return words(await r.json());
+}
+async function backups(env, system, user, tried) {
+  const list = BACKUPS.filter(b => env[b.key]); if (!list.length) return null;
+  const h = hide(user);
+  for (const b of list) try { const j = parse(h.show(await backup(env, b, system, h.text, 6000))); if (j) return { j, by: b.n }; tried.push(b.n + ': no JSON') } catch (e) { tried.push(b.n + ': ' + (e && e.message)) }
+  return null;
+}
+// One tiny request to each backup, so the person can see which ones work.
+async function test(env) {
+  return Promise.all(BACKUPS.map(async b => {
+    if (!env[b.key]) return { n: b.n, key: b.key, state: 'off' };
+    try { const t = await backup(env, b, 'Answer with one JSON object.', 'Return {"ok":true}', 300); return { n: b.n, key: b.key, state: 'works', empty: !t } } catch (e) { const m = String(e && e.message); return { n: b.n, key: b.key, state: /^(401|403)/.test(m) ? 'key' : /^429/.test(m) ? 'used' : 'down', why: m.slice(0, 120) } }
+  }));
+}
 async function write(env, system, user, small) {
   const tried = [];
   if (env.ANTHROPIC_API_KEY) try { const j = parse(await claude(env, system, user)); if (j) return { result: j, by: 'Claude', tried } } catch (e) { tried.push(e.message) }
   if (env.AI) { const f = await free(env, system, user, tried, small); if (f) return { result: f.j, by: f.model, tried } }
+  const s = await backups(env, system, user, tried); if (s) return { result: s.j, by: s.by, tried };
   if (tried.length) console.error('writing help failed', tried.join(' | '));
   return { tried };
 }
 export async function ai(req, env, url) {
+  if (req.method === 'GET' && url.searchParams.has('test')) return out(200, { backups: await test(env) });
   if (req.method === 'GET') return out(200, { claude: Boolean(env.ANTHROPIC_API_KEY), free: Boolean(env.AI) });
   if (req.method !== 'POST' || req.headers.get('origin') !== url.origin) return out(403, { error: 'Not allowed.' });
   const d = await req.json().catch(() => null);
