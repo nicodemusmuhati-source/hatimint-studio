@@ -3,7 +3,7 @@ import os,html,json
 from urllib.parse import quote
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); e=html.escape
 N,T,F,S,G='#14213D','#1F6F78','#2E9E8F','#8FD3C1','#E5A32E'
-PHONE='254702337830'; MAIL='n.muhati@muhatilearning.com'; SITE='https://hatimintstudio.com'
+PHONE='254702337830'; MAIL='sema@hatimintstudio.com'; SITE='https://hatimintstudio.com'
 def wa(msg): return f'https://wa.me/{PHONE}?text={quote("Hello HatiMint Studio, "+msg)}'
 def leaf(w,fill,cut,st=''): return f'<svg aria-hidden="true" width="{w}" height="{w}" viewBox="0 0 24 24" style="flex:none;{st}"><g transform="rotate(35 12 12)"><path d="M12 1.5C16.6 4.9 18.6 10.1 12 22.5C5.4 10.1 7.4 4.9 12 1.5z" fill="{fill}"/><path d="M12 1.5c.7-1 1.6-1.4 2.7-1.4" stroke="{fill}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g><path transform="translate(11.5 7) scale(.85)" d="M0 0V7L1.7 5.4L2.9 8L4.1 7.4L2.9 4.9H5.2z" fill="{cut}"/></svg>'
 def logo(s,ink,mint,lf,cut): return f'<span class="lg" style="font-size:{s}px;color:{ink}"><span class="l1"><b>Hati</b><span style="color:{mint}">Mint</span>{leaf(round(s*.56,1),lf,cut,f"margin:-{s*.19:.1f}px 0 0 1px")}</span><span class="l2">STUDIO<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6C25 1 55 0 100 3C65 4 35 6 2 10z" fill="{G}"/></svg></span></span>'
