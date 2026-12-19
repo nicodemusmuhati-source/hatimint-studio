@@ -1,5 +1,7 @@
 // Writing help for the CV maker. Only signed-in pages reach ai(). Nothing is stored here.
 const FREE = ['@cf/openai/gpt-oss-120b', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+// Copying facts into a form is simple work, so it uses a lighter model and less of the daily allowance.
+const SMALL = '@cf/openai/gpt-oss-20b';
 const out = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 // Models answer in slightly different shapes.
 const words = r => { if (!r) return ''; if (typeof r.response === 'string') return r.response; if (r.response) return JSON.stringify(r.response); const c = r.choices && r.choices[0] && r.choices[0].message; if (c && c.content) return typeof c.content === 'string' ? c.content : JSON.stringify(c.content); if (r.output_text) return r.output_text; return (r.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []).map(c => c.text || '').join('') };
@@ -9,8 +11,8 @@ async function claude(env, system, user) {
   if (!r.ok) throw new Error('claude ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return (await r.json()).content.filter(c => c.type === 'text').map(c => c.text).join('');
 }
-async function free(env, system, user, tried) {
-  for (const model of FREE) {
+async function free(env, system, user, tried, small) {
+  for (const model of small ? [SMALL, ...FREE] : FREE) {
     try {
       const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 6000, temperature: 0.4 }), j = parse(words(r));
       if (j) return { j, model }; tried.push(model + ': no JSON in ' + JSON.stringify(r).slice(0, 300));
@@ -18,10 +20,10 @@ async function free(env, system, user, tried) {
   }
   return null;
 }
-async function write(env, system, user) {
+async function write(env, system, user, small) {
   const tried = [];
   if (env.ANTHROPIC_API_KEY) try { const j = parse(await claude(env, system, user)); if (j) return { result: j, by: 'Claude', tried } } catch (e) { tried.push(e.message) }
-  if (env.AI) { const f = await free(env, system, user, tried); if (f) return { result: f.j, by: f.model, tried } }
+  if (env.AI) { const f = await free(env, system, user, tried, small); if (f) return { result: f.j, by: f.model, tried } }
   if (tried.length) console.error('writing help failed', tried.join(' | '));
   return { tried };
 }
@@ -30,7 +32,7 @@ export async function ai(req, env, url) {
   if (req.method !== 'POST' || req.headers.get('origin') !== url.origin) return out(403, { error: 'Not allowed.' });
   const d = await req.json().catch(() => null);
   if (!d || typeof d.system !== 'string' || typeof d.user !== 'string' || d.system.length + d.user.length > 60000) return out(400, { error: 'That is too much text for one request.' });
-  const r = await write(env, d.system, d.user);
+  const r = await write(env, d.system, d.user, d.size === 'small');
   if (r.result) return out(200, { result: r.result, by: r.by });
   return out(503, { error: r.tried.some(t => /neuron|allocation|limit|429/i.test(t)) ? 'limit' : 'busy' });
 }
