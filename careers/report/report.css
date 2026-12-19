@@ -17,3 +17,4 @@ article{scroll-margin-top:96px}
 header nav{display:flex;gap:22px;align-items:center}header form{margin:0}header button{background:none;color:var(--t);padding:0;min-height:44px;text-decoration:underline}header button:hover{background:none;color:var(--n)}@media(max-width:560px){header img{width:130px}header nav{gap:14px;font-size:15px}header button{font-size:15px}}
 article ol{margin:8px 0;padding-left:22px}article ol li{margin:10px 0}
 .asp{border:1.5px solid var(--l);border-radius:12px;padding:18px 22px;margin:14px 0;display:grid;gap:10px}.ah{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}.asp h3{margin:0;font-size:20px}.ah span{font-weight:400}
+#jm:empty{display:none}#jm{font-size:16px}

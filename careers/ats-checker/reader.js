@@ -15,4 +15,12 @@
     for(var i=1;i<=Math.min(doc.numPages,12);i++){var p=await doc.getPage(i),r=HMATS.pdfPage((await p.getTextContent()).items,p.view[2]-p.view[0]);out.lines=out.lines.concat(r.lines,['']);out.columns=out.columns||r.columns;if(i===1)out.big=r.big}
     doc.destroy();return out}
   window.HMREAD=read;
+  // A job description chosen as a file: its text goes into the advert box, where it can be checked and edited.
+  window.HMJOB=function(inp,box,say){inp.addEventListener('change',async function(){var x=inp.files[0];inp.value='';if(!x)return;
+    if(!/\.(pdf|docx|txt)$/i.test(x.name))return say('Please use a PDF, .docx or .txt file for the job description, or paste its text into the box.');
+    say('Reading the job description…');
+    try{var d=await read(x),o=[];d.lines.forEach(function(l){l=l.trim();var p=o[o.length-1];if(p&&l&&/^[a-z(&]/.test(l)&&!/[.:]$/.test(p))o[o.length-1]=p+' '+l;else o.push(l)});var t=o.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+      if(t.split(/\s+/).length<15)return say('We found almost no text in that job description. It may be a picture, so please paste the text into the box.');
+      box.value=t;box.dispatchEvent(new Event('input',{bubbles:true}));say('Added from '+x.name+'. You can edit the text above.')}
+    catch(e){say('We could not open that job description. Please paste its text into the box.')}})};
 })();

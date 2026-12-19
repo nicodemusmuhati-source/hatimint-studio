@@ -111,6 +111,8 @@
     var mh=0;items.forEach(function(i){if(i.str&&/[A-Za-z]{2}/.test(i.str))mh=Math.max(mh,Math.abs(i.transform[3]))});var big=items.filter(function(i){return i.str&&i.str.trim()&&Math.abs(Math.abs(i.transform[3])-mh)<.6}).map(function(i){return i.str.trim()}).join(' ').replace(/\s+/g,' ');
     return{lines:lines,columns:col,big:big};
   }
-  var api={analyse:analyse,pdfPage:pdfPage,keywords:keywords};
+    // The meaningful words of a piece of text, shortened so that "managing" and "managed" match.
+  function terms(t){var o=[],s={};norm(t).trim().split(/[ \/]/).forEach(function(w){w=w.replace(/^[.\-&]+/,'');if(w.length<3||STOP[w]||/^\d+$/.test(w))return;var k=stem(w);if(!s[k]){s[k]=1;o.push({w:w,k:k,v:VERB[w]!==undefined||/ing$/.test(w)&&(VERB[w.slice(0,-3)]!==undefined||VERB[w.slice(0,-3)+'e']!==undefined)})}});return o}
+  var api={terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HMATS=api;
 })(this);

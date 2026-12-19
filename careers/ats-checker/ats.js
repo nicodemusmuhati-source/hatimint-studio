@@ -33,6 +33,7 @@
     try{var d=await HMREAD(x);show(HMATS.analyse(d,$('a2').value),sample?'Sample CV':x.name,sample)}
     catch(e){err(e&&e.name==='PasswordException'?'That PDF is locked with a password. Employers cannot open it either, so please save a copy without one.':'We could not open that file. Please save the CV again as a PDF or .docx and choose the new copy.')}
     busy=false;b.disabled=false;b.textContent='Check my CV'}
+  HMJOB($('a3'),$('a2'),function(t){$('jm').textContent=t});
   f.addEventListener('submit',function(e){e.preventDefault();if(!pick){err('Please choose your CV first.');inp.focus();return}go(pick)});
   $('as').addEventListener('click',function(){fetch('/careers/samples/cv/HatiMint_Sample_Registered_Nurse_LightBlue.pdf').then(function(r){return r.blob()}).then(function(b){go(new File([b],'Sample CV.pdf'),true)}).catch(function(){err('The sample did not load. Please try again.')})});
   $('ra').addEventListener('click',function(){$('res').hidden=true;f.scrollIntoView({block:'center'});inp.focus({preventScroll:true})});

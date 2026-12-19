@@ -51,7 +51,7 @@ def page(path,title,desc,body,cur=''):
 <link rel="icon" href="/careers/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="{N}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=10">
+<link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/careers/careers.css?v=11">
 <script src="/careers/careers.js?v=5" defer></script>
 </head>
 <body class="cr">
@@ -112,7 +112,7 @@ page('contact','Send your CV | HatiMint Careers',f'Send your CV and tell us what
 <div id="ok" class="fm" tabindex="-1" hidden><h2>We have your request.</h2><p>Thank you, <b id="okn"></b>. We will read it and reply to <b id="oke"></b>.</p><p>If your closing date is near, send us a message on WhatsApp as well.</p><a class="btn" data-direct href="{wa("I have just sent my CV through the website.")}">Message us on WhatsApp</a></div></div></div></section>''','contact')
 page('ats-checker','Free ATS CV checker | HatiMint Careers','Check your CV free. See what screening software reads, what to fix first and how well your CV matches a job advert. No sign-up.',f'''<section class="b pt ctc"><div class="w two"><div><h1>See your CV the way software sees it.</h1><p>Many employers use an applicant tracking system (ATS) to read and sort CVs before a person does. Check yours free, with no sign-up.</p><ul class="tk"><li>What the software can and cannot read</li><li>What to fix first, and how</li><li>How well you match a job advert</li></ul></div>
 <form id="af" class="fm" novalidate><label for="a1">Your CV</label><div class="up" id="au"><input id="a1" type="file" accept=".pdf,.docx,.txt" aria-describedby="a1h"><span class="ub" aria-hidden="true">Choose your CV</span><span id="a1h">PDF or Word (.docx)</span></div><p id="an" class="an" aria-live="polite" hidden></p>
-<label for="a2">The job advert <i>(optional)</i></label><textarea id="a2" rows="5" maxlength="20000" placeholder="Paste the advert here to see which of its keywords your CV is missing."></textarea>
+<label for="a2">The job description <i>(optional)</i></label><textarea id="a2" rows="5" maxlength="20000" placeholder="Paste the job advert or description here to see which of its keywords your CV is missing."></textarea><div class="jd"><input id="a3" type="file" accept=".pdf,.docx,.txt" aria-label="Upload the job description" aria-describedby="jm"><span class="jb" aria-hidden="true">Upload the job description</span></div><p id="jm" class="pv" role="status"></p>
 <p id="ae" class="er" role="alert"></p><button class="btn" type="submit" id="ag">Check my CV</button><button type="button" class="lk" id="as">Try it with a sample CV</button><p class="pv">Your CV is checked on your own device. It is not sent to us or saved.</p></form></div></section>
 <section class="b" id="res" hidden><div class="w" id="rtop" tabindex="-1">
 <div id="ru" class="hh" hidden><h2>Software cannot read this CV.</h2><p>We found almost no text in the file. It is probably a scan or a picture, so an employer's system would see an empty page.</p><p>Open the original in Word or Google Docs and save it as a PDF or .docx. If you no longer have it, we can rebuild it for you.</p></div>
@@ -123,6 +123,6 @@ page('ats-checker','Free ATS CV checker | HatiMint Careers','Check your CV free.
 <h2>What the software reads</h2><dl class="rdd" id="rd"></dl><details class="rt"><summary>Show all the text it reads, in order</summary><pre id="rt" tabindex="0"></pre></details>
 <p class="pv">Employers use many different systems, and none of them shares its score. This check looks at what they have in common. It works best with CVs written in English.</p></div>
 <div class="re"><div><h2>Want us to fix it for you?</h2><p>Send us this CV and we will reply with a clear price before any work starts.</p></div><a class="btn" id="rw" href="{wa("I would like a CV revamp.")}">Send it to HatiMint</a><button type="button" class="lk" id="ra">Check another CV</button></div></div></section>
-<script src="/careers/ats-checker/engine.js?v=4" defer></script><script src="/careers/ats-checker/reader.js?v=1" defer></script><script src="/careers/ats-checker/ats.js?v=2" defer></script>''','ats-checker')
+<script src="/careers/ats-checker/engine.js?v=6" defer></script><script src="/careers/ats-checker/reader.js?v=2" defer></script><script src="/careers/ats-checker/ats.js?v=3" defer></script>''','ats-checker')
 p=os.path.join(ROOT,'sitemap.xml'); x=open(p).read().replace('</urlset>',''.join(f'<url><loc>{u}</loc></url>' for u in URLS)+'</urlset>'); open(p,'w').write(x)
 
