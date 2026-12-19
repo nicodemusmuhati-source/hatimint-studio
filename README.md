@@ -30,3 +30,4 @@ The form emails the request and keeps a private copy in the `JOBS` Durable Objec
 - The client's name, email and phone are hidden before a request goes to a backup.
 - "Test the backup helpers" under Start sends one tiny request to each.
 - Cover letters: rules are `LETTER` in `write.js`, and `faults()` in `maker.js` sends a weak letter back once.
+- Sources of the writing rules: the owner's own standards, Harvard FAS Mignone Center for Career Success (cover letter page, undergraduate and graduate guides), Harvard Extension School, HBS Alumni and IAT Kenya. The rules are in our own words. Never copy text or sample letters from these guides into the repository.
