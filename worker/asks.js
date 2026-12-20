@@ -76,7 +76,5 @@ export async function answers(req, env, url, ctx) {
   let b; try { b = JSON.parse(raw) } catch { } if (!b || typeof b !== 'object') return json(400, { error: 'empty' });
   const r = await db(env).answer(m[1], JSON.stringify({ ask: list(b.ask, 30).map(x => t(x, 3000)), facts: list(b.facts, 80).map(f => list(f, 12).map(x => ({ a: ['ok', 'new', 'out'].includes(x && x.a) ? x.a : '', v: t(x && x.v, 1500) }))), more: t(b.more, 4000) }));
   if (!r) return json(404, { error: 'gone' }); if (r.late) return json(200, { ok: true });
-  if (env.INBOX && env.EMAIL) ctx.waitUntil((async () => { const link = `${url.origin}/careers/cv-maker/?cv=${r.cv}`, who = r.name || 'A client';
-    await env.EMAIL.send({ to: env.INBOX, from: { email: 'website@hatimintstudio.com', name: 'HatiMint Careers website' }, subject: `${who} has answered your questions`.slice(0, 200), text: `${who} has sent the answers for their CV.\n\nOpen the CV and the answers go in by themselves:\n${link}`, html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:560px"><p>${esc(who)} has sent the answers for their CV. Open it and they go in by themselves.</p><p><a href="${link}" style="display:inline-block;background:#1f6f78;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:30px">Open the CV</a></p></div>` }) })().catch(e => console.error('notice not sent', e && e.message)));
   return json(200, { ok: true });
 }
