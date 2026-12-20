@@ -4,7 +4,8 @@ import { Jobs } from './jobs.js';
 import { Clients } from './clients.js';
 import { Counts, count } from './count.js';
 import { Asks, answers } from './asks.js';
-export { Login, Jobs, Clients, Counts, Asks };
+import { Books } from './books.js';
+export { Login, Jobs, Clients, Counts, Asks, Books };
 export default {
   fetch: (req, env, ctx) => {
     const url = new URL(req.url), path = url.pathname;

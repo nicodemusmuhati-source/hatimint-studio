@@ -1,0 +1,70 @@
+// Invoices and receipts, kept under each client's CV. Called only after the sign-in check.
+// Numbers are given here, once each and never reused. A mistake is cancelled, not deleted. Money is held in cents.
+// The signature and the stamps are uploaded by HatiMint and kept here, because the code of this website is public.
+import { DurableObject } from 'cloudflare:workers';
+import { mail } from './asks.js';
+const CUR = ['KES', 'USD', 'GBP', 'EUR', 'UGX', 'TZS', 'RWF', 'THB'];
+const t = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, n) : '';
+const cents = x => { const n = Math.round(Number(x) * 100); return Number.isSafeInteger(n) && n > 0 && n <= 1e12 ? n : 0 };
+const date = x => /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x) ? x : '';
+export class Books extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS doc (no TEXT PRIMARY KEY, kind TEXT, cv TEXT, inv TEXT, name TEXT, day TEXT, at INTEGER, cents INTEGER, cur TEXT, state TEXT, data TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)');
+  }
+  meta(k) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? r.v : null }
+  set(k, v) { this.sql.exec('INSERT INTO meta VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', k, String(v)) }
+  // The first invoice and receipt of 2026 were made by hand, so counting starts at 002 that year.
+  next(kind, year) { const k = kind + year, n = Number(this.meta(k) ?? (year === '2026' ? 1 : 0)) + 1; this.set(k, n); return `HM-${kind}-${year}-${String(n).padStart(3, '0')}` }
+  paid(no) { return this.sql.exec("SELECT COALESCE(SUM(cents), 0) AS c FROM doc WHERE inv = ? AND kind = 'RCT' AND state = 'ok'", no).one().c }
+  one(no) { return this.sql.exec('SELECT * FROM doc WHERE no = ?', no).toArray()[0] || null }
+  show(r) { return { ...r, data: JSON.parse(r.data), ...(r.kind === 'INV' ? { paid: this.paid(r.no) } : {}) } }
+  list(cv) { return { papers: Boolean(this.meta('papers')), pay: this.meta('pay') || '', docs: (cv ? this.sql.exec('SELECT * FROM doc WHERE cv = ? ORDER BY at DESC, no DESC', cv) : this.sql.exec('SELECT * FROM doc ORDER BY at DESC, no DESC LIMIT 3000')).toArray().map(r => this.show(r)) } }
+  invoice(b) {
+    const no = this.next('INV', b.day.slice(0, 4)); this.set('pay', b.data.pay);
+    this.sql.exec("INSERT INTO doc VALUES (?, 'INV', ?, ?, ?, ?, ?, ?, ?, 'ok', ?)", no, b.cv, no, b.data.to.name, b.day, Date.now(), b.cents, b.cur, JSON.stringify(b.data)); return this.show(this.one(no));
+  }
+  pay(no, c, day, how, ref) {
+    const v = this.one(no); if (!v || v.kind !== 'INV' || v.state !== 'ok') return { error: 'That invoice cannot be paid.' };
+    const before = this.paid(no), left = v.cents - before; if (c > left) return { error: left > 0 ? 'That is more than the balance on this invoice.' : 'This invoice is already paid in full.' };
+    const rc = this.next('RCT', day.slice(0, 4)), d = JSON.parse(v.data);
+    this.sql.exec("INSERT INTO doc VALUES (?, 'RCT', ?, ?, ?, ?, ?, ?, ?, 'ok', ?)", rc, v.cv, no, v.name, day, Date.now(), c, v.cur, JSON.stringify({ ...d, total: v.cents, before, how, ref })); return this.show(this.one(rc));
+  }
+  cancel(no) {
+    const v = this.one(no); if (!v || v.state !== 'ok') return { error: 'That document is already cancelled.' };
+    if (v.kind === 'INV' && this.paid(no)) return { error: 'This invoice has a receipt. Cancel the receipt first.' };
+    this.sql.exec("UPDATE doc SET state = 'void' WHERE no = ?", no); return { ok: true };
+  }
+}
+const json = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
+export async function books(req, env, url) {
+  if (!env.BOOKS) return json(404, { error: 'gone' });
+  const db = env.BOOKS.get(env.BOOKS.idFromName('main')), part = url.pathname.slice('/careers/cv-maker/books'.length).replace(/^\//, '');
+  if (req.method !== 'GET' && req.headers.get('origin') !== url.origin) return json(403, { error: 'Not allowed.' });
+  if (part === 'papers') {
+    if (req.method === 'GET') { const p = await db.meta('papers'); return p ? json(200, p) : json(404, { error: 'none' }) }
+    if (req.method !== 'PUT') return json(405, { error: 'Not allowed.' });
+    const x = await req.text(); let p; try { p = JSON.parse(x) } catch { }
+    if (!p || p.hm !== 'papers' || x.length > 1.8e6 || !['signature', 'seal', 'paid', 'full', 'received'].every(k => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p[k] || ''))) return json(400, { error: 'That is not the HatiMint signature and stamps file.' });
+    await db.set('papers', JSON.stringify({ hm: 'papers', signature: p.signature, seal: p.seal, paid: p.paid, full: p.full, received: p.received })); return json(200, { ok: true });
+  }
+  if (part) return json(404, { error: 'gone' });
+  if (req.method === 'GET') return json(200, await db.list(t(url.searchParams.get('cv') || '', 40)));
+  if (req.method !== 'POST') return json(405, { error: 'Not allowed.' });
+  const b = await req.json().catch(() => null); if (!b) return json(400, { error: 'Nothing was sent.' });
+  if (b.do === 'invoice') {
+    const c = cents(b.amount), day = date(b.day), to = b.to || {}, cv = t(b.cv, 40), data = { to: { name: t(to.name, 120), city: t(to.city, 120), phone: t(to.phone, 80), email: t(to.email, 160) }, item: t(b.item, 200), points: (Array.isArray(b.points) ? b.points : []).slice(0, 8).map(x => t(x, 240)).filter(Boolean), pay: t(b.pay, 300), due: t(b.due, 60) || 'On receipt' };
+    if (!c) return json(400, { error: 'Type the amount agreed.' }); if (!day) return json(400, { error: 'Choose the date.' }); if (!data.to.name || !data.item || !/^[\w-]{1,40}$/.test(cv)) return json(400, { error: 'The client\'s name and the service are needed.' });
+    return json(200, await db.invoice({ cv, day, cents: c, cur: CUR.includes(b.cur) ? b.cur : 'KES', data }));
+  }
+  if (b.do === 'pay') { const c = cents(b.amount), day = date(b.day); if (!c) return json(400, { error: 'Type the amount received.' }); if (!day) return json(400, { error: 'Choose the date.' }); const r = await db.pay(t(b.no, 30), c, day, t(b.how, 40), t(b.ref, 40)); return json(r.error ? 409 : 200, r) }
+  if (b.do === 'cancel') { const r = await db.cancel(t(b.no, 30)); return json(r.error ? 409 : 200, r) }
+  if (b.do === 'send') {
+    const v = await db.one(t(b.no, 30)), to = t(b.to, 160), pdf = typeof b.pdf === 'string' ? b.pdf : ''; if (!v || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(to) || !/^JVBER[A-Za-z0-9+/=]+$/.test(pdf) || pdf.length > 4e6) return json(400, { error: 'It could not be sent.' });
+    const first = v.name.split(/\s+/)[0], what = v.kind === 'INV' ? 'invoice' : 'receipt', l = [`Hello ${first},`, v.kind === 'INV' ? `Thank you for choosing HatiMint. Your invoice ${v.no} is attached.` : `Thank you for your payment. Your receipt ${v.no} is attached.`, 'If you have a question about it, reply to this email.', 'HatiMint Team'];
+    try { await mail(env, to, `Your HatiMint ${what} ${v.no}`, l.join('\n\n'), `<div style="font:16px/1.55 Arial,sans-serif;color:#14213d;max-width:560px">${l.map(x => `<p>${x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`).join('')}</div>`, { name: v.no + '.pdf', b64: pdf }); return json(200, { sent: true }) }
+    catch (e) { console.error('paper not emailed', e && e.message); return json(200, { sent: false }) }
+  }
+  return json(400, { error: 'Nothing was sent.' });
+}

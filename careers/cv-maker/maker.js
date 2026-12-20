@@ -289,10 +289,11 @@
     return box}
   // Drafts
   function who(){var s=$('who');s.textContent='';var N={};(lib||[]).forEach(function(x){N[x.id]=x.name});Object.keys(all.cvs).forEach(function(k){N[k]=all.cvs[k].name});Object.keys(N).sort(function(a,b){return(N[a]||'~').localeCompare(N[b]||'~')}).forEach(function(k){s.append(el('option',{value:k,textContent:N[k]||'Untitled CV'}))});s.value=all.cur}
-  function fresh(){if(!HMCV.has(d.letter.body))now='cv';$('edit').textContent='';draw();mail();who();shop();touch();$('lim').value=String(d.limit);begin()}
+  function fresh(){if(!HMCV.has(d.letter.body))now='cv';$('edit').textContent='';draw();mail();who();shop();touch();if(document.body.dataset.tab==='money')money();$('lim').value=String(d.limit);begin()}
   function add(x){all.cur='c'+Date.now();d=all.cvs[all.cur]=fill(x);save();fresh()}
   $('who').addEventListener('change',function(){open1($('who').value)});$('okg').addEventListener('click',approve);$('find').addEventListener('input',past);document.addEventListener('visibilitychange',function(){if(document.hidden)Object.keys(all.cvs).forEach(function(k){if(dirty(k))push(k)})});$('new').addEventListener('click',function(){say('');im=null;add({flow:all.flow||''});tab('start')});
-  function tab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t)});if(t==='check')check();if(made)paint()}
+  function tab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t);if(b.dataset.t===t){var r=$('tabs');r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2}});if(t==='check')check();if(t==='money')money();if(made)paint()}
+  function money(){if(!all.cvs[all.cur])return;save();HMBOOK.draw({id:all.cur,d:d,el:el,btn:btn,say:say,give:give,box:box},$('money'))}
   document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.t)})});
   // CV or letter, and the format of the CV
   var now='cv';function show(w){now=w==='letter'&&HMCV.has(d.letter.body)?'letter':'cv';bars();render()}
