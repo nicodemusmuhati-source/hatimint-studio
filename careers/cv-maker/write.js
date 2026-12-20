@@ -89,6 +89,13 @@ WRITE one page: 450 to 560 words in 5 or 6 paragraphs, first person.
 - The close is short, gracious and confident: it asks to meet, names what they would like to discuss, and thanks the reader.
 THE SHAPE OF THIS LETTER, given below, decides where it starts and what leads it.
 
+WHAT LIFTS A LETTER. These four things make a reader remember one letter among fifty:
+- Judgement. In at least one paragraph, show a professional choice: what the person chose to do, why they judged it right, and what it achieved. State it as reasoning, not as a story.
+- Specific knowledge. Say one exact thing about how this work succeeds or fails that only a practitioner would know.
+- Distinctive evidence. Use the one achievement in the CV that few other applicants could have, and say what it shows about the person.
+- One memorable sentence. It must be plain, true and earned by the paragraph around it. Never more than one or two in the letter.
+When a paragraph could be printed in anybody's letter, replace its general words with a named practice, choice or result from the CV.
+
 EVERY LETTER IS DIFFERENT. Two clients may apply to the same employer in the same week, and their letters must not look as if one hand had filled in a form. So:
 - Take the order, the weight of each paragraph and the proposals from this job and this person, never from habit.
 - No timetable of plans. Never go through "the first term", "the second term", "the first month", "by the end of the year" or "after a year", and never write "my first priority would be", unless the job description itself asks for a plan with dates. Describe what the person would do about a duty and why it would work.
