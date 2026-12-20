@@ -23,7 +23,8 @@ export class Books extends DurableObject {
   list(cv) { return { papers: Boolean(this.meta('papers')), ack: Boolean(this.meta('ack')), pay: this.meta('pay') || '', docs: (cv ? this.sql.exec('SELECT * FROM doc WHERE cv = ? ORDER BY at DESC, no DESC', cv) : this.sql.exec('SELECT * FROM doc ORDER BY at DESC, no DESC LIMIT 3000')).toArray().map(r => this.show(r)) } }
   invoice(b) {
     const no = this.next('INV', b.day.slice(0, 4)); this.set('pay', b.data.pay);
-    this.sql.exec("INSERT INTO doc VALUES (?, 'INV', ?, ?, ?, ?, ?, ?, ?, 'ok', ?)", no, b.cv, no, b.data.to.name, b.day, Date.now(), b.cents, b.cur, JSON.stringify(b.data)); return this.show(this.one(no));
+    this.sql.exec("INSERT INTO doc VALUES (?, 'INV', ?, ?, ?, ?, ?, ?, ?, 'ok', ?)", no, b.cv, no, b.data.to.name, b.day, Date.now(), b.cents, b.cur, JSON.stringify(b.data));
+    const docs = b.now ? [this.pay(no, b.now, b.day, b.how, b.ref)] : []; return { docs: [this.show(this.one(no)), ...docs] };
   }
   pay(no, c, day, how, ref) {
     const v = this.one(no); if (!v || v.kind !== 'INV' || v.state !== 'ok') return { error: 'That invoice cannot be paid.' };
@@ -51,8 +52,8 @@ export async function books(req, env, url) {
     if (req.method === 'GET') { const p = await db.meta('papers'); return p ? json(200, p) : json(404, { error: 'none' }) }
     if (req.method !== 'PUT') return json(405, { error: 'Not allowed.' });
     const x = await req.text(); let p; try { p = JSON.parse(x) } catch { }
-    if (!p || p.hm !== 'papers' || x.length > 1.8e6 || !['signature', 'seal', 'paid', 'full', 'received'].every(k => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p[k] || ''))) return json(400, { error: 'That is not the HatiMint signature and stamps file.' });
-    await db.set('papers', JSON.stringify({ hm: 'papers', signature: p.signature, seal: p.seal, paid: p.paid, full: p.full, received: p.received })); return json(200, { ok: true });
+    if (!p || p.hm !== 'papers' || x.length > 1.8e6 || !['signature', 'seal', 'paid', 'full', 'received', ...(p.part ? ['part'] : [])].every(k => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p[k] || ''))) return json(400, { error: 'That is not the HatiMint signature and stamps file.' });
+    await db.set('papers', JSON.stringify({ hm: 'papers', signature: p.signature, seal: p.seal, paid: p.paid, full: p.full, received: p.received, ...(p.part ? { part: p.part } : {}) })); return json(200, { ok: true });
   }
   if (part === 'ack') {
     if (req.method !== 'PUT') return json(405, { error: 'Not allowed.' });
@@ -66,7 +67,10 @@ export async function books(req, env, url) {
   if (b.do === 'invoice') {
     const c = cents(b.amount), day = date(b.day), to = b.to || {}, cv = t(b.cv, 40), data = { to: { name: t(to.name, 120), city: t(to.city, 120), phone: t(to.phone, 80), email: t(to.email, 160) }, item: t(b.item, 200), points: (Array.isArray(b.points) ? b.points : []).slice(0, 8).map(x => t(x, 240)).filter(Boolean), pay: t(b.pay, 300), due: t(b.due, 60) || 'On receipt' };
     if (!c) return json(400, { error: 'Type the amount agreed.' }); if (!day) return json(400, { error: 'Choose the date.' }); if (!data.to.name || !data.item || !/^[\w-]{1,40}$/.test(cv)) return json(400, { error: 'The client\'s name and the service are needed.' });
-    return json(200, await db.invoice({ cv, day, cents: c, cur: CUR.includes(b.cur) ? b.cur : 'KES', data }));
+    // Already paid, in full or in part: the receipt is made in the same step.
+    const now = b.paid === 'full' ? c : b.paid === 'part' ? cents(b.got) : 0;
+    if (b.paid === 'part' && !now) return json(400, { error: 'Type the amount received.' }); if (b.paid === 'part' && now >= c) return json(400, { error: 'The part paid must be less than the amount agreed. Choose "Paid in full" instead.' });
+    return json(200, await db.invoice({ cv, day, cents: c, cur: CUR.includes(b.cur) ? b.cur : 'KES', data, now, how: t(b.how, 40), ref: t(b.ref, 40) }));
   }
   if (b.do === 'pay') { const c = cents(b.amount), day = date(b.day); if (!c) return json(400, { error: 'Type the amount received.' }); if (!day) return json(400, { error: 'Choose the date.' }); const r = await db.pay(t(b.no, 30), c, day, t(b.how, 40), t(b.ref, 40)); return json(r.error ? 409 : 200, r) }
   if (b.do === 'cancel') { const r = await db.cancel(t(b.no, 30)); return json(r.error ? 409 : 200, r) }
@@ -78,3 +82,4 @@ export async function books(req, env, url) {
   }
   return json(400, { error: 'Nothing was sent.' });
 }
+export const store = env => env.BOOKS.get(env.BOOKS.idFromName('main'));
