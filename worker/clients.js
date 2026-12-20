@@ -24,6 +24,8 @@ export class Clients extends DurableObject {
       id, s('name'), s('role'), s('email'), s('phone'), s('job'), now, now, ver, data);
     return { ver, at: now };
   }
+  // The letters already written, so that no two clients receive the same one.
+  letters() { return this.sql.exec("SELECT id, name, json_extract(data, '$.letter.org') AS org, json_extract(data, '$.letter.shape') AS shape, substr(json_extract(data, '$.letter.body'), 1, 6000) AS body FROM cv WHERE length(json_extract(data, '$.letter.body')) > 200 ORDER BY at DESC LIMIT 60").toArray() }
   versions(id) { return this.sql.exec('SELECT ver, at FROM old WHERE id = ? ORDER BY ver DESC', id).toArray() }
   version(id, ver) { return this.sql.exec('SELECT data FROM old WHERE id = ? AND ver = ?', id, ver).toArray()[0] || null }
   remove(id) { this.sql.exec('DELETE FROM old WHERE id = ?', id); this.sql.exec('DELETE FROM cv WHERE id = ?', id) }
@@ -31,6 +33,7 @@ export class Clients extends DurableObject {
 const reply = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
 // /careers/cv-maker/clients, /clients/<id>, /clients/<id>/versions and /clients/<id>/versions/<number>
 export async function clients(req, env, url) {
+  if (url.pathname === '/careers/cv-maker/clients/letters' && req.method === 'GET' && env.CLIENTS) return reply(200, await env.CLIENTS.get(env.CLIENTS.idFromName('main')).letters());
   const m = url.pathname.match(/^\/careers\/cv-maker\/clients(?:\/([\w-]{1,40})(\/versions(?:\/(\d{1,9}))?)?)?$/); if (!m || !env.CLIENTS) return reply(404, { error: 'gone' });
   const db = env.CLIENTS.get(env.CLIENTS.idFromName('main')), id = m[1];
   if (req.method !== 'GET' && req.headers.get('origin') !== url.origin) return reply(403, { error: 'Not allowed.' });
