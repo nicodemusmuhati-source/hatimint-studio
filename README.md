@@ -30,6 +30,8 @@ The form emails the request and keeps a private copy in the `JOBS` Durable Objec
 ## Questions for clients
 "Send to client" in the CV maker makes a form (`worker/asks.js`, the `ASKS` Durable Object, 30 days) and emails its link. The client answers at `/careers/answers/#<number>`, and the CV maker looks for answers every 30 seconds and puts them in with `settle()`. A client can be emailed only when the `RESEND_API_KEY` secret is set (Resend, with hatimintstudio.com verified there) or the account is on Workers Paid with Email Sending. Until then the CV maker offers the link for WhatsApp or email.
 
+Cover letters have their own questions ("Ask the client first" under Cover letter). `HMASK.probe` fits the three signature questions to the profession and takes the others from the job description, each with a draft answer from the CV that has gaps in [brackets] and never a guess. The form goes out through the same `asks.js`, marked `--letter`, so it can be open beside the CV form. Answers are kept in `d.lq` and lead the letter request (`told1` in write.js).
+
 ## Invoices and receipts
 The Invoice tab of the CV maker (`books.js`) makes numbered invoices and receipts for the open client. `worker/books.js` keeps them in the `BOOKS` Durable Object under the CV's id. Numbers are never reused and mistakes are cancelled, not deleted. The signature and stamps are uploaded once by HatiMint and live only in `BOOKS`. Never put them in this public repository.
 

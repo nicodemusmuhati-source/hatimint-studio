@@ -27,6 +27,7 @@ const json = (status, body) => new Response(JSON.stringify(body), { status, head
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, n) : '';
 const list = (x, n) => Array.isArray(x) ? x.slice(0, n) : [];
+const MARK = '--letter';
 const MAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 // Resend when its key is set, otherwise Cloudflare. Cloudflare's free plan reaches only HatiMint's own addresses, so a client's address fails there.
 export async function mail(env, to, subject, text, html, file, who = 'HatiMint Careers') {
@@ -46,20 +47,23 @@ export async function asks(req, env, url) {
     if (!m[2] && req.method === 'DELETE') { await db(env).remove(m[1]); return json(200, { ok: true }) }
     return json(405, { error: 'Not allowed.' });
   }
-  if (req.method === 'GET') return json(200, await db(env).list());
+  if (req.method === 'GET') return json(200, (await db(env).list()).map(x => x.cv.endsWith(MARK) ? { ...x, cv: x.cv.slice(0, -MARK.length), kind: 'letter' } : x));
   if (req.method !== 'POST') return json(405, { error: 'Not allowed.' });
-  const b = await req.json().catch(() => null), cv = t(b && b.cv, 40), name = t(b && b.name, 120), email = t(b && b.email, 160);
+  // A cover letter form stands beside the CV form of the same client, under its own mark.
+  const b = await req.json().catch(() => null), letter = !!b && b.kind === 'letter', cv = t(b && b.cv, 40), name = t(b && b.name, 120), email = t(b && b.email, 160);
   if (!b || !/^[\w-]{1,40}$/.test(cv)) return json(400, { error: 'Not a CV.' });
   if (email && !MAIL.test(email)) return json(400, { error: 'email' });
   const form = { ask: list(b.ask, 30).map(x => t(x, 600)).filter(Boolean), facts: list(b.facts, 80).map(x => ({ t: t(x && x.t, 1500), v: list(x && x.v, 12).map(y => t(y, 1500)), whole: !!(x && x.whole) })).filter(x => x.t && x.v.length) };
+  if (letter) { const q = list(b.ask, 12).map((x, i) => [t(x, 600), t(list(b.tips, 12)[i], 1500), t(list(b.why, 12)[i], 300)]).filter(x => x[0]); Object.assign(form, { kind: 'letter', ask: q.map(x => x[0]), tips: q.map(x => x[1]), why: q.map(x => x[2]), facts: [] }) }
   if (!form.ask.length && !form.facts.length) return json(400, { error: 'empty' });
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''), link = `${url.origin}/careers/answers/#${id}`, first = name.split(/\s+/)[0];
-  await db(env).add(id, cv, name, email, JSON.stringify(form));
+  await db(env).add(id, letter ? cv + MARK : cv, name, email, JSON.stringify(form));
   let sent = false, why = '';
   if (email) try {
     const what = [form.ask.length ? `${form.ask.length} short ${form.ask.length === 1 ? 'question' : 'questions'}` : '', form.facts.length ? `${form.facts.length} ${form.facts.length === 1 ? 'line' : 'lines'} of your CV to check` : ''].filter(Boolean).join(' and ');
-    const lines = [`Hello${first ? ' ' + first : ''},`, `We are working on your CV, and we need your help to finish it. There ${form.ask.length === 1 || !form.ask.length && form.facts.length === 1 ? 'is' : 'are'} ${what}, all on one page. There is no account to open.`, 'Your answers come straight to us when you press Submit. The link works for 30 days and is only for you, so please do not share it.', 'If anything is not clear, reply to this email.'];
-    await mail(env, email, `${first ? first + ', a' : 'A'} few questions to finish your CV`, `${lines[0]}\n\n${lines[1]}\n\nAnswer here:\n${link}\n\n${lines[2]}\n\n${lines[3]}\n\nHatiMint Team`,
+    const lines = [`Hello${first ? ' ' + first : ''},`, letter ? `We are ready to write your cover letter, and we want it to sound like you and nobody else. There ${form.ask.length === 1 ? 'is' : 'are'} ${what} about your work that only you can answer. There is no account to open.` : `We are working on your CV, and we need your help to finish it. There ${form.ask.length === 1 || !form.ask.length && form.facts.length === 1 ? 'is' : 'are'} ${what}, all on one page. There is no account to open.`, 'Your answers come straight to us when you press Submit. The link works for 30 days and is only for you, so please do not share it.', letter ? 'If you are not sure how to answer one, open the example under it, or skip it. You can also reply to this email.' : 'If anything is not clear, reply to this email.'];
+    const subject = letter ? `${first ? first + ', a' : 'A'} few questions for your cover letter` : `${first ? first + ', a' : 'A'} few questions to finish your CV`;
+    await mail(env, email, subject, `${lines[0]}\n\n${lines[1]}\n\nAnswer here:\n${link}\n\n${lines[2]}\n\n${lines[3]}\n\nHatiMint Team`,
       `<div style="font:16px/1.55 Arial,sans-serif;color:#14213d;max-width:560px"><p>${esc(lines[0])}</p><p>${esc(lines[1])}</p><p style="margin:24px 0"><a href="${link}" style="display:inline-block;background:#1f6f78;color:#ffffff;font-weight:bold;font-size:18px;text-decoration:none;padding:15px 30px;border-radius:30px">Answer the questions</a></p><p>${esc(lines[2])}</p><p>${esc(lines[3])}</p><p>HatiMint Team</p></div>`);
     sent = true;
   } catch (e) { why = String(e && e.message).slice(0, 200); console.error('form not emailed', why) }
