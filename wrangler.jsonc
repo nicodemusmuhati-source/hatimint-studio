@@ -14,9 +14,9 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["website@hatimintstudio.com"] }],
   // Public ID of the "Log in with Google" client. The Google button shows once it is filled in.
   "vars": { "GOOGLE_CLIENT_ID": "229435328611-ctut6eqimk81lvfln7b44pl6j8b0j0pj.apps.googleusercontent.com" },
-  // LOGIN: sign-in codes and sessions. JOBS: client requests, kept for 30 days so the email button can open them in the CV maker. CLIENTS: the library of finished CVs, kept until deleted. COUNTS: daily totals and scores of the free ATS check, without names.
-  "durable_objects": { "bindings": [{ "name": "LOGIN", "class_name": "Login" }, { "name": "JOBS", "class_name": "Jobs" }, { "name": "CLIENTS", "class_name": "Clients" }, { "name": "COUNTS", "class_name": "Counts" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Login"] }, { "tag": "v2", "new_sqlite_classes": ["Jobs"] }, { "tag": "v3", "new_sqlite_classes": ["Clients"] }, { "tag": "v4", "new_sqlite_classes": ["Counts"] }],
+  // LOGIN: sign-in codes and sessions. JOBS: client requests, kept for 30 days so the email button can open them in the CV maker. CLIENTS: the library of finished CVs, kept until deleted. COUNTS: daily totals and scores of the free ATS check, without names. ASKS: question forms sent to clients and their answers, kept for 30 days.
+  "durable_objects": { "bindings": [{ "name": "LOGIN", "class_name": "Login" }, { "name": "JOBS", "class_name": "Jobs" }, { "name": "CLIENTS", "class_name": "Clients" }, { "name": "COUNTS", "class_name": "Counts" }, { "name": "ASKS", "class_name": "Asks" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Login"] }, { "tag": "v2", "new_sqlite_classes": ["Jobs"] }, { "tag": "v3", "new_sqlite_classes": ["Clients"] }, { "tag": "v4", "new_sqlite_classes": ["Counts"] }, { "tag": "v5", "new_sqlite_classes": ["Asks"] }],
   // Writing help in the CV maker. Uses the free daily allowance; set the ANTHROPIC_API_KEY secret to use Claude instead.
   "ai": { "binding": "AI" },
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 4, "period": 60 } }, { "name": "TALLY", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }]

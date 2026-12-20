@@ -24,6 +24,9 @@ The form emails the request and keeps a private copy in the `JOBS` Durable Objec
 ## Client reports
 `/careers/report/` makes premium reports as PDFs. `worker/report.js` signs in with a code emailed to the `INBOX` address. Client files stay on the device, and the job description is checked line by line in `report.js`, and `download.js` makes the PDF there with pdfmake (MIT).
 
+## Questions for clients
+"Send to client" in the CV maker makes a form (`worker/asks.js`, the `ASKS` Durable Object, 30 days) and emails its link. The client answers at `/careers/answers/#<number>`, and the CV maker looks for answers every 30 seconds and puts them in with `settle()`. A client can be emailed only when the `RESEND_API_KEY` secret is set (Resend, with hatimintstudio.com verified there) or the account is on Workers Paid with Email Sending. Until then the CV maker offers the link for WhatsApp or email.
+
 ## Writing helpers and backups
 - Order: Claude API key (`ANTHROPIC_API_KEY`, if set), Cloudflare Workers AI, the backups in `worker/ai.js`, then the one-paste route with the user's own Claude account.
 - Backups switch on when their secret is set in Cloudflare: `SAMBANOVA_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `CEREBRAS_API_KEY`, `SCALEWAY_API_KEY`, `BASETEN_API_KEY`, `ZAI_API_KEY`. OVHcloud needs no key: the Worker tries it, then `spare.js` tries it from the browser, where the limit of two requests a minute is the user's own. Never put a key in this repository.
