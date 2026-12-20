@@ -5,12 +5,10 @@ import { Clients } from './clients.js';
 import { Counts, count } from './count.js';
 import { Asks, answers } from './asks.js';
 import { Books } from './books.js';
-import { parcel } from './seed.js';
 export { Login, Jobs, Clients, Counts, Asks, Books };
 export default {
   fetch: (req, env, ctx) => {
     const url = new URL(req.url), path = url.pathname;
-    if (path === '/api/parcel') return parcel(env, url);
     if (path === '/api/cv') return handle(req, env, ctx);
     if (path.startsWith('/api/answers/')) return answers(req, env, url, ctx);
     if (path === '/careers/ats-checker/count') return count(req, env);
