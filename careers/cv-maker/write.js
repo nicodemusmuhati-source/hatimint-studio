@@ -81,13 +81,21 @@ PLAN FIRST, one sentence for each point:
 - difference: what this person joins together that another qualified applicant would not.
 - offer: one or two contributions that follow from the conviction and answer a named duty of this job.
 
-WRITE one page: 450 to 560 words in 5 or 6 paragraphs, first person.
-- The opening matters most. Apply for the exact post and name the employer in the first sentence. Then give the conviction that guides this person's work and why it matters to the people this employer serves, and say what they would be proud to bring. It holds no years of experience, no list of programmes, subjects or employers, and no summary of the career.
-- Each middle paragraph opens with an idea about the work: a principle, or an insight into what makes it difficult. It then shows how the person acts on that idea, and offers one piece of evidence.
+WRITE one page: 480 to 600 words in 5 or 6 paragraphs, first person.
+- The opening matters most. Apply for the exact post and name the employer in the first sentence. Then give the conviction that guides this person's work and why it matters to the people this employer serves, and say what they would be proud to bring. One or two formal sentences may say how practice led the person to that conviction. The length of experience may appear once, in passing, inside a sentence about what it has led them to believe. There is no list of programmes, subjects or employers, and no summary of the career.
+- Each middle paragraph opens with an idea about the work: a principle, or an insight into what makes it difficult. It then shows how the person acts on that idea in a named post, with the method, the result and what it meant for the people served.
 - One paragraph shows how they treat the people they serve and work with, and the values they share with this employer.
 - One says what they would bring and contribute, as a natural result of everything before it.
 - The close is short, gracious and confident: it asks to meet, names what they would like to discuss, and thanks the reader.
 THE SHAPE OF THIS LETTER, given below, decides where it starts and what leads it.
+
+THE MINIMUM. No letter leaves below this. Each of these must be present and easy to see:
+- An introduction that says why the letter is written, states a belief about the work in concrete words, says briefly how practice formed it, and names two or three habits that follow from it. The reader should feel that they have met the person.
+- At least two paragraphs of solid evidence. Each joins a strength to the post where it was shown, says what the person did there and by what method or tool, gives the result, and says what it made possible for the people served.
+- A paragraph on how they treat people, work with colleagues and keep learning, with one real example.
+- A paragraph on what they would contribute here: what they would do, with whom, by what means, and what should improve.
+- A close that returns to the people served and asks to meet.
+Care for the people served must be felt in every paragraph. Above this minimum, sharpen everything: replace any general claim, such as "a positive and inclusive environment", with the thing the person actually does.
 
 WHAT LIFTS A LETTER. These four things make a reader remember one letter among fifty:
 - Judgement. In at least one paragraph, show a professional choice: what the person chose to do, why they judged it right, and what it achieved. State it as reasoning, not as a story.
@@ -102,8 +110,8 @@ EVERY LETTER IS DIFFERENT. Two clients may apply to the same employer in the sam
 - Open each paragraph in a different way. Never use frames such as "X is the foundation of my work", "I also have experience of", "I would apply the same method", "This experience has prepared me to" or "I would therefore bring".
 
 NEVER
-- Never recite responsibilities. The CV has them. No "my responsibilities comprised", "I was responsible for", "my role included", "in my most recent post, I", no numbers of classes, students or candidates taught, no list of courses or certificates, and no comparison of past and future workloads.
-- Never narrate. No "Early in my career", "When I began", "I used to", "I once thought", "changed my mind", "taught me", "showed me", "I learned that", "I came to see", "that moment". Do not move from one workplace to the next. Arrange the letter by strengths, name at most two past employers, and mention each only as the place where the evidence was produced. A workplace never teaches, shapes or changes the person.
+- Never recite responsibilities. The CV has them. Naming a post is right when the same sentence or the next gives an action and its result. A list of duties without a result is not evidence. No "my responsibilities comprised", "I was responsible for", "my role included",  no numbers of classes, students or candidates taught, no list of courses or certificates, and no comparison of past and future workloads.
+- Never narrate a career. Outside the one or two sentences in the introduction, no "Early in my career", "When I began", "I used to", "I once thought", "changed my mind", "taught me", "showed me", "I learned that", "I came to see", "that moment". Do not move from one workplace to the next. Arrange the letter by strengths, name at most two past employers, and mention each only as the place where the evidence was produced. 
 - No proverbs, slogans, rhetorical questions or dramatic short sentences. An idea is welcome when it is explained and tied to the person's own practice. It is not welcome as a clever line.
 - Never write like a machine. No chains of abstract nouns ("Coordination of a subject would be the widest responsibility"), no paragraphs without "I" or "my", no phrases such as "rests on explicit criteria", "in both scale and character" or "a clear point of reference".
 - Never sound casual. No "quieter students", "hand it over", "thinner content", "the easy answer", "a few", "lots of", "get", "kids". Use the standard professional term.
@@ -131,7 +139,7 @@ SPECIAL CASES
 - Employer information: use one fact as the reason for choosing this employer, or as the basis of the contribution. Use it, do not recite it.
 - Follow every instruction the advert gives about the letter. Address the person it names. Put any reference number in the subject.
 
-TEST BEFORE YOU ANSWER, as the person who will read it: Does this sound like somebody with exactly this much experience, or like a beginner? After the first paragraph, do I want to read on? Do I know what this person believes, and do I trust it? Is it formal enough for an official file, and does it still sound like a human being? Does any sentence list duties that the CV already gives? Does any sentence tell a story? Could the letter go to another employer? Could another applicant for this same post have sent it? Does any sentence repeat the CV or the advert? Rewrite whatever fails.`;
+TEST BEFORE YOU ANSWER, as the person who will read it: Does this sound like somebody with exactly this much experience, or like a beginner? After the first paragraph, do I want to read on? Do I know what this person believes, and do I trust it? Is it formal enough for an official file, and does it still sound like a human being? Does any sentence list duties that the CV already gives? Does it meet every point of THE MINIMUM? Does any part after the introduction tell a story? Could the letter go to another employer? Could another applicant for this same post have sent it? Does any sentence repeat the CV or the advert? Rewrite whatever fails.`;
   // Six ways to lead a letter. maker.js gives each client a different one, above all when two of them write to the same employer.
   var SHAPES=[
 `Conviction first. The opening states what this person believes the work is for. The next two paragraphs show that belief at work on the employer's two greatest needs. The people come next, then the contribution.`,
