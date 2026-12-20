@@ -83,3 +83,4 @@ export async function books(req, env, url) {
   }
   return json(400, { error: 'Nothing was sent.' });
 }
+export const store = env => env.BOOKS.get(env.BOOKS.idFromName('studio'));
