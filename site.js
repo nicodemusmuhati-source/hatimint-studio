@@ -34,10 +34,25 @@
     if(document.fonts&&document.fonts.load)document.fonts.load('700 40px Fraunces').then(up);
   }
   var ask=document.getElementById('ask');
-  if(ask){var b=document.getElementById('c2');b.value=get();
-    ask.addEventListener('submit',function(e){e.preventDefault();
-      var n=document.getElementById('c1').value.trim(),c=b.value.trim(),x=document.getElementById('c3').value.trim(),s=[].map.call(ask.querySelectorAll('input:checked'),function(i){return i.value});
-      var m='Hello HatiMint Studio.'+(n?' My name is '+n+'.':'')+(c?' This is for '+c+'.':'')+(s.length?' I need: '+s.join(', ')+'.':' I would like to ask about your services.')+(x?'\n\n'+x:'');
-      location.href=WA+encodeURIComponent(m)});
+  if(ask){var $=function(i){return document.getElementById(i)},b=$('c2'),go=$('go'),er=$('er'),live=false;b.value=get();
+    // The form goes to our inbox. If that service is not available, it opens WhatsApp with the message written.
+    fetch('/api/studio').then(function(r){return r.json()}).then(function(x){if(x.ready){live=true;ask.classList.add('live');go.textContent='Send to HatiMint'}}).catch(function(){});
+    var wt=function(){var n=$('c1').value.trim(),c=b.value.trim(),x=$('c3').value.trim(),s=[].map.call(ask.querySelectorAll('.ck input:checked'),function(i){return i.value});
+      return WA+encodeURIComponent('Hello HatiMint Studio.'+(n?' My name is '+n+'.':'')+(c?' This is for '+c+'.':'')+(s.length?' I need: '+s.join(', ')+'.':' I would like to ask about your services.')+(x?'\n\n'+x:''))};
+    var fail=function(t,el){er.textContent=t;if(el){el.setAttribute('aria-invalid','true');el.focus()}};
+    $('cw').addEventListener('click',function(){location.href=wt()});
+    ask.addEventListener('input',function(e){e.target.removeAttribute('aria-invalid')});
+    ask.addEventListener('submit',function(e){e.preventDefault();er.textContent='';if(!live){location.href=wt();return}
+      var n=$('c1').value.trim(),m=$('ce').value.trim();
+      if(!n)return fail('Please add your name.',$('c1'));
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return fail('Please check your email address, so that we can reply.',$('ce'));
+      if(!$('c3').value.trim()&&!ask.querySelector('.ck input:checked'))return fail('Please choose what you need, or tell us about it.',$('c3'));
+      go.disabled=true;go.textContent='Sending…';
+      fetch('/api/studio',{method:'POST',body:new FormData(ask)}).then(function(r){return r.json()}).then(function(x){if(!x.ok)throw x;
+        $('okn').textContent=n;$('oke').textContent=m;$('okr').textContent=x.ref;$('okw').href=WA+encodeURIComponent('Hello HatiMint Studio. My name is '+n+'. I have just sent a request through the website. Reference: '+x.ref);
+        if(x.pdf){var s=atob(x.pdf),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+          var d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('a');d.className='slip';p.textContent='Your order receipt is ready. Please keep it for your records.';a.className='btn';a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download='HatiMint Studio order receipt '+x.ref+'.pdf';a.textContent='Download your order receipt';d.append(p,a);$('ok').insertBefore(d,$('okw'))}
+        ask.hidden=true;$('ok').hidden=false;$('ok').focus();$('ok').scrollIntoView({block:'center'})
+      }).catch(function(x){fail(x&&x.error&&x.error!=='unavailable'?x.error:'Your request did not send. Your answers are still here. Please try again, or send it on WhatsApp.')}).then(function(){go.disabled=false;go.textContent='Send to HatiMint'})});
   }
 })();

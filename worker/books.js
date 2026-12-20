@@ -41,9 +41,11 @@ export class Books extends DurableObject {
 }
 const json = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
 // The signature and the "Received" stamp for the order receipt (ack.js), as JPEG bytes.
-export async function art(env) {
-  const s = env.BOOKS && await env.BOOKS.get(env.BOOKS.idFromName('main')).meta('ack'); if (!s) return null;
-  const a = JSON.parse(s), f = p => ({ w: p.w, h: p.h, b: Uint8Array.from(atob(p.d), c => c.charCodeAt(0)) }); return { sig: f(a.sig), stamp: f(a.stamp) };
+export async function art(env, studio) {
+  const get = async n => { const s = env.BOOKS && await env.BOOKS.get(env.BOOKS.idFromName(n)).meta('ack'); if (!s) return null; const a = JSON.parse(s), f = p => ({ w: p.w, h: p.h, b: Uint8Array.from(atob(p.d), c => c.charCodeAt(0)) }); return { sig: f(a.sig), stamp: f(a.stamp) } };
+  if (!studio) return get('main');
+  // Studio has a stamp of its own. Until it is saved, the receipt carries the shared signature alone, never the Careers stamp.
+  const s = await get('studio'); if (s) return s; const m = await get('main'); return m && { sig: m.sig, stamp: null };
 }
 export async function books(req, env, url) {
   if (!env.BOOKS) return json(404, { error: 'gone' });
@@ -56,7 +58,7 @@ export async function books(req, env, url) {
     if (!p || p.hm !== 'papers' || x.length > 1.8e6 || !['signature', 'seal', 'paid', 'full', 'received', ...(p.part ? ['part'] : [])].every(k => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p[k] || ''))) return json(400, { error: 'That is not the HatiMint signature and stamps file.' });
     await db.set('papers', JSON.stringify({ hm: 'papers', signature: p.signature, seal: p.seal, paid: p.paid, full: p.full, received: p.received, ...(p.part ? { part: p.part } : {}) })); return json(200, { ok: true });
   }
-  if (part === 'ack' && !studio) {
+  if (part === 'ack') {
     if (req.method !== 'PUT') return json(405, { error: 'Not allowed.' });
     const p = await req.json().catch(() => null), ok = q => q && /^\/9j\/[A-Za-z0-9+/=]+$/.test(q.d || '') && q.d.length < 3e5 && [q.w, q.h].every(n => Number.isInteger(n) && n > 10 && n < 3000);
     if (!p || !ok(p.sig) || !ok(p.stamp)) return json(400, { error: 'Not saved.' }); const f = q => ({ w: q.w, h: q.h, d: q.d }); await db.set('ack', JSON.stringify({ sig: f(p.sig), stamp: f(p.stamp) })); return json(200, { ok: true });
