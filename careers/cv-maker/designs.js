@@ -72,21 +72,17 @@
       return{stack:[tx,Object.assign(ln(2,side?.8:D.gold?1.5:1,D.ats?'#111111':side?LN:gold?'#C9A961':LN),{margin:[0,D.ic?2:1,0,0]})],margin:m}}
     var gap=z((D.id==='compact'?8:11)*g),li=function(t){return{unbreakable:true,columnGap:0,columns:[{width:z(10),text:'•',color:D.ats?ink:A},{width:'*',text:t}],margin:[0,0,0,z(2.2*g)]}};
     // Keeps a heading with the first thing under it.
-    function sec(t,items,w,side){items=items.filter(Boolean);if(!items.length)return[];return[{unbreakable:true,stack:[H(t,w,side),items[0]]}].concat(items.slice(1),[{text:'',fontSize:.1,margin:[0,0,0,gap]}])}
-    function job(j,w){
+    function sec(t,items,w,side){items=items.filter(Boolean);if(!items.length)return[];return[{unbreakable:true,stack:[Object.assign(H(t,w,side),{id:'s:'+t}),items[0]]}].concat(items.slice(1),[{text:'',fontSize:.1,margin:[0,0,0,gap]}])}
+    function job(j,w,side){
       var b=clean(j.b).map(li),dt=dates(j),head;
-      if(D.k==='rail'||D.ats)head=[{text:j.t,bold:true,fontSize:z(10.8),color:ink},{text:D.ats?[j.o,dt].filter(Boolean).join(' | '):j.o,italics:!D.ats,color:soft,margin:[0,0,0,z(2.5)]}];
+      if(side)head=[{text:j.t,bold:true,color:ink},{text:[j.o,dt].filter(Boolean).join(', '),italics:true,color:soft,margin:[0,0,0,z(2.5)]}];
+      else if(D.k==='rail'||D.ats)head=[{text:j.t,bold:true,fontSize:z(10.8),color:ink},{text:D.ats?[j.o,dt].filter(Boolean).join(' | '):j.o,italics:!D.ats,color:soft,margin:[0,0,0,z(2.5)]}];
       else head=[{columnGap:0,columns:[{width:'*',text:j.t,bold:true,fontSize:z(10.9),color:ink},{width:'auto',text:D.gold?dt.toUpperCase():dt,noWrap:true,bold:true,fontSize:z(9.2),color:gold?'#7A5C14':D.black?ink:A,margin:[8,z(1),0,0]}]},{text:j.o,italics:true,color:soft,margin:[0,0,0,z(2.5)]}];
       var first={unbreakable:true,stack:head.concat(b.slice(0,1))},rest=b.slice(1),end={text:'',fontSize:.1,margin:[0,0,0,z(5*g)]};
-      if(D.k!=='rail')return[first].concat(rest,[end]);
+      if(D.k!=='rail'||side)return[first].concat(rest,[end]);
       return[{unbreakable:true,columns:[{width:100,text:dt,fontSize:z(9),bold:true,color:A,margin:[0,z(1.5),8,0]},{width:'*',stack:first.stack}]}].concat(rest.map(function(x){return{columnGap:0,columns:[{width:100,text:''},x]}}),[end])}
     var flat=function(l){return l.reduce(function(a,b){return a.concat(b)},[])},ind=function(x){return D.k==='rail'?{columnGap:0,columns:[{width:100,text:''},{width:'*',stack:[x]}]}:x};
     var contact=clean([d.city,d.phone,d.email,d.link]),S={};
-    S.summary=has(d.summary)?sec('Professional Summary',[D.box?{table:{widths:['*'],body:[[{text:d.summary.trim(),margin:[9,7,9,7]}]]},layout:{defaultBorder:false,fillColor:function(){return T}}}:ind({text:d.summary.trim()})],mainW):[];
-    if(D.box&&S.summary.length)S.summary[0].stack[1].margin=[0,2,0,0];
-    S.jobs=has(d.jobs)?sec('Professional Experience',flat(d.jobs.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
-    S.projects=has(d.projects)?sec('Key Projects',d.projects.filter(function(p){return has([p])}).map(function(p){return ind({text:[{text:p.t+(p.t&&!/[.:]$/.test(p.t)?'. ':' '),bold:true},p.d],margin:[0,0,0,z(4)]})}),mainW):[];
-    S.vol=has(d.vol)?sec('Volunteering and Community Service',flat(d.vol.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
     var eduL=(d.edu||[]).filter(function(e){return has([e])});
     var edu=function(side){return eduL.map(function(e){return side?{unbreakable:true,stack:[{text:e.t,bold:true},{text:clean([e.o,e.y]).join(', '),color:soft}],margin:[0,0,0,z(5)]}:D.ats?{text:[{text:e.t,bold:true},' | '+clean([e.o,e.y]).join(' | ')],margin:[0,0,0,z(3)]}:ind({columnGap:0,columns:[{width:'*',text:[{text:e.t,bold:true},e.o?', '+e.o:'']},{width:'auto',text:e.y||'',color:A,bold:true,fontSize:z(9.4),margin:[8,0,0,0]}],margin:[0,0,0,z(3.5)]})})};
     // Skills as a quiet list with hairlines between them.
@@ -100,14 +96,18 @@
       var c=l.map(function(x){return{width:'*',unbreakable:true,stack:[{text:x.n,bold:true}].concat(clean([x.r,x.o,x.c]).map(function(t){return{text:t,color:soft}})),margin:[0,0,0,z(5)]}});if(side)return c;var o=[];for(var i=0;i<c.length;i+=2)o.push(ind({columnGap:14,columns:[c[i],c[i+1]||{width:'*',text:''}]}));return o};
     var lines=function(l){return clean(l).map(li)},inl=function(l){return ind({text:clean(l).join(D.ats?' | ':'  ·  '),margin:[0,0,0,z(2)]})},two=function(l){l=clean(l);var n=D.grid?3:2,c=[],q=Math.ceil(l.length/n);for(var i=0;i<n;i++)c.push({width:'*',stack:l.slice(i*q,i*q+q).map(li)});return ind({columns:c,columnGap:12})};
     var extra=[['certs','Certifications'],['tools',d.toolsTitle||'Tools and Systems'],['awards','Awards and Memberships'],['langs','Languages']];
-    if(D.k==='side'){
-      S.skills=has(d.skills)?sec('Core Skills',D.sig?clean(d.skills).map(row):D.tags?clean(d.skills).map(tag):D.chips?clean(d.skills).map(chip):lines(d.skills),sideW-(D.line?14:26),1):[];S.edu=eduL.length?sec('Education',edu(1),sideW-(D.line?14:26),1):[];
-      S.extra=flat(extra.map(function(x){return has(d[x[0]])?sec(x[1],lines(d[x[0]]),sideW-(D.line?14:26),1):[]}));
-      S.refs=sec('References',people(1),sideW-(D.line?14:26),1)}
-    else{
-      S.skills=has(d.skills)?sec('Core Skills',[D.ats?inl(d.skills):two(d.skills)],mainW):[];S.edu=eduL.length?sec('Education',edu(0),mainW):[];
-      S.extra=flat(extra.map(function(x){if(!has(d[x[0]]))return[];var l=clean(d[x[0]]);return sec(x[1],x[0]==='certs'||x[0]==='awards'?(D.ats||l.length<4?l.map(function(t){return ind(li(t))}):[two(l)]):[inl(l)],mainW)}));
-      S.refs=sec('References',people(0),mainW)}
+    // Builds one section, either for the wide column or for the side column.
+    var sw=sideW-(D.line?14:26),L=layout(d,D),X={};extra.forEach(function(x){X[x[0]]=x[1]});
+    var mk=function(k,side){var w=side?sw:mainW;
+      if(k==='summary'){if(!has(d.summary))return[];if(side)return sec('Professional Summary',[{text:d.summary.trim()}],w,1);var q=sec('Professional Summary',[D.box?{table:{widths:['*'],body:[[{text:d.summary.trim(),margin:[9,7,9,7]}]]},layout:{defaultBorder:false,fillColor:function(){return T}}}:ind({text:d.summary.trim()})],w);if(D.box)q[0].stack[1].margin=[0,2,0,0];return q}
+      if(k==='jobs')return has(d.jobs)?sec('Professional Experience',flat(d.jobs.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
+      if(k==='projects')return has(d.projects)?sec('Key Projects',d.projects.filter(function(p){return has([p])}).map(function(p){var t={text:[{text:p.t+(p.t&&!/[.:]$/.test(p.t)?'. ':' '),bold:true},p.d],margin:[0,0,0,z(4)]};return side?t:ind(t)}),w,side):[];
+      if(k==='vol')return has(d.vol)?sec('Volunteering and Community Service',flat(d.vol.filter(function(j){return has([j])}).map(function(j){return job(j,w,side)})),w,side):[];
+      if(k==='edu')return eduL.length?sec('Education',edu(side?1:0),w,side):[];
+      if(k==='refs')return sec('References',people(side?1:0),w,side);
+      if(k==='skills'){if(!has(d.skills))return[];return sec('Core Skills',side?(D.sig?clean(d.skills).map(row):D.tags?clean(d.skills).map(tag):D.chips?clean(d.skills).map(chip):lines(d.skills)):[D.ats?inl(d.skills):two(d.skills)],w,side)}
+      if(!has(d[k]))return[];if(side)return sec(X[k],lines(d[k]),w,1);var l=clean(d[k]);return sec(X[k],k==='certs'||k==='awards'?(D.ats||l.length<4?l.map(function(t){return ind(li(t))}):[two(l)]):[inl(l)],mainW)};
+    var body=function(side){return L.order.filter(function(k){return !!L.side[k]===!!side}).map(function(k){return mk(k,side)})};
     var name={text:D.caps||D.ats?(d.name||'').toUpperCase():d.name||'',font:D.hf,bold:D.hf!=='Lora',color:D.ats||D.black?ink:A,fontSize:z(D.ats?20:D.k==='side'&&D.mono?23:D.hf==='Mont'?24:27),lineHeight:1.05},role={text:D.rc?(d.role||'').replace(/\s*\|\s*/g,'  ·  ').toUpperCase():d.role||'',bold:!D.black,characterSpacing:D.rc?.5:0,color:gold?'#7A5C14':soft,fontSize:z(D.rc?8.8:10.8),margin:[0,z(3),0,0]};
     var ct=function(al,sep){return{text:contact.join(sep||(D.ats?' | ':'   ·   ')),fontSize:z(9.4),color:soft,alignment:al,margin:[0,z(4),0,0]}},rule=function(lw){return{id:'rule1',canvas:[{type:'line',x1:0,y1:0,x2:full,y2:0,lineWidth:lw,lineColor:A}],margin:[0,z(9),0,z(11)]}};
     var who=[['city',d.city],['phone',d.phone],['email',d.email],['link',d.link]].filter(function(x){return x[1]&&x[1].trim()});
@@ -132,30 +132,38 @@
       var q=d.letter||{},para=function(t,m,x){return Object.assign({text:t,margin:[0,0,0,z(m)]},x||{})};
       content=top.concat(D.head==='band'?[{text:'',fontSize:.1,margin:[0,0,0,z(34)]}]:[{text:'',fontSize:.1,margin:[0,0,0,z(6)]}],[para(q.date||'',12)],clean([q.to,q.org]).map(function(t,i,l){return para(t,i===l.length-1?12:1,{bold:i===0})}),[para(q.greeting||'Dear Hiring Manager,',9)],q.subject?[para(q.subject,9,{bold:true,color:A})]:[],String(q.body||'').split(/\n\s*\n/).filter(function(t){return t.trim()}).map(function(t){return para(t.trim(),9-(1-(tight||1))*5,{lineHeight:1.34-(1-(tight||1))*.3})}),[{unbreakable:true,stack:[para(q.close||'Yours faithfully,',24),{text:d.name||'',bold:true}]}])}
     else if(D.k==='side'){
-      var sidebar=[].concat(D.sig&&who.length?sec('Contact',who.map(down),sideW-14,1):[],D.mono?[ph?ph(z(92),[0,0,0,z(16)]):{svg:seal(66),width:66,margin:[0,0,0,z(16)]}].concat(contact.length?sec('Contact',D.ic?who.map(down):contact.map(function(c){return{text:c,margin:[0,0,0,z(3)]}}),sideW-26,1):[]):[],S.skills,S.edu,S.extra,S.refs);
-      mainCol={width:'*',stack:(D.mono?[name,role,{text:'',fontSize:.1,margin:[0,0,0,z(12)]}]:[]).concat(S.summary,S.jobs,S.projects,S.vol)};
+      var sidebar=[].concat(D.sig&&who.length?sec('Contact',who.map(down),sideW-14,1):[],D.mono?[ph?ph(z(92),[0,0,0,z(16)]):{svg:seal(66),width:66,margin:[0,0,0,z(16)]}].concat(contact.length?sec('Contact',D.ic?who.map(down):contact.map(function(c){return{text:c,margin:[0,0,0,z(3)]}}),sideW-26,1):[]):[],flat(body(1)));
+      mainCol={width:'*',stack:(D.mono?[name,role,{text:'',fontSize:.1,margin:[0,0,0,z(12)]}]:[]).concat(flat(body(0)))};
       var sc={width:sideW-(D.line?(D.side==='left'?10:0):12),stack:sidebar,fontSize:z(9.3),margin:D.line&&D.side==='right'?[14,0,0,0]:[0,0,0,0]};
       content=top.concat(D.head==='band'?[{text:'',fontSize:.1,margin:[0,0,0,z(30)]}]:[],[{columns:D.side==='left'?[sc,mainCol]:[mainCol,sc],columnGap:D.line?(D.side==='left'?22:12):38}])}
     else if(D.k==='label'){
       // Section names sit in their own narrow column.
-      var lab=function(x){if(!x.length)return[];var h=x[0].stack[0],t=h.stack?h.stack[0]:h;t.fontSize=z(8.8);delete t.margin;return[{canvas:[{type:'line',x1:0,y1:0,x2:full,y2:0,lineWidth:.6,lineColor:A}],margin:[0,0,0,z(7)]},{unbreakable:true,columns:[{width:100,stack:[t]},{width:'*',stack:[x[0].stack[1]]}],columnGap:12}].concat(x.slice(1).map(function(y){return y.text===''?y:{columns:[{width:100,text:''},{width:'*',stack:[y]}],columnGap:12}}))};
+      var lab=function(x){if(!x.length)return[];var h=x[0].stack[0],t=h.stack?h.stack[0]:h;t.fontSize=z(8.8);var hid=h.id;delete h.id;t.id=hid;delete t.margin;return[{canvas:[{type:'line',x1:0,y1:0,x2:full,y2:0,lineWidth:.6,lineColor:A}],margin:[0,0,0,z(7)]},{unbreakable:true,columns:[{width:100,stack:[t]},{width:'*',stack:[x[0].stack[1]]}],columnGap:12}].concat(x.slice(1).map(function(y){return y.text===''?y:{columns:[{width:100,text:''},{width:'*',stack:[y]}],columnGap:12}}))};
       var parts=function(x){var o=[],c=[];x.forEach(function(y){c.push(y);if(y.text===''&&y.margin[3]===gap){o.push(c);c=[]}});if(c.length)o.push(c);return flat(o.map(lab))};
-      top.pop();content=top.concat([{text:'',fontSize:.1,margin:[0,0,0,z(11)]}],parts(S.summary),parts(S.skills),parts(S.jobs),parts(S.projects),parts(S.edu),parts(S.extra),parts(S.vol),parts(S.refs))}
+      top.pop();content=top.concat([{text:'',fontSize:.1,margin:[0,0,0,z(11)]}],flat(body(0).map(parts)))}
     else if(D.safe){
       // Two columns that every reader can follow: short items stand side by side, and the experience always runs the full width,
       // so no text from another column can be mixed into an achievement.
       var gw=24,lw=full-196-gw,hw=(full-gw)/2,cell=function(l,r,wl,wr,tint){while(l.length&&l[l.length-1].text==='')l.pop();while(r.length&&r[r.length-1].text==='')r.pop();if(!l.length||!r.length)return l.concat(r,[{text:'',fontSize:.1,margin:[0,0,0,gap]}]);
-        return[{table:{dontBreakRows:true,widths:[wl,wr],body:[[{stack:l,margin:[0,tint?z(7):0,gw-10,0]},{stack:r,fillColor:tint?T2:undefined,margin:tint?[12,z(8),8,z(8)]:[0,0,0,0]}]]},layout:{defaultBorder:false,paddingLeft:function(){return 0},paddingRight:function(){return 0},paddingTop:function(){return 0},paddingBottom:function(){return 0}},margin:[0,0,0,gap+z(tint?4:0)]}]};
+        return[{table:{dontBreakRows:true,widths:[wl,wr],body:[[{stack:l,fillColor:tint===2?T2:undefined,margin:tint===2?[12,z(8),8,z(8)]:[0,tint?z(7):0,gw-10,0]},{stack:r,fillColor:tint===1?T2:undefined,margin:tint===1?[12,z(8),8,z(8)]:tint===2?[14,z(7),0,0]:[0,0,0,0]}]]},layout:{defaultBorder:false,paddingLeft:function(){return 0},paddingRight:function(){return 0},paddingTop:function(){return 0},paddingBottom:function(){return 0}},margin:[0,0,0,gap+z(tint?4:0)]}]};
       var sk=has(d.skills)?sec('Core Skills',lines(d.skills),180,1):[],su=has(d.summary)?sec('Professional Summary',[{text:d.summary.trim()}],lw):[];
       var ed=eduL.length?sec('Education',edu(1),hw-10):[],ex={};extra.forEach(function(x){ex[x[0]]=has(d[x[0]])?sec(x[1],x[0]==='tools'||x[0]==='langs'?[inl(d[x[0]])]:lines(d[x[0]]),hw):[]});var named=(d.refl||[]).some(function(r){return r&&r.n}),rf=named?[]:sec('References',people(1),hw-10);
       // Side by side only when the two are about the same height. Otherwise each takes the full width, so no page is left half empty.
       var pair=has(d.skills)&&has(d.summary)&&d.skills.length<=Math.max(6,Math.ceil(d.summary.length/46)+2);
-      content=top.concat(pair?cell(su,sk,'*',196,1):S.summary.concat(S.skills),S.jobs,S.projects,S.vol,cell(ed.concat(ex.langs,rf),ex.certs.concat(ex.tools,ex.awards),'*',hw),named?S.refs:[])}
-    else{var body=D.edu?[S.summary,S.edu,S.jobs,S.projects,S.skills,S.extra,S.vol,S.refs]:[S.summary,S.skills,S.jobs,S.projects,S.edu,S.extra,S.vol,S.refs];content=top.concat(flat(body))}
+      if(d.order){
+        // The order HatiMint chose, read from left to right and then down. Short sections that follow each other share a row.
+        var Q=L.order.filter(function(k){return k==='refs'?named||has(d.refs):has(d[k])}),short=function(k){return k&&(/^(edu|certs|tools|awards|langs)$/.test(k)||k==='refs'&&!named)},half=function(k){return k==='edu'?ed:k==='refs'?rf:ex[k]};content=top;
+        for(var qi=0;qi<Q.length;qi++){var k1=Q[qi],k2=Q[qi+1];
+          if(k1==='summary'&&k2==='skills'&&pair){content=content.concat(cell(su,sk,'*',196,1));qi++}
+          else if(k1==='skills'&&k2==='summary'&&pair){content=content.concat(cell(sk,su,196,'*',2));qi++}
+          else if(short(k1)&&short(k2)){content=content.concat(cell(half(k1),half(k2),'*',hw));qi++}
+          else content=content.concat(mk(k1))}}
+      else content=top.concat(pair?cell(su,sk,'*',196,1):mk('summary').concat(mk('skills')),mk('jobs'),mk('projects'),mk('vol'),cell(ed.concat(ex.langs,rf),ex.certs.concat(ex.tools,ex.awards),'*',hw),named?mk('refs'):[])}
+    else content=top.concat(flat(body(0)));
     while(content.length&&content[content.length-1].text==='')content.pop();
     // Marks the end of the text, so that one long page can be cut to the right length.
     var nm=0,mark=function(){return{text:' ',id:'end'+(++nm),fontSize:1,lineHeight:1}};if(opt&&opt.long){var lastc=content[content.length-1];if(D.k==='side'&&lastc&&lastc.columns)lastc.columns.forEach(function(c){c.stack.push(mark())});else content.push(mark())}
-    return{pageSize:opt&&opt.long?{width:595.28,height:PH}:'A4',pageBreakBefore:opt&&(opt.long||opt.see)?function(n){if(n.id==='rule1'&&n.startPosition)opt.hr=n.startPosition.top;if(/^end\d/.test(n.id||'')&&n.startPosition)opt.bottom=Math.max(opt.bottom||0,n.startPosition.top);return false}:undefined,pageMargins:[mx,38,mx,34],info:{title:(d.name||'CV')+' - CV',author:d.name||''},defaultStyle:{font:D.bf,fontSize:base,lineHeight:(D.bf==='Garamond'?1.16:1.22)-(g<.8?.05:0),color:ink},content:content,
+    return{pageSize:opt&&opt.long?{width:595.28,height:PH}:'A4',pageBreakBefore:opt?function(n){if(n.id==='rule1'&&n.startPosition)opt.hr=n.startPosition.top;if(/^s:/.test(n.id||'')&&n.startPosition)(opt.heads=opt.heads||{})[n.id.slice(2)]=n.startPosition;if(/^end\d/.test(n.id||'')&&n.startPosition)opt.bottom=Math.max(opt.bottom||0,n.startPosition.top);return false}:undefined,pageMargins:[mx,38,mx,34],info:{title:(d.name||'CV')+' - CV',author:d.name||''},defaultStyle:{font:D.bf,fontSize:base,lineHeight:(D.bf==='Garamond'?1.16:1.22)-(g<.8?.05:0),color:ink},content:content,
       background:function(i){var o=[];
         if(D.edge)o.push({type:'rect',x:0,y:0,w:14,h:PH-.1,color:LN});if(D.topbar)o.push({type:'rect',x:0,y:0,w:W,h:8,color:LN});if(D.frame)o.push({type:'rect',x:17,y:17,w:W-34,h:PH-34,lineWidth:.9,lineColor:LN});
         if(D.k==='side'&&D.panel)o.push({type:'rect',x:D.side==='left'?16:W-mx-sideW-8,y:20,w:mx+sideW-10+(D.side==='left'?2:2),h:PH-40,r:12,color:T2});
@@ -167,6 +175,14 @@
       footer:function(i,n){if(opt)opt.pages=n;return null}}}
   var rounds={};
   function round(u){return rounds[u.length+u.slice(-60)]||(rounds[u.length+u.slice(-60)]=new Promise(function(a){var m=new Image();m.onload=function(){var c=document.createElement('canvas'),x;c.width=c.height=360;x=c.getContext('2d');x.beginPath();x.arc(180,180,179,0,7);x.clip();x.drawImage(m,0,0,360,360);a(c.toDataURL('image/png'))};m.onerror=function(){a('')};m.src=u}))}
+  // The order of the sections, and which stand in the side column. d.order and d.place hold HatiMint's own choice. Without one, each design keeps its usual order.
+  var KEYS=['summary','skills','jobs','projects','edu','certs','tools','awards','langs','vol','refs'],ASIDE={skills:1,edu:1,certs:1,tools:1,awards:1,langs:1,refs:1};
+  function layout(d,D){
+    if(!D)D=shape(STORE.filter(function(x){return x.id===d.design})[0]||STORE[0],d.format);
+    var usual=D.edu?['summary','edu','jobs','projects','skills','certs','tools','awards','langs','vol','refs']:KEYS,o=(Array.isArray(d.order)?d.order:[]).filter(function(k,i,l){return KEYS.indexOf(k)>=0&&l.indexOf(k)===i}),side={},p=d.place||{};
+    if(!o.length)o=usual.slice();else usual.forEach(function(k,i){if(o.indexOf(k)<0)o.splice(i,0,k)});
+    if(D.k==='side')KEYS.forEach(function(k){if(k!=='jobs'&&(p[k]?p[k]==='side':ASIDE[k]))side[k]=1});
+    return{two:D.k==='side',left:D.side==='left',order:o,side:side}}
   // The same design as two columns, one column, or plain text for ATS.
   var kind=function(D){return D.safe?'safe':D.ats?'ats':D.k==='side'?'two':'one'};
   function shape(D,f){if(!f||f===kind(D))return D;if(f==='ats')return STORE.filter(function(x){return x.ats})[0];if(f==='safe')return Object.assign({},D.ats?shape(STORE.filter(function(x){return x.id==='horizon'})[0],'one'):shape(D,'one'),{k:'one',safe:1,grid:0,edu:0,box:0,frame:0,h:D.h==='none'?'rule':D.h});if(D.ats)return STORE.filter(function(x){return x.id===(f==='two'?'horizon':'meridian')})[0];
@@ -181,11 +197,11 @@
     // Where the header ends in a rule, the tinted column starts under it, so the first pass only finds that line.
     var low=D.k==='side'&&(D.sig||!D.line&&!D.panel&&/^(seal|split|left|center)$/.test(D.head||''));
     var run=async function(k,t,x){if(!low)return once(k,t,x);var f=await once(k,t,Object.assign({},x,{see:1}));return once(k,t,Object.assign({},x,{hr:f.hr}))};
-    var once=function(k,t,x){var o=Object.assign({letter:letter},x||{});return new Promise(function(a,b){try{var def=build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t);if(rv){light(def.content);def.header=function(){return{text:'REVIEW COPY. The highlighted parts are estimates. Please confirm or correct each one before this CV is used.',fontSize:7.6,bold:true,color:'#1F2E4D',alignment:'center',margin:[20,10,20,0]}}}pdfMake.createPdf(def).getBuffer(function(u){a({data:new Uint8Array(u),pages:o.pages,scale:k,bottom:o.bottom,hr:o.hr})})}catch(e){b(e)}})};
-    if(d.flow==='long'&&!letter){var one=await run(1.04,1,{long:1,high:9000}),end=await run(1.04,1,{long:1,high:Math.ceil((one.bottom||800)+44)});end.long=true;return end}
+    var once=function(k,t,x){var o=Object.assign({letter:letter},x||{});return new Promise(function(a,b){try{var def=build(JSON.parse(JSON.stringify(d)),D,colour||D.col,k,o,t);if(rv){light(def.content);def.header=function(){return{text:'REVIEW COPY. The highlighted parts are estimates. Please confirm or correct each one before this CV is used.',fontSize:7.6,bold:true,color:'#1F2E4D',alignment:'center',margin:[20,10,20,0]}}}pdfMake.createPdf(def).getBuffer(function(u){a({data:new Uint8Array(u),pages:o.pages,scale:k,bottom:o.bottom,hr:o.hr,heads:o.heads})})}catch(e){b(e)}})};
+    if(d.flow==='long'&&!letter){var one=await run(1.04,1,{long:1,high:9000}),end=await run(1.04,1,{long:1,high:Math.ceil((one.bottom||800)+44)});end.long=true;end.high=Math.ceil((one.bottom||800)+44);return end}
     var sizes=[[1.08,1],[1.04,1],[1,1],[.98,.85],[.96,.7],[.94,.55]].concat(D.size>1.05?[[.89,.5]]:[]),best=null;if(letter)sizes=[[1.08,1],[1.04,1],[1,1],[1,.75],[1,.5],[.97,.45],[.94,.4]].concat(D.size>1.05?[[.89,.4]]:[]);for(var i=0;i<sizes.length;i++){best=await run(sizes[i][0],sizes[i][1]);if(!limit||best.pages<=limit)break}
     // A last page with only a few lines looks careless: use slightly smaller text when that saves a page.
     if(best.pages>1&&best.scale>.96){for(var k=i+1;k<sizes.length&&sizes[k][0]>=.96;k++){var less=await run(sizes[k][0],sizes[k][1]);if(less.pages<best.pages){best=less;break}}}
     if(limit)best.over=best.pages>limit;return best}
-  window.HMCV={bare:bare,runs:runs,kind:kind,tidy:tidy,deep:deep,store:STORE,colours:COLOURS,make:make,has:has,dates:dates,clean:clean};
+  window.HMCV={layout:layout,keys:KEYS,bare:bare,runs:runs,kind:kind,tidy:tidy,deep:deep,store:STORE,colours:COLOURS,make:make,has:has,dates:dates,clean:clean};
 })();
