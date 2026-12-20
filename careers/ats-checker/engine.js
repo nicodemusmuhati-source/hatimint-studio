@@ -51,6 +51,10 @@
   // A number that measures something. "Grade 9", "Form 3" and "2025" are names, not measures.
   var counts=function(t){t=String(t).replace(/\b(grades?|forms?|years?|class(es)?|levels?|stages?|phases?|units?|paper)\s+\d+(\s*(-|–|,|&|and|to)\s*(and\s+)?\d+)*/gi,' ').replace(/\b(19|20)\d\d\b/g,' ');return/\d|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|half|halved|doubled|doubling|tripled|tripling|zero|hundred|thousand|million)\b/i.test(t)};
   // What a strong professional summary contains.
+  // The sentence that states the belief itself. "My philosophy is still growing" or "I believe in teamwork" states nothing.
+  function creed(t){return(String(t||'').replace(/\s+/g,' ').match(/[^.!?]+[.!?]?/g)||[]).map(function(x){return x.trim()}).filter(function(x){
+    var m=x.match(/\b(?:I (?:\w+ ){0,3}believe(?: firmly| strongly)?,?(?: that)?|I (?:\w+ ){0,3}(?:hold|maintain)(?: firmly| strongly)? that|(?:belief|philosophy|conviction|principle|lesson|view)\b[^.:]{0,60}?(?::| is that| that| is simple,)|(?:convinced|persuaded)(?: me)? that|(?:taught|shown|showed) me[^.:]{0,40}?(?::| that)|(?:learned|learnt) that)\s+(.+)$/i);
+    return m&&m[1].split(' ').length>5&&!/^(I|my|me|in|this)\b/i.test(m[1])})[0]||''}
   function summary(t,role,lines){
     t=String(t||'').replace(/\s+/g,' ').trim();var w=t?t.split(' ').length:0,first=(t.match(/^.*?[.!?](?=\s|$)/)||[t])[0],has=function(r){return r.test(t)},rw=String(role||'').toLowerCase().split(/[^a-z]+/).filter(function(x){return x.length>4}),sents=t.match(/[^.!?]+[.!?]+/g)||[t],end=sents.slice(-2).join(' '),K=function(x){return terms(x).map(function(y){return y.k})},L=(lines||[]).map(K),
       echo=sents.some(function(x){var a=K(x);return a.length>3&&L.some(function(b){var c=a.filter(function(y){return b.indexOf(y)>=0}).length;return c>3&&c/Math.min(a.length,b.length)>=.55})})||(t.match(/\d[\d.,]*\s?%/g)||[]).some(function(n){return(lines||[]).some(function(x){return x.indexOf(n)>=0})});
@@ -60,7 +64,7 @@
       ['Gives your years of experience',has(/\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\+?[ -](years?|months?)/i)],
       ['Says what you bring',has(/\b(I (also )?(bring|offer|contribute|add|combine|build|create|help|lead|deliver|turn)|what I bring|bringing)\b/i)],
       ['States what you value',has(/\b(I (also )?(value|care about|respect|put|protect|insist)|values?|integrity|honesty|fairness|respect|safety comes first|comes first)\b/i)],
-      ['Holds a clear belief or philosophy',has(/\b(I (now |still |have come to )?believe|belief|philosophy|conviction|convinced|principle)\b/i)],
+      ['States a clear philosophical belief about the work',!!creed(t)],
       ['Shows how that belief grew',has(/\b(began|started|early in|at first|as a graduate|once (thought|believed|measured)|used to|I thought|over time|grew|has grown|taught me|shaped|changed my|widened|deepened|learned that|showed me|shown me)\b/i)],
       ['Shows that you are still learning',has(/\b(evolv\w+|still (learning|growing|taking shape)|continues? to|keeps? (growing|evolving|learning)|keep (learning|testing|refining)|is still|my thinking)\b/i)],
       ['Leaves the results to the achievement statements, without repeating them',!echo&&!/\[/.test(t)],
@@ -155,6 +159,6 @@
   function terms(t){var o=[],s={};norm(t).trim().split(/[ \/]/).forEach(function(w){w=w.replace(/^[.\-&]+/,'');if(w.length<3||STOP[w]||/^\d+$/.test(w))return;var k=stem(w);if(!s[k]){s[k]=1;o.push({w:w,k:k,v:VERB[w]!==undefined||/ing$/.test(w)&&(VERB[w.slice(0,-3)]!==undefined||VERB[w.slice(0,-3)+'e']!==undefined)})}});return o}
   // Does a statement say what came of the work?
   function outcome(t){t=String(t);return /\b(from [^.]{1,50} to |by \d|(cut|reduc|rais|lift|increas|improv|sav|halv|doubl|achiev|earn|accelerat|shorten|lower|recover|generat|secur|eliminat|winn|grow|boost|strengthen|prevent|retain|maintain|keep|free|bring|deliver)(t?ing|ing)\b|grew|won|saved|cut |halved|reduced|raised|lifted|increased|improved|secured|earned|resulting in|leading to|which (gave|led|cut|raised|saved|meant|helped|allowed|reduced|made|brought|kept|won)|so that|enabling|allowing|ensuring that|giving|now used|adopted|with (zero|no) )/i.test(t)}
-  var api={outcome:outcome,counts:counts,summary:summary,claims:claims,terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
+  var api={outcome:outcome,counts:counts,summary:summary,creed:creed,claims:claims,terms:terms,analyse:analyse,pdfPage:pdfPage,keywords:keywords};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HMATS=api;
 })(this);

@@ -7,7 +7,7 @@ export class Clients extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS cv (id TEXT PRIMARY KEY, name TEXT, role TEXT, email TEXT, phone TEXT, job TEXT, made INTEGER, at INTEGER, ver INTEGER, data TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS old (id TEXT, ver INTEGER, at INTEGER, data TEXT, PRIMARY KEY (id, ver))');
   }
-  list() { return this.sql.exec('SELECT id, name, role, email, phone, job, made, at, ver FROM cv ORDER BY at DESC').toArray() }
+  list() { return this.sql.exec("SELECT id, name, role, email, phone, job, made, at, ver, json_extract(data, '$.only') AS only FROM cv ORDER BY at DESC").toArray() }
   get(id) { return this.sql.exec('SELECT ver, at, data FROM cv WHERE id = ?', id).toArray()[0] || null }
   put(id, base, d, data) {
     const now = Date.now(), was = this.get(id), s = k => String(d[k] || '').slice(0, 200), ver = was ? was.ver + 1 : 1;

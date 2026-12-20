@@ -52,3 +52,9 @@ The Cover letter tab takes the job description, the employer's profile (PDF, Wor
 
 ## HatiMint Studio invoices
 `/careers/report/studio/` (same sign-in) uses the same code: `books.js` reads `data-brand="studio"` from the page and takes its name, logo and footer from `Z`. The records are separate (`BOOKS`, object `studio`) and the numbers start with `HMS`. The signature is the same, the stamps are HatiMint Studio's own, and both live only in `BOOKS`.
+
+## Letter-only clients, the email introduction and the belief
+- Under "Start", "Cover letter only" sets `d.only='letter'`: the old CV is read for its facts and never rewritten, and the CV steps are hidden. "They want a CV too" (`tocv()`) turns the same record into a full CV client, keeps the letter (`d.was='letter'`) and leaves the letter off the new invoice.
+- `d.docs` holds the text of any other documents from the client and goes into every writing request.
+- Every letter and CV gets an email introduction (`hello()`), with a plain version when no writing help answers. It is in "Download all".
+- Every CV summary must state a philosophical belief. `HMATS.creed()` finds the sentence, and no CV or Word file can be downloaded without it.

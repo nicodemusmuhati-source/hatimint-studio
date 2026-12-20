@@ -46,3 +46,5 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 #mail details button.tx{justify-self:start}
 #ebs:empty{display:none}#ebs details details textarea{max-height:340px}#ebs details details summary{font-size:17px}#ebs button.tx{justify-self:start}
 .lq>li{display:grid;gap:8px;padding-bottom:16px;border-bottom:1.5px solid #B9D5CB}.lq{gap:18px}#lqx{display:grid;gap:14px}
+[data-only=letter] .nl,[data-only=letter] #tabs [data-t=check],[data-only=letter] #doc,[data-only=letter] #fmt,[data-only=letter] #len,[data-only=letter] #mvs{display:none!important}#q1h:empty,#q7m:empty{display:none}
+#src{flex-wrap:nowrap;align-items:flex-start}#src input{flex:none}
