@@ -41,3 +41,6 @@ The Invoice tab of the CV maker (`books.js`) makes numbered invoices and receipt
 - Cover letters: rules are `LETTER` in `write.js`, and `faults()` in `maker.js` sends a weak letter back once.
 - Sources of the writing rules: the owner's own standards, Harvard FAS Mignone Center for Career Success (cover letter page, undergraduate and graduate guides), Harvard Extension School, HBS Alumni and IAT Kenya. The rules are in our own words. Never copy text or sample letters from these guides into the repository.
 - The job description is the compass for both writers: rules in `RULES` and `LETTER`, checks in `lint()` and `faults()`.
+
+## HatiMint Studio invoices
+`/careers/report/studio/` (same sign-in) uses the same code: `books.js` reads `data-brand="studio"` from the page and takes its name, logo and footer from `Z`. The records are separate (`BOOKS`, object `studio`) and the numbers start with `HMS`. The signature is the same, the stamps are HatiMint Studio's own, and both live only in `BOOKS`.

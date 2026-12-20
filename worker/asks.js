@@ -29,8 +29,8 @@ const t = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000b-\u00
 const list = (x, n) => Array.isArray(x) ? x.slice(0, n) : [];
 const MAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 // Resend when its key is set, otherwise Cloudflare. Cloudflare's free plan reaches only HatiMint's own addresses, so a client's address fails there.
-export async function mail(env, to, subject, text, html, file) {
-  const from = 'website@hatimintstudio.com', who = 'HatiMint Careers', reply = 'sema@hatimintstudio.com';
+export async function mail(env, to, subject, text, html, file, who = 'HatiMint Careers') {
+  const from = 'website@hatimintstudio.com', reply = 'sema@hatimintstudio.com';
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: `${who} <${from}>`, to: [to], reply_to: reply, subject, text, html, ...(file ? { attachments: [{ filename: file.name, content: file.b64 }] } : {}) }) });
     if (r.ok) return; throw new Error('resend ' + r.status + ' ' + (await r.text()).slice(0, 200));

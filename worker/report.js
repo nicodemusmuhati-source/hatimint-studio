@@ -7,7 +7,7 @@ import { clients } from './clients.js';
 import { counts } from './count.js';
 import { asks } from './asks.js';
 import { books } from './books.js';
-const MIN = 60e3, DAY = 864e5, PATH = '/careers/report', AREAS = [PATH, '/careers/cv-maker'];
+const MIN = 60e3, DAY = 864e5, PATH = '/careers/report', AREAS = ['/careers/report/studio', PATH, '/careers/cv-maker'];
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const hash = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const token = () => hex(crypto.getRandomValues(new Uint8Array(32)));

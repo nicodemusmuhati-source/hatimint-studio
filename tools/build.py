@@ -57,7 +57,7 @@ def page(path,title,desc,body,cur='',share='share.png'):
 <main id="main">
 {body}
 </main>
-<footer><div class="w"><div><a href="/" aria-label="HatiMint Studio home">{logo(40,'#fff',S,S,N)}</a><p class="pl">Make your mark.</p></div><div class="fc"><b>Services</b>{"".join(f'<a href="/{s["id"]}/">{s["n"]}</a>' for s in SV)}</div><div class="fc"><b>Studio</b>{nav}<a href="/careers/">HatiMint Careers</a></div><div class="fc"><b>Talk to us</b><span class="num"><a href="{wa("I would like to ask about your services.")}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<span>{TEL}</span></a></span><a href="mailto:{MAIL}">{MAIL}</a></div><p class="sm2">© 2026 HatiMint Studio. Product pictures are studio previews showing our own logo.</p></div></footer>
+<footer><div class="w"><div><a href="/" aria-label="HatiMint Studio home">{logo(40,'#fff',S,S,N)}</a><p class="pl">Make your mark.</p></div><div class="fc"><b>Services</b>{"".join(f'<a href="/{s["id"]}/">{s["n"]}</a>' for s in SV)}</div><div class="fc"><b>Studio</b>{nav}<a href="/careers/">HatiMint Careers</a></div><div class="fc"><b>Talk to us</b><span class="num"><a href="{wa("I would like to ask about your services.")}" aria-label="WhatsApp {TEL}">{IC["wl"]}</a><a href="tel:+{PHONE}" aria-label="Call {TEL}">{IC["pl"]}<span>{TEL}</span></a></span><a href="mailto:{MAIL}">{MAIL}</a><b style="margin-top:18px">For HatiMint only</b><a href="/careers/report/studio/" rel="nofollow">Studio invoices</a></div><p class="sm2">© 2026 HatiMint Studio. Product pictures are studio previews showing our own logo.</p></div></footer>
 </body>
 </html>
 '''
