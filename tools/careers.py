@@ -54,7 +54,7 @@ def page(path,title,desc,body,cur=''):
 <link rel="icon" href="/careers/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="{N}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/careers/careers.css?v=17">
+<link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/careers/careers.css?v=18">
 <script src="/careers/careers.js?v=6" defer></script>
 </head>
 <body class="cr">
@@ -83,7 +83,7 @@ LT=[('pe','A school leader','Laura applies to lead sport across a whole school. 
 def lcard(k,t,d,who,f,cv,w):
     u=f'{B}samples/letters/HatiMint_Sample_Cover_Letter_{f}.pdf'
     return f'<li><a href="{u}" aria-label="Read the sample cover letter of {who}"><img src="/careers/img/samples/letter-{k}.webp?v=1" width="1240" height="1753" alt="Sample cover letter of {who}" loading="lazy"></a><h3>{t}</h3><p>{d}</p><p class="dl"><a href="{u}">Read the full letter</a><a href="{B}samples/cv/HatiMint_Sample_{cv}_LightBlue.pdf">See {w} CV</a></p></li>'
-def letters(c='b'): return f'<section class="{c}" id="letters"><div class="w"><div class="hh"><h2>Read three of our letters.</h2><p>Three people at different stages of their careers, each written to one employer. No two begin, argue or end in the same way.</p></div><ul class="smp mr">{"".join(lcard(*a) for a in LT)}</ul><p class="fic lf"><b>Please note:</b> the people, contact details and institutions in these letters are fictional. Any resemblance to a real person or organisation is coincidental.</p></div></section>'
+def letters(c='b'): return f'<section class="{c}" id="letters"><div class="w"><div class="hh"><h2>Read three of our letters.</h2><p>Three people at different stages of their careers. Each letter states what the person believes, proves it with their work and speaks to one employer.</p></div><ul class="smp mr">{"".join(lcard(*a) for a in LT)}</ul><p class="fic lf"><b>Please note:</b> the people, contact details and institutions in these letters are fictional. Any resemblance to a real person or organisation is coincidental.</p></div></section>'
 strip='<a class="peek" href="'+B+'samples/" aria-label="See the sample CVs">'+''.join(f'<span>{pic(a[0],a[3])}</span>' for a in SM)+'</a><p class="fic">The names of individuals and institutions in these CVs are fictional.</p>'
 steps=lambda t:'<ol>'+''.join(f'<li><{t}>{a}</{t}><p>{b}</p></li>' for a,b in ST)+'</ol>'
 P=json.load(open(os.path.join(ROOT,'tools/careers-hero.json')))
