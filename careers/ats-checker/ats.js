@@ -1,5 +1,7 @@
-// The page around engine.js: opens the file in this browser, shows the report. Nothing is uploaded.
+// The page around engine.js: opens the file in this browser, shows the report. The CV is never uploaded. Only a count and the score are sent, without a name.
 (function(){
+  // k = open, check, sample, unread or send. This browser remembers that it was counted, so that a person counts once.
+  function tally(k,r){try{var b={k:k},real=k==='check'||k==='unread';if(k==='check'){b.score=r.score;if(r.match)b.match=r.match.pct}if(real&&!localStorage.getItem('hm-ats')){b.first=true;localStorage.setItem('hm-ats','1')}fetch('/careers/ats-checker/count',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(b)}).catch(function(){})}catch(e){}}
   var $=function(i){return document.getElementById(i)},f=$('af'),inp=$('a1'),pick=null,busy=false;
   function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n}
   function err(t){$('ae').textContent=t}
@@ -30,9 +32,10 @@
   }
   async function go(x,sample){
     if(busy)return;busy=true;err('');var b=$('ag');b.disabled=true;b.textContent='Reading your CV…';
-    try{var d=await HMREAD(x);show(HMATS.analyse(d,$('a2').value),sample?'Sample CV':x.name,sample)}
+    try{var d=await HMREAD(x),r=HMATS.analyse(d,$('a2').value);show(r,sample?'Sample CV':x.name,sample);tally(sample?'sample':r.unreadable?'unread':'check',r)}
     catch(e){err(e&&e.name==='PasswordException'?'That PDF is locked with a password. Employers cannot open it either, so please save a copy without one.':'We could not open that file. Please save the CV again as a PDF or .docx and choose the new copy.')}
     busy=false;b.disabled=false;b.textContent='Check my CV'}
+  tally('open');$('rw').addEventListener('click',function(){tally('send')});
   HMJOB($('a3'),$('a2'),function(t){$('jm').textContent=t});
   f.addEventListener('submit',function(e){e.preventDefault();if(!pick){err('Please choose your CV first.');inp.focus();return}go(pick)});
   $('as').addEventListener('click',function(){fetch('/careers/samples/cv/HatiMint_Sample_Registered_Nurse_LightBlue.pdf').then(function(r){return r.blob()}).then(function(b){go(new File([b],'Sample CV.pdf'),true)}).catch(function(){err('The sample did not load. Please try again.')})});

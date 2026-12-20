@@ -18,3 +18,4 @@ header nav{display:flex;gap:22px;align-items:center}header form{margin:0}header 
 article ol{margin:8px 0;padding-left:22px}article ol li{margin:10px 0}
 .asp{border:1.5px solid var(--l);border-radius:12px;padding:18px 22px;margin:14px 0;display:grid;gap:10px}.ah{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}.asp h3{margin:0;font-size:20px}.ah span{font-weight:400}
 #jm:empty{display:none}#jm{font-size:16px}
+@media(max-width:700px){header{flex-wrap:wrap;gap:4px 16px}header nav{flex-wrap:wrap;gap:2px 16px}}

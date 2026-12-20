@@ -4,6 +4,7 @@ import { address, email, same } from './google.js';
 import { ai } from './ai.js';
 import { open as openJob } from './jobs.js';
 import { clients } from './clients.js';
+import { counts } from './count.js';
 const MIN = 60e3, DAY = 864e5, PATH = '/careers/report', AREAS = [PATH, '/careers/cv-maker'];
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const hash = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
@@ -92,6 +93,7 @@ export async function report(req, env) {
   }
   if (url.pathname.startsWith('/careers/cv-maker/job/')) return openJob(req, env, url);
   if (/^\/careers\/cv-maker\/clients(\/|$)/.test(url.pathname)) return clients(req, env, url);
+  if (url.pathname === PATH + '/use/data') return counts(env);
   if (url.pathname === '/careers/cv-maker/ai') return ai(req, env, url);
   const res = await env.ASSETS.fetch(req), r = new Response(res.body, res);
   r.headers.set('cache-control', 'private, no-store'); r.headers.set('x-robots-tag', 'noindex');

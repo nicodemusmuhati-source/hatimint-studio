@@ -13,7 +13,7 @@ The pages under `/careers/` are written in `tools/careers.py` and built by the s
 `worker/` receives the form and emails it through Cloudflare Email Routing. It needs one secret, `INBOX`: a verified destination address. Until it is set, the form opens WhatsApp instead.
 
 ## Free ATS check
-`careers/ats-checker/engine.js` holds the checks and scores, `ats.js` the page. Files are read in the browser and never uploaded. `lib/` holds pdf.js (Apache 2.0) and mammoth (BSD).
+`careers/ats-checker/engine.js` holds the checks and scores, `ats.js` the page. Files are read in the browser and never uploaded. Each check sends only its score and match to `worker/count.js`, without a name. HatiMint sees the totals at `/careers/report/use/`. `lib/` holds pdf.js (Apache 2.0) and mammoth (BSD).
 
 ## Client requests
 The form emails the request and keeps a private copy in the `JOBS` Durable Object (`worker/jobs.js`) for 30 days. The email button opens `/careers/cv-maker/?job=<id>`, which needs the usual sign-in, and fills in the details and files.
