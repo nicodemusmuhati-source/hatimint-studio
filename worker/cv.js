@@ -1,6 +1,8 @@
 // Receives the "Send your CV" form and emails it, with the attachments, to the address kept in the INBOX secret.
 // A private copy is kept for 30 days (jobs.js), so that the button in the email can open the request in the CV maker. INBOX must be a verified destination address in Cloudflare Email Routing.
 import { job, newId } from './jobs.js';
+import { order, thank, b64 } from './ack.js';
+import { art } from './books.js';
 const MAX = 8 * 1024 * 1024, FILES = 3;
 const TYPES = {
   pdf: ['application/pdf', [0x25, 0x50, 0x44, 0x46]],
@@ -13,7 +15,7 @@ const json = (status, body) => new Response(JSON.stringify(body), { status, head
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const line = (d, k, n) => String(typeof d.get(k) === 'string' ? d.get(k) : '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 
-export async function handle(req, env) {
+export async function handle(req, env, ctx) {
   if (req.method === 'GET') return json(200, { ready: Boolean(env.INBOX && env.EMAIL) });
   if (req.method !== 'POST') return json(405, { error: 'Not allowed.' });
   if (!env.INBOX || !env.EMAIL) return json(503, { error: 'unavailable' });
@@ -44,10 +46,10 @@ export async function handle(req, env) {
   }
   let num = phone.replace(/\D/g, '').replace(/^00/, ''); if (/^0[17]\d{8}$/.test(num)) num = '254' + num.slice(1); // Kenyan numbers typed without the country code
   const chatLink = chat && !num.startsWith('0') ? `https://wa.me/${num}` : '', how = chat ? (chatLink ? `Answer ${name} on WhatsApp: ${chatLink}` : `Answer ${name} on WhatsApp: ${phone}`) : `Press Reply to answer ${name} directly.`;
-  const rows = [['Reference', chat ? ref : ''], ['Name', name], ['Email', email], [chat ? 'WhatsApp' : 'Phone or WhatsApp', phone], ['Aiming for', role], ['Needs', needs.join(', ')], ['CV design', style], ['Closing date', by], ['Job advert', advert], ['Files', attachments.map(a => a.filename).join(', ') || 'None attached']].filter(r => r[1]);
+  const rows = [['Reference', ref], ['Name', name], ['Email', email], [chat ? 'WhatsApp' : 'Phone or WhatsApp', phone], ['Aiming for', role], ['Needs', needs.join(', ')], ['CV design', style], ['Closing date', by], ['Job advert', advert], ['Files', attachments.map(a => a.filename).join(', ') || 'None attached']].filter(r => r[1]);
   // Without the copy the email still goes out, only without the button.
   let id = env.JOBS ? newId() : '';
-  if (id) try { await job(env, id).save({ name, email, phone, role, style, by, advert, note, needs, ref: chat ? ref : '', num }, attachments) } catch (e) { console.error('copy not kept', e && e.message); id = '' }
+  if (id) try { await job(env, id).save({ name, email, phone, role, style, by, advert, note, needs, ref, num }, attachments) } catch (e) { console.error('copy not kept', e && e.message); id = '' }
   const start = id ? `https://${host}/careers/cv-maker/?job=${id}` : '';
   try {
     await env.EMAIL.send({
@@ -58,5 +60,11 @@ export async function handle(req, env) {
       attachments,
     });
   } catch (e) { console.error('send failed', e && e.code, e && e.message); if (id) await job(env, id).wipe().catch(() => {}); return json(502, { error: 'unavailable' }) }
-  return json(200, { ok: true, ...(chat ? { ref } : {}) });
+  // The signed order receipt, for the page and for the client's email. The request is safe by now, so a fault here only leaves it out.
+  let pdf = '';
+  try {
+    const x = { name, email, phone, role, needs, style, by: /^\d{4}-\d\d-\d\d$/.test(by) ? new Date(by + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : by, files: attachments.length, ref }, u = await order(env, `https://${host}`, x, await art(env).catch(() => null));
+    pdf = b64(u); if (email) ctx.waitUntil(thank(env, x, u).catch(e => console.error('order receipt not emailed', e && e.message)));
+  } catch (e) { console.error('no order receipt', e && e.message) }
+  return json(200, { ok: true, ref, ...(pdf ? { pdf } : {}) });
 }

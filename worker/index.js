@@ -9,7 +9,7 @@ export { Login, Jobs, Clients, Counts, Asks, Books };
 export default {
   fetch: (req, env, ctx) => {
     const url = new URL(req.url), path = url.pathname;
-    if (path === '/api/cv') return handle(req, env);
+    if (path === '/api/cv') return handle(req, env, ctx);
     if (path.startsWith('/api/answers/')) return answers(req, env, url, ctx);
     if (path === '/careers/ats-checker/count') return count(req, env);
     if (path.startsWith('/careers/report') || path.startsWith('/careers/cv-maker')) return report(req, env);

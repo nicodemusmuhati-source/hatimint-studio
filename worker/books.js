@@ -20,7 +20,7 @@ export class Books extends DurableObject {
   paid(no) { return this.sql.exec("SELECT COALESCE(SUM(cents), 0) AS c FROM doc WHERE inv = ? AND kind = 'RCT' AND state = 'ok'", no).one().c }
   one(no) { return this.sql.exec('SELECT * FROM doc WHERE no = ?', no).toArray()[0] || null }
   show(r) { return { ...r, data: JSON.parse(r.data), ...(r.kind === 'INV' ? { paid: this.paid(r.no) } : {}) } }
-  list(cv) { return { papers: Boolean(this.meta('papers')), pay: this.meta('pay') || '', docs: (cv ? this.sql.exec('SELECT * FROM doc WHERE cv = ? ORDER BY at DESC, no DESC', cv) : this.sql.exec('SELECT * FROM doc ORDER BY at DESC, no DESC LIMIT 3000')).toArray().map(r => this.show(r)) } }
+  list(cv) { return { papers: Boolean(this.meta('papers')), ack: Boolean(this.meta('ack')), pay: this.meta('pay') || '', docs: (cv ? this.sql.exec('SELECT * FROM doc WHERE cv = ? ORDER BY at DESC, no DESC', cv) : this.sql.exec('SELECT * FROM doc ORDER BY at DESC, no DESC LIMIT 3000')).toArray().map(r => this.show(r)) } }
   invoice(b) {
     const no = this.next('INV', b.day.slice(0, 4)); this.set('pay', b.data.pay);
     this.sql.exec("INSERT INTO doc VALUES (?, 'INV', ?, ?, ?, ?, ?, ?, ?, 'ok', ?)", no, b.cv, no, b.data.to.name, b.day, Date.now(), b.cents, b.cur, JSON.stringify(b.data)); return this.show(this.one(no));
@@ -38,6 +38,11 @@ export class Books extends DurableObject {
   }
 }
 const json = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
+// The signature and the "Received" stamp for the order receipt (ack.js), as JPEG bytes.
+export async function art(env) {
+  const s = env.BOOKS && await env.BOOKS.get(env.BOOKS.idFromName('main')).meta('ack'); if (!s) return null;
+  const a = JSON.parse(s), f = p => ({ w: p.w, h: p.h, b: Uint8Array.from(atob(p.d), c => c.charCodeAt(0)) }); return { sig: f(a.sig), stamp: f(a.stamp) };
+}
 export async function books(req, env, url) {
   if (!env.BOOKS) return json(404, { error: 'gone' });
   const db = env.BOOKS.get(env.BOOKS.idFromName('main')), part = url.pathname.slice('/careers/cv-maker/books'.length).replace(/^\//, '');
@@ -48,6 +53,11 @@ export async function books(req, env, url) {
     const x = await req.text(); let p; try { p = JSON.parse(x) } catch { }
     if (!p || p.hm !== 'papers' || x.length > 1.8e6 || !['signature', 'seal', 'paid', 'full', 'received'].every(k => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p[k] || ''))) return json(400, { error: 'That is not the HatiMint signature and stamps file.' });
     await db.set('papers', JSON.stringify({ hm: 'papers', signature: p.signature, seal: p.seal, paid: p.paid, full: p.full, received: p.received })); return json(200, { ok: true });
+  }
+  if (part === 'ack') {
+    if (req.method !== 'PUT') return json(405, { error: 'Not allowed.' });
+    const p = await req.json().catch(() => null), ok = q => q && /^\/9j\/[A-Za-z0-9+/=]+$/.test(q.d || '') && q.d.length < 3e5 && [q.w, q.h].every(n => Number.isInteger(n) && n > 10 && n < 3000);
+    if (!p || !ok(p.sig) || !ok(p.stamp)) return json(400, { error: 'Not saved.' }); const f = q => ({ w: q.w, h: q.h, d: q.d }); await db.set('ack', JSON.stringify({ sig: f(p.sig), stamp: f(p.stamp) })); return json(200, { ok: true });
   }
   if (part) return json(404, { error: 'gone' });
   if (req.method === 'GET') return json(200, await db.list(t(url.searchParams.get('cv') || '', 40)));

@@ -12,6 +12,9 @@ The pages under `/careers/` are written in `tools/careers.py` and built by the s
 ## The Send your CV form
 `worker/` receives the form and emails it through Cloudflare Email Routing. It needs one secret, `INBOX`: a verified destination address. Until it is set, the form opens WhatsApp instead.
 
+## Order receipts
+Each request gets an order number and a one-page PDF (`worker/ack.js`), which the form offers to download and `thank()` emails to the client from website@hatimintstudio.com, with replies to sema@. The signature and the "Received" stamp come from `BOOKS`, so the page is unsigned until HatiMint has loaded them in the Invoice tab.
+
 ## Free ATS check
 `careers/ats-checker/engine.js` holds the checks and scores, `ats.js` the page. Files are read in the browser and never uploaded. Each check sends only its score and match to `worker/count.js`, without a name. HatiMint sees the totals at `/careers/report/use/`. `lib/` holds pdf.js (Apache 2.0) and mammoth (BSD).
 

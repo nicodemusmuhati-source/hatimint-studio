@@ -21,6 +21,9 @@
     inp.addEventListener('change',function(){clear();[].forEach.call(inp.files,function(x){var t=list.reduce(function(a,b){return a+b.size},0);if(!/\.(pdf|docx?|jpe?g|png)$/i.test(x.name))fail('Please attach a PDF, Word, JPG or PNG file.');else if(list.length>=3)fail('Please attach up to three files.');else if(t+x.size>8388608)fail('Those files are larger than 8 MB together. Please choose a smaller copy.');else list.push(x)});inp.value='';draw()});
     return draw;
   }
+  // The signed order receipt, ready to download.
+  function slip(box,x){var o=box.querySelector('.slip');if(o)o.remove();if(!x.pdf)return;var s=atob(x.pdf),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    var d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('a');d.className='slip';p.textContent='Your signed order receipt is ready. Please keep it for your records.';a.className='btn';a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download='HatiMint order receipt '+x.ref+'.pdf';a.textContent='Download your order receipt';d.append(p,a);box.insertBefore(d,box.querySelector('a.btn'))}
   var wd=$('wd'),ready=(wd||$('ask'))?fetch('/api/cv').then(function(r){return r.json()}).then(function(x){return !!x.ready}).catch(function(){return false}):Promise.resolve(false);
   var f=$('ask');
   if(f){$('c1').value=m.n||'';$('c2').value=m.r||'';
@@ -40,7 +43,7 @@
       var d=new FormData(f);d.delete('files');list.forEach(function(x){d.append('files',x)});
       go.disabled=true;go.textContent='Sending…';
       fetch('/api/cv',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(x){
-        if(x.ok){$('okn').textContent=n;$('oke').textContent=em;f.hidden=true;$('ok').hidden=false;$('ok').focus();$('ok').scrollIntoView({block:'center'});return}
+        if(x.ok){$('okn').textContent=n;$('oke').textContent=em;$('okr').textContent=x.ref;slip($('ok'),x);f.hidden=true;$('ok').hidden=false;$('ok').focus();$('ok').scrollIntoView({block:'center'});return}
         throw x}).catch(function(x){var m=x&&x.error&&x.error!=='unavailable'&&x.error;fail(m||'Your request did not send. Your answers are still here, so please try again in a moment.',null,!m)}).then(function(){go.disabled=false;go.textContent='Send to HatiMint'})});
   }
   // Every WhatsApp link opens this step first: the CV and preferences are emailed to us, then WhatsApp opens with the message written.
@@ -74,8 +77,8 @@
         t=t.trim()+(x?'\n\nMy preferences: '+x:'')+'\n\n'+(c?'I have sent my CV to your inbox through the website.':'I have also sent these details to your inbox.')+' Reference: '+q.ref;
         var u=WA+encodeURIComponent(t);
         $('wo').href=u;$('wr').textContent=q.ref;$('wc').textContent=c?'Your CV is in our inbox.':'Your details are in our inbox.';
-        w.hidden=true;wdn.hidden=false;wdn.focus();wd.scrollTop=0;list.length=0;draw();$('w5').value='';location.href=u;
-      }).catch(function(q){fail(q&&q.error&&q.error!=='unavailable'?q.error:'Your CV did not send. Your answers are still here, so please try again, or use the link below and attach your CV in WhatsApp.')}).then(function(){wg.disabled=false;wg.textContent='Send and open WhatsApp'});
+        slip(wdn,q);$('wn').textContent='We will reply by WhatsApp or email. To start the chat now, open WhatsApp: your message is already written.';w.hidden=true;wdn.hidden=false;wdn.focus();wd.scrollTop=0;list.length=0;draw();$('w5').value='';
+      }).catch(function(q){fail(q&&q.error&&q.error!=='unavailable'?q.error:'Your CV did not send. Your answers are still here, so please try again, or use the link below and attach your CV in WhatsApp.')}).then(function(){wg.disabled=false;wg.textContent='Send to HatiMint'});
     });
   });
 })();
