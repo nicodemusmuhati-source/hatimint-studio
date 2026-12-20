@@ -561,9 +561,9 @@ With no advert: "I am writing to apply for administrative posts in clinics and h
     line:['Rewrite one statement three ways','Gives three versions of this one statement to choose from.','options'],
     drop:['Take a missing fact out of a sentence','Rewrites one sentence so that it reads well without the fact.','text'],
     skills:['Choose the core skills','Lists the skills this CV supports, and those the job asks for that it does not show.','skills ask']};
-  Object.keys(ABOUT).forEach(function(k){var f=HMASK[k];HMASK[k]=function(){return Object.assign(f.apply(HMASK,arguments),{title:ABOUT[k][0],aim:ABOUT[k][1],keys:ABOUT[k][2].split(' ')})}});
+  Object.keys(ABOUT).forEach(function(k){var f=window.HMASK[k];window.HMASK[k]=function(){return Object.assign(f.apply(window.HMASK,arguments),{title:ABOUT[k][0],aim:ABOUT[k][1],keys:ABOUT[k][2].split(' ')})}});
   // The same request as one message for a Claude chat: the task first, then the rules to follow while doing it.
-  HMASK.paste=function(q,name){return'TASK: '+q.title+(name?' ('+name+')':'')+'\n'+q.aim+'\nDo only this task. Read Part 1 for what to do and Part 2 for the standard to keep.\n\n========== PART 1: THE TASK ==========\n\n'+q.user+'\n\n========== PART 2: THE HATIMINT STANDARD ==========\n\n'+q.system+'\n\n========== BEFORE YOU ANSWER ==========\n\nThe task is: '+q.title+'. Check that you have done that and nothing more. Then answer with the JSON object asked for in Part 1, in one code block, with no other text.'};
+  window.HMASK.paste=function(q,name){return'TASK: '+q.title+(name?' ('+name+')':'')+'\n'+q.aim+'\nDo only this task. Read Part 1 for what to do and Part 2 for the standard to keep.\n\n========== PART 1: THE TASK ==========\n\n'+q.user+'\n\n========== PART 2: THE HATIMINT STANDARD ==========\n\n'+q.system+'\n\n========== BEFORE YOU ANSWER ==========\n\nThe task is: '+q.title+'. Check that you have done that and nothing more. Then answer with the JSON object asked for in Part 1, in one code block, with no other text.'};
 })();
 
 const HMASK=window.HMASK;
@@ -606,6 +606,8 @@ function maker(first,env,put){
 var gaps=function(){return(JSON.stringify(d.jobs).match(/\[[^\]\n\"]{2,60}\]/g)||[])};
   function take(j){if(j.role&&!/undefined/.test(j.role))d.role=String(j.role);if(j.summary)d.summary=HMCV.tidy(j.summary);if(str(j.skills).length)d.skills=str(j.skills);(Array.isArray(j.jobs)?j.jobs:[]).forEach(function(q,i){if(d.jobs[i]&&q&&str(q.b).length)d.jobs[i].b=str(q.b)});if(Array.isArray(j.projects)&&HMCV.has(d.projects))d.projects=fill({projects:j.projects}).projects;d.ask=d.asked?[]:str(j.questions);if(gaps().length>2)d.ask=d.ask.filter(function(q){return!/^how many/i.test(q)});all.cvs[all.cur]=d=fill(d)}
   var ready=function(){var o=Object.assign({},d);o.years=years();return o};
+  var EST=/\u2039[^\u203a]*\u203a/g;
+  function firm(){var o=JSON.parse(JSON.stringify(Object.assign({},d,{photo:''})));o.years=years();var f=function(t){return String(t||'').replace(EST,'[not confirmed]')};o.summary=f(o.summary);o.jobs.concat(o.vol).forEach(function(j){j.b=j.b.map(f).filter(function(t){return t.trim()!=='[not confirmed]'})});o.projects.forEach(function(p){p.d=f(p.d)});return o}
   function rate(t){var c=HMATS.summary(t,d.role,[].concat.apply([],d.jobs.map(function(j){return HMCV.clean(j.b)}))),n=c.words;return c.checks.filter(function(x){return x.ok}).length-(n<110?5:n<145?2:n>215?3:n>205?1:0)-(/\[/.test(t)?3:0)-(VAGUE.test(t)?1:0)-(TIRED.test(t)?1:0)}
   function words(t){return String(t||'').trim().split(/\s+/).filter(Boolean).length}
   function best(l){var known=JSON.stringify(Object.assign({},firm(),{photo:'',letter:'',summary:'',ask:[]}))+' '+years(),nums=function(t){return(String(t).match(/\d+/g)||[])},K=nums(known),top=d.summary,sc=rate(top)-.5;l.forEach(function(t){t=HMCV.tidy(t).trim();if(nums(t).some(function(x){return K.indexOf(x)<0}))return;var q=rate(t);if(q>sc){sc=q;top=t}});d.summary=top}
@@ -660,7 +662,7 @@ const N={"name": "Joel Marcus Thompson", "role": "Registered Nurse (RN) | Critic
 let used=false;
 export async function trial(req, env) {
   const u = new URL(req.url), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.searchParams.get('k') || '')))].map(x => x.toString(16).padStart(2, '0')).join('');
-  if (h !== '56789feb2c23c7ab87167841f4b7792ae050049c5698c39e678f0fb6321e0c43') return new Response('Not found.', { status: 404 });
+  if (h !== '66714c38ea5f61fb3b6f79ab6f1c4b0f3808f4bbbfee689b9c17801351514989') return new Response('Not found.', { status: 404 });
   if (!u.searchParams.get('go')) return new Response("<!DOCTYPE html><title>Trial</title><pre id=o style='white-space:pre-wrap'>working</pre><script>fetch(location.href+'&go=1').then(async r=>{const d=r.body.getReader(),x=new TextDecoder();let t='';for(;;){const q=await d.read();if(q.done)break;t+=x.decode(q.value,{stream:true});o.textContent=t.trim()||'started'}}).catch(e=>{o.textContent='failed '+e})</script>", { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex' } });
   const enc = new TextEncoder();
   return new Response(new ReadableStream({ async start(c) {
