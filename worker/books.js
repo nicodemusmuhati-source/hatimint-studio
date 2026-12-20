@@ -15,8 +15,8 @@ export class Books extends DurableObject {
   }
   meta(k) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? r.v : null }
   set(k, v) { this.sql.exec('INSERT INTO meta VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', k, String(v)) }
-  // The first invoice and receipt of 2026 were made by hand, so counting starts at 002 that year.
-  next(kind, year) { const k = kind + year, n = Number(this.meta(k) ?? (year === '2026' ? 1 : 0)) + 1; this.set(k, n); return `HM-${kind}-${year}-${String(n).padStart(3, '0')}` }
+  // Invoices 001 and 002 and receipt 001 of 2026 were made by hand, so counting starts after them.
+  next(kind, year) { const k = kind + year, n = Math.max(Number(this.meta(k) ?? 0), year === '2026' ? (kind === 'INV' ? 2 : 1) : 0) + 1; this.set(k, n); return `HM-${kind}-${year}-${String(n).padStart(3, '0')}` }
   paid(no) { return this.sql.exec("SELECT COALESCE(SUM(cents), 0) AS c FROM doc WHERE inv = ? AND kind = 'RCT' AND state = 'ok'", no).one().c }
   one(no) { return this.sql.exec('SELECT * FROM doc WHERE no = ?', no).toArray()[0] || null }
   show(r) { return { ...r, data: JSON.parse(r.data), ...(r.kind === 'INV' ? { paid: this.paid(r.no) } : {}) } }
