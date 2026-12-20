@@ -60,3 +60,5 @@ The Cover letter tab takes the job description, the employer's profile (PDF, Wor
 - Every CV summary must state a philosophical belief. `HMATS.creed()` finds the sentence, and no CV or Word file can be downloaded without it.
 - Every letter, with or without a CV, follows one process: questions prepared by themselves (`prep()`), the client's answers, the letter, the checks, the email introduction. No letter is written by itself before an answer is in; a first draft without answers is possible and is marked as one.
 - Professional portfolios are sold on both sites: `/professional-portfolios/` (Studio, for people who sell their work) and `/careers/professional-portfolios/` (Careers, for people applying for jobs). Each page points to the other.
+
+The HatiMint Studio contact form posts to `/api/studio` (`worker/enquiry.js`). It emails the request to INBOX, gives the client an order receipt (`worker/ack.js`) and falls back to WhatsApp.
