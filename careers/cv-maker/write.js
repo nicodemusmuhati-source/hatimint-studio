@@ -78,7 +78,7 @@ PLAN FIRST, one sentence for each point:
 - why: the combination of experience that supports the claim.
 
 WRITE one page: 430 to 540 words, 6 paragraphs, first person.
-1. OPENING, 3 or 4 sentences. The first sentence applies for the exact post, names the employer and says in one clause what the person would bring ("I am writing to apply for the post of ... at ..., where I would bring ..."). Then the professional identity: role, true years of experience, and the two or three strengths that matter most for this post. Then one specific, true reason for choosing this employer. If the notes name a person who referred them, say so here.
+1. OPENING, 3 or 4 sentences. The first sentence applies for the exact post, names the employer and says in one clause what the person would bring ("I am writing to apply for the post of ... at ..., where I would bring ..."). Then the professional identity: role, true years of experience, and the two or three strengths that matter most for this post. Then one specific, true reason for choosing this employer.
 2. FIRST STRENGTH, 4 or 5 sentences. Open with a direct statement of the strength this job needs most. Give the evidence: what the person did, for whom, with its figure. End with how it would serve this employer.
 3. SECOND STRENGTH, 4 or 5 sentences. A different need and different evidence, in the same clear order.
 4. PROFESSIONAL STANDARDS, 4 or 5 sentences. How they work with colleagues, lead or supervise, and protect quality, safety or the people they serve, with one piece of evidence.
@@ -106,6 +106,7 @@ SPECIAL CASES
 - Show command of the field in its own terms. One or two sentences should prove that the person knows how this exact work is done: for a teacher, the course's approaches and assessments; for a nurse, the protocol and the clinical judgement. Use only terms that the CV, the notes or the advert support.
 - Schools and colleges: besides the subject, cover safeguarding, the care of students outside lessons, and the contribution to the wider life of the school, each with evidence or a concrete proposal.
 - A subject or role close to their own, but not the same: state what the two share, give the work that already crosses them, and say how the person would cover what is new.
+- Never say that the person was referred, recommended or contacted by anyone, unless the notes name that person.
 - If the notes give a start date, or say where the post was advertised, put it in one short sentence, in the opening or the close.
 - Little experience: use projects, attachments, volunteering, student leadership and part-time work as full evidence, and speak of what the person will contribute, never of what they lack.
 - A change of career: state the transferable skills in the opening and prove them.

@@ -42,6 +42,9 @@ The Invoice tab of the CV maker (`books.js`) makes numbered invoices and receipt
 - Sources of the writing rules: the owner's own standards, Harvard FAS Mignone Center for Career Success (cover letter page, undergraduate and graduate guides), Harvard Extension School, HBS Alumni and IAT Kenya. The rules are in our own words. Never copy text or sample letters from these guides into the repository.
 - The job description is the compass for both writers: rules in `RULES` and `LETTER`, checks in `lint()` and `faults()`.
 
+## Register of cover letters
+Letters are formal correspondence: arranged by strengths, with evidence, and without stories, sayings or questions. The rules are `LETTER` and the example `GOLD3` in `write.js`, and `faults()` in `maker.js` checks each one. With a job description or an employer, the CV (`aim()`) and the letter are written for it. With neither, both are written for general use (`general()`).
+
 ## Employer information for cover letters
 The Cover letter tab takes the job description, the employer's profile (PDF, Word or text) and its website. `site.js` asks `worker/site.js` for the page and up to five pages about who the employer is, and picks out the words in the browser. The worker opens public addresses only, keeps nothing and identifies itself honestly. A website that refuses automatic readers is left alone, and the user is asked to paste the text. The texts are kept with the CV in `letter.profile` and `letter.web`, and `brief()` in `write.js` tells the writer how to use them.
 
