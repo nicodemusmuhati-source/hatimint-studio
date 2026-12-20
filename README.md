@@ -58,3 +58,4 @@ The Cover letter tab takes the job description, the employer's profile (PDF, Wor
 - `d.docs` holds the text of any other documents from the client and goes into every writing request.
 - Every letter and CV gets an email introduction (`hello()`), with a plain version when no writing help answers. It is in "Download all".
 - Every CV summary must state a philosophical belief. `HMATS.creed()` finds the sentence, and no CV or Word file can be downloaded without it.
+- Every letter, with or without a CV, follows one process: questions prepared by themselves (`prep()`), the client's answers, the letter, the checks, the email introduction. No letter is written by itself before an answer is in; a first draft without answers is possible and is marked as one.
