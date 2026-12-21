@@ -19,3 +19,4 @@ article ol{margin:8px 0;padding-left:22px}article ol li{margin:10px 0}
 .asp{border:1.5px solid var(--l);border-radius:12px;padding:18px 22px;margin:14px 0;display:grid;gap:10px}.ah{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}.asp h3{margin:0;font-size:20px}.ah span{font-weight:400}
 #jm:empty{display:none}#jm{font-size:16px}
 @media(max-width:700px){header{flex-wrap:wrap;gap:4px 16px}header nav{flex-wrap:wrap;gap:2px 16px}}
+.sl{position:relative;display:block;width:130px;height:130px}.sl .sd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-11.5deg)}.sl .sd b{margin-top:34px;color:#C0282D;font:700 7.4px/1 "DM Sans",sans-serif;letter-spacing:.9px;opacity:.92}
