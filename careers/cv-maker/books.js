@@ -18,7 +18,7 @@
   async function pdf(r,k,ds){k=k||1;var pages=1;
     var L=await load();if(!papers){var a=await fetch(url('/papers'));if(a.ok)papers=await a.json()}
     var inv=r.kind==='INV',x=r.data,cur=r.cur,total=inv?r.cents:x.total,paid=inv?r.paid:x.before+r.cents,left=total-paid,last=inv&&(ds||rec)?(ds||rec.docs).filter(function(q){return q.kind==='RCT'&&q.inv===r.no&&q.state==='ok'})[0]:null;
-    var part=papers&&papers.part?'part':'received',st=inv?'seal':left<=0?'full':part,sd=inv?'':r.day,img=papers?await stamp(st,sd):null,N='#14213D',T='#1F6F78',M='#E6F4EF',S='#3A4658';
+    var part=papers&&papers.part?'part':'received',st=inv?'seal':left<=0?'full':part,sd=r.day,img=papers?await stamp(st,sd):null,N='#14213D',T='#1F6F78',M='#E6F4EF',S='#3A4658';
     var meta=function(k,v){return{text:[{text:k+': ',bold:true},v],alignment:'right',fontSize:9.3,margin:[0,0,0,3.4]}},hd=function(t){return{text:t,bold:true,color:T,fontSize:9,characterSpacing:1.7,margin:[0,0,0,5]}},ln=function(w){return{canvas:[{type:'line',x1:0,y1:0,x2:w,y2:0,lineWidth:.7,lineColor:'#B9C7C4'}],margin:[0,0,0,8]}},p=function(t,b){return t?{text:t,bold:!!b,fontSize:9.7,margin:[0,0,0,4.2*k*k]}:null};
     var th=function(t,al){return{text:t,bold:true,fontSize:8.2,characterSpacing:1.1,alignment:al||'left',margin:[0,4,0,4]}},mono=function(t){return{text:t,alignment:'right',noWrap:true,fontSize:9.7}};
     var sum=function(lab,v,b){return[{text:lab,bold:!!b,fontSize:b?11.2:9.8,margin:[8,(b?4:3.6)*k,0,(b?4:3.6)*k],fillColor:b?M:undefined},{text:v,bold:!!b,fontSize:b?11.2:9.8,alignment:'right',noWrap:true,margin:[0,(b?4:3.6)*k,9,(b?4:3.6)*k],fillColor:b?M:undefined}]};
