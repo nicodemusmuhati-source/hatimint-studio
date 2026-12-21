@@ -62,3 +62,5 @@ The Cover letter tab takes the job description, the employer's profile (PDF, Wor
 - Professional portfolios are sold on both sites: `/professional-portfolios/` (Studio, for people who sell their work) and `/careers/professional-portfolios/` (Careers, for people applying for jobs). Each page points to the other.
 
 The HatiMint Studio contact form posts to `/api/studio` (`worker/enquiry.js`). It emails the request to INBOX, gives the client an order receipt (`worker/ack.js`) and falls back to WhatsApp.
+
+Review copies: every CV and letter PDF carries a FOR REVIEW ONLY watermark on every page until the client has approved the CV ("Client approved") and every invoice for that CV is paid in full. Word files are withheld until then.
