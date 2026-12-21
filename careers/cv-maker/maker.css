@@ -51,3 +51,4 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 
 [data-tab=send] #send{display:grid;gap:16px}#send .pck>div{flex-direction:column;align-items:flex-start}#send .pck label{border-radius:14px;min-height:52px;text-align:left}#send h2{margin:10px 0 0;font-size:21px}#send .hint{margin:0}#send>.go{justify-self:start}
 .rp{margin:10px 0 0;display:grid;gap:4px}.rp dt{font-weight:700;margin-top:10px}.rp dd{margin:0;padding:8px 12px;background:#fff;border-left:4px solid var(--t,#1f6f78);border-radius:4px}.ask details summary{cursor:pointer;font-weight:700}
+#db .rp dd{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}#db .pv1{display:block;width:100%;height:auto;margin:10px 0;border:1px solid #c9d6d3;border-radius:6px}#db .pvf{display:grid;gap:8px;min-width:0}#db .pvs{max-height:70vh;overflow:auto}
