@@ -50,3 +50,4 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 #src{flex-wrap:nowrap;align-items:flex-start}#src input{flex:none}
 
 [data-tab=send] #send{display:grid;gap:16px}#send .pck>div{flex-direction:column;align-items:flex-start}#send .pck label{border-radius:14px;min-height:52px;text-align:left}#send h2{margin:10px 0 0;font-size:21px}#send .hint{margin:0}#send>.go{justify-self:start}
+.rp{margin:10px 0 0;display:grid;gap:4px}.rp dt{font-weight:700;margin-top:10px}.rp dd{margin:0;padding:8px 12px;background:#fff;border-left:4px solid var(--t,#1f6f78);border-radius:4px}.ask details summary{cursor:pointer;font-weight:700}
