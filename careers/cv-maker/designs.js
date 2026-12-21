@@ -99,7 +99,7 @@
     // Builds one section, either for the wide column or for the side column.
     var sw=sideW-(D.line?14:26),L=layout(d,D),X={};extra.forEach(function(x){X[x[0]]=x[1]});
     var mk=function(k,side){var w=side?sw:mainW;
-      if(k==='summary'){if(!has(d.summary))return[];if(side)return sec('Professional Summary',[{text:d.summary.trim()}],w,1);var q=sec('Professional Summary',[D.box?{table:{widths:['*'],body:[[{text:d.summary.trim(),margin:[9,7,9,7]}]]},layout:{defaultBorder:false,fillColor:function(){return T}}}:ind({text:d.summary.trim()})],w);if(D.box)q[0].stack[1].margin=[0,2,0,0];return q}
+      if(k==='summary'){if(!has(d.summary))return[];if(side)return sec('Professional Summary',[{text:sumt(d)}],w,1);var q=sec('Professional Summary',[D.box?{table:{widths:['*'],body:[[{text:sumt(d),margin:[9,7,9,7]}]]},layout:{defaultBorder:false,fillColor:function(){return T}}}:ind({text:sumt(d)})],w);if(D.box)q[0].stack[1].margin=[0,2,0,0];return q}
       if(k==='jobs')return has(d.jobs)?sec('Professional Experience',flat(d.jobs.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
       if(k==='projects')return has(d.projects)?sec('Key Projects',d.projects.filter(function(p){return has([p])}).map(function(p){var t={text:[{text:p.t+(p.t&&!/[.:]$/.test(p.t)?'. ':' '),bold:true},p.d],margin:[0,0,0,z(4)]};return side?t:ind(t)}),w,side):[];
       if(k==='vol')return has(d.vol)?sec('Volunteering and Community Service',flat(d.vol.filter(function(j){return has([j])}).map(function(j){return job(j,w,side)})),w,side):[];
@@ -146,7 +146,7 @@
       // so no text from another column can be mixed into an achievement.
       var gw=24,lw=full-196-gw,hw=(full-gw)/2,cell=function(l,r,wl,wr,tint){while(l.length&&l[l.length-1].text==='')l.pop();while(r.length&&r[r.length-1].text==='')r.pop();if(!l.length||!r.length)return l.concat(r,[{text:'',fontSize:.1,margin:[0,0,0,gap]}]);
         return[{table:{dontBreakRows:true,widths:[wl,wr],body:[[{stack:l,fillColor:tint===2?T2:undefined,margin:tint===2?[12,z(8),8,z(8)]:[0,tint?z(7):0,gw-10,0]},{stack:r,fillColor:tint===1?T2:undefined,margin:tint===1?[12,z(8),8,z(8)]:tint===2?[14,z(7),0,0]:[0,0,0,0]}]]},layout:{defaultBorder:false,paddingLeft:function(){return 0},paddingRight:function(){return 0},paddingTop:function(){return 0},paddingBottom:function(){return 0}},margin:[0,0,0,gap+z(tint?4:0)]}]};
-      var sk=has(d.skills)?sec('Core Skills',lines(d.skills),180,1):[],su=has(d.summary)?sec('Professional Summary',[{text:d.summary.trim()}],lw):[];
+      var sk=has(d.skills)?sec('Core Skills',lines(d.skills),180,1):[],su=has(d.summary)?sec('Professional Summary',[{text:sumt(d)}],lw):[];
       var ed=eduL.length?sec('Education',edu(1),hw-10):[],ex={};extra.forEach(function(x){ex[x[0]]=has(d[x[0]])?sec(x[1],x[0]==='tools'||x[0]==='langs'?[inl(d[x[0]])]:lines(d[x[0]]),hw):[]});var named=(d.refl||[]).some(function(r){return r&&r.n}),rf=named?[]:sec('References',people(1),hw-10);
       // Side by side only when the two are about the same height. Otherwise each takes the full width, so no page is left half empty.
       var pair=has(d.skills)&&has(d.summary)&&d.skills.length<=Math.max(6,Math.ceil(d.summary.length/46)+2);
@@ -188,6 +188,8 @@
   function shape(D,f){if(!f||f===kind(D))return D;if(f==='ats')return STORE.filter(function(x){return x.ats})[0];if(f==='safe')return Object.assign({},D.ats?shape(STORE.filter(function(x){return x.id==='horizon'})[0],'one'):shape(D,'one'),{k:'one',safe:1,grid:0,edu:0,box:0,frame:0,h:D.h==='none'?'rule':D.h});if(D.ats)return STORE.filter(function(x){return x.id===(f==='two'?'horizon':'meridian')})[0];
     if(f==='one')return Object.assign({},D,{k:'one',head:D.mono?'left':D.head,mono:0,line:0,chips:0,tags:0});return Object.assign({},D,{k:'side',side:'right',box:0,edu:0,grid:0,frame:0,h:D.h==='none'||D.h==='twin'?'rule':D.h})}
   // Figures between single angle marks are estimates the client has not confirmed. They are always shown highlighted, never as plain facts.
+  // The summary, with the review note in italics when the summary has been shortened.
+  function sumt(d){var t=d.summary.trim();return d.cutnote?[t,{text:' '+d.cutnote,italics:true}]:t}
   var MK=/\u2039[^\u203a]*\u203a/,bare=function(t){return String(t==null?'':t).replace(/[\u2039\u203a]/g,'')};
   function runs(t){return t.split(/(\u2039[^\u203a]*\u203a)/).filter(Boolean).map(function(x){return MK.test(x)?{text:bare(x),background:'#F6EBC3',decoration:'underline',decorationStyle:'dashed'}:bare(x)})}
   function light(n){if(Array.isArray(n)){n.forEach(light);return n}if(!n||typeof n!=='object')return n;if(typeof n.text==='string'&&/[\u2039\u203a]/.test(n.text))n.text=runs(n.text);else if(Array.isArray(n.text))n.text=n.text.reduce(function(a,x){if(typeof x==='string'&&/[\u2039\u203a]/.test(x))return a.concat(runs(x));light(x);return a.concat([x])},[]);['stack','columns','content'].forEach(function(k){if(n[k])light(n[k])});if(n.table)light(n.table.body);return n}
@@ -195,7 +197,7 @@
   async function make(d,id,colour,limit,letter){
     var D=shape(STORE.filter(function(x){return x.id===id})[0]||STORE[0],d.format);if(letter&&D.k!=='one')D=shape(D,'one');await fonts([D.hf,D.bf].concat(D.mono||D.head==='seal'?['Mont']:[]));d=deep(d);if(letter)limit=1;var lock=!!(window.HMCV.lock&&window.HMCV.lock()),rv=!letter&&MK.test(JSON.stringify([d.summary,d.jobs,d.projects,d.vol]));if(d.photo&&!D.ats)d.photo=await round(d.photo);
     // Until the client has paid in full, their copies carry about 70% of the summary (ending at a full stop where one falls between 60% and 70%).
-    if(!letter&&window.HMCV.cut&&window.HMCV.cut()&&has(d.summary)){var w=String(d.summary).trim().split(/\s+/),k=Math.ceil(w.length*.7),e=-1;for(var j=Math.floor(w.length*.6);j<k;j++)if(/[.!?]$/.test(w[j]))e=j;w=w.slice(0,e>=0?e+1:k);d.summary=w.join(' ').replace(/[.!?,;:]$/,'')+'… [Shortened for review. Your full profile summary is ready and will appear here as soon as your payment is complete.]'}
+    if(!letter&&window.HMCV.cut&&window.HMCV.cut()&&has(d.summary)){var w=String(d.summary).trim().split(/\s+/),k=Math.ceil(w.length*.7),e=-1;for(var j=Math.floor(w.length*.6);j<k;j++)if(/[.!?]$/.test(w[j]))e=j;w=w.slice(0,e>=0?e+1:k);d.summary=w.join(' ').replace(/[.!?,;:]$/,'')+'…';d.cutnote='[Shortened for review. Your full profile summary is ready and will appear here as soon as your payment is complete.]'}
     // Where the header ends in a rule, the tinted column starts under it, so the first pass only finds that line.
     var low=D.k==='side'&&(D.sig||!D.line&&!D.panel&&/^(seal|split|left|center)$/.test(D.head||''));
     var run=async function(k,t,x){if(!low)return once(k,t,x);var f=await once(k,t,Object.assign({},x,{see:1}));return once(k,t,Object.assign({},x,{hr:f.hr}))};
