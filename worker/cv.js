@@ -28,8 +28,11 @@ export async function handle(req, env, ctx) {
   let d; try { d = await req.formData() } catch { return json(400, { error: 'The form did not arrive complete. Please press Send again.' }) }
   if (line(d, 'website', 50)) return json(200, { ok: true, ref: 'HM-00000' }); // filled in only by robots
   const name = line(d, 'name', 80), email = line(d, 'email', 120), phone = line(d, 'phone', 40), role = line(d, 'role', 120), style = line(d, 'style', 60), by = line(d, 'by', 40), advert = line(d, 'advert', 400);
-  const note = String(typeof d.get('note') === 'string' ? d.get('note') : '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 4000);
-  const needs = d.getAll('need').filter(x => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').slice(0, 60)).slice(0, 10);
+  let note = String(typeof d.get('note') === 'string' ? d.get('note') : '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 4000);
+  // A need is a short label such as "CV revamp". A longer one is the client's own message (from the free ATS check), so it joins the note whole.
+  const all = d.getAll('need').filter(x => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const said = all.filter(x => x.length > 60).map(x => x.slice(0, 600)), needs = all.filter(x => x.length <= 60).slice(0, 10);
+  if (said.length) { note = [...said, note].filter(Boolean).join('\n\n').slice(0, 4000); if (!needs.length && said.some(x => /\bCV\b/.test(x))) needs.push('CV revamp') }
   const chat = line(d, 'via', 20) === 'whatsapp', ref = 'HM-' + (10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000);
   if (!name) return json(400, { error: 'Please add your name.', field: 'name' });
   if (chat && phone.replace(/\D/g, '').length < 9) return json(400, { error: 'Please check your WhatsApp number.', field: 'phone' });
