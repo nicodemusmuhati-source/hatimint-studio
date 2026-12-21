@@ -195,7 +195,7 @@
   async function make(d,id,colour,limit,letter){
     var D=shape(STORE.filter(function(x){return x.id===id})[0]||STORE[0],d.format);if(letter&&D.k!=='one')D=shape(D,'one');await fonts([D.hf,D.bf].concat(D.mono||D.head==='seal'?['Mont']:[]));d=deep(d);if(letter)limit=1;var lock=!!(window.HMCV.lock&&window.HMCV.lock()),rv=!letter&&MK.test(JSON.stringify([d.summary,d.jobs,d.projects,d.vol]));if(d.photo&&!D.ats)d.photo=await round(d.photo);
     // Until the client has paid in full, their copies carry only the opening of the summary.
-    if(!letter&&window.HMCV.cut&&window.HMCV.cut()&&has(d.summary)){var w=String(d.summary).trim().split(/(?<=[.!?])\s+/)[0].split(/\s+/);d.summary=(w.length>24?w.slice(0,20).join(' ').replace(/[,;:]$/,''):w.join(' ').replace(/[.!?]$/,''))+'… [Preview: the full profile summary is shown once payment is complete.]'}
+    if(!letter&&window.HMCV.cut&&window.HMCV.cut()&&has(d.summary)){var w=String(d.summary).trim().split(/(?<=[.!?])\s+/)[0].split(/\s+/);d.summary=(w.length>24?w.slice(0,20).join(' ').replace(/[,;:]$/,''):w.join(' ').replace(/[.!?]$/,''))+'… [Shortened for review. Your full profile summary is ready and will appear here as soon as your payment is complete.]'}
     // Where the header ends in a rule, the tinted column starts under it, so the first pass only finds that line.
     var low=D.k==='side'&&(D.sig||!D.line&&!D.panel&&/^(seal|split|left|center)$/.test(D.head||''));
     var run=async function(k,t,x){if(!low)return once(k,t,x);var f=await once(k,t,Object.assign({},x,{see:1}));return once(k,t,Object.assign({},x,{hr:f.hr}))};
