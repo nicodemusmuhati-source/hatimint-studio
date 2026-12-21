@@ -8,6 +8,7 @@ import { counts } from './count.js';
 import { asks } from './asks.js';
 import { books } from './books.js';
 import { site } from './site.js';
+import { deliver } from './deliver.js';
 const MIN = 60e3, DAY = 864e5, PATH = '/careers/report', AREAS = ['/careers/report/studio', PATH, '/careers/cv-maker'];
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const hash = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
@@ -100,6 +101,7 @@ export async function report(req, env) {
   if (/^\/careers\/cv-maker\/asks(\/|$)/.test(url.pathname)) return asks(req, env, url);
   if (url.pathname === PATH + '/use/data') return counts(env);
   if (url.pathname === '/careers/cv-maker/site') return site(req, env, url);
+  if (url.pathname === '/careers/cv-maker/deliver') return deliver(req, env, url);
   if (url.pathname === '/careers/cv-maker/ai') return ai(req, env, url);
   const res = await env.ASSETS.fetch(req), r = new Response(res.body, res);
   r.headers.set('cache-control', 'private, no-store'); r.headers.set('x-robots-tag', 'noindex');

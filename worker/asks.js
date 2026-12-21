@@ -30,13 +30,15 @@ const list = (x, n) => Array.isArray(x) ? x.slice(0, n) : [];
 const MARK = '--letter';
 const MAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 // Resend when its key is set, otherwise Cloudflare. Cloudflare's free plan reaches only HatiMint's own addresses, so a client's address fails there.
+// file: one attachment { name, b64 } or a list of them. The type comes from the file name.
+const TYPE = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', zip: 'application/zip' };
 export async function mail(env, to, subject, text, html, file, who = 'HatiMint Careers') {
-  const from = 'website@hatimintstudio.com', reply = 'sema@hatimintstudio.com';
+  const from = 'website@hatimintstudio.com', reply = 'sema@hatimintstudio.com', fs = [].concat(file || []);
   if (env.RESEND_API_KEY) {
-    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: `${who} <${from}>`, to: [to], reply_to: reply, subject, text, html, ...(file ? { attachments: [{ filename: file.name, content: file.b64 }] } : {}) }) });
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: `${who} <${from}>`, to: [to], reply_to: reply, subject, text, html, ...(fs.length ? { attachments: fs.map(f => ({ filename: f.name, content: f.b64 })) } : {}) }) });
     if (r.ok) return; throw new Error('resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
   }
-  await env.EMAIL.send({ to, from: { email: from, name: who }, replyTo: { email: reply, name: who }, subject, text, html, ...(file ? { attachments: [{ filename: file.name, type: 'application/pdf', disposition: 'attachment', content: Uint8Array.from(atob(file.b64), c => c.charCodeAt(0)).buffer }] } : {}) });
+  await env.EMAIL.send({ to, from: { email: from, name: who }, replyTo: { email: reply, name: who }, subject, text, html, ...(fs.length ? { attachments: fs.map(f => ({ filename: f.name, type: TYPE[f.name.split('.').pop().toLowerCase()] || 'application/octet-stream', disposition: 'attachment', content: Uint8Array.from(atob(f.b64), c => c.charCodeAt(0)).buffer })) } : {}) });
 }
 // /careers/cv-maker/asks and /careers/cv-maker/asks/<id>[/take]. Called only after the sign-in check.
 export async function asks(req, env, url) {

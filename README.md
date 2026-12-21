@@ -35,6 +35,9 @@ Cover letters have their own questions ("Ask the client first" under Cover lette
 ## Invoices and receipts
 The Invoice tab of the CV maker (`books.js`) makes numbered invoices and receipts for the open client. `worker/books.js` keeps them in the `BOOKS` Durable Object under the CV's id. Numbers are never reused and mistakes are cancelled, not deleted. The signature and stamps are uploaded once by HatiMint and live only in `BOOKS`. Never put them in this public repository.
 
+## Send to client
+The Send tab of the CV maker emails the client in one message. HatiMint ticks what goes: the CV (every design), the cover letter, and any of the client's invoices and receipts. PDFs are sent; a Word copy of the final CV or cover letter goes only when ticked, for a client who asked for one. The email introduction goes only with the cover letter, as a Word file the client can copy from. The subject and a formal message are written from the ticks and can be edited. A CV that is not yet approved, or not paid in full, goes as a review copy: every PDF says FOR REVIEW ONLY, and the message says so. The files are made in the browser by `pack()` in `maker.js`, the same code as "Download all", and `worker/deliver.js` sends them through `mail()` in `asks.js` (Resend, up to about 36 MB). Each sending is noted under the client in `d.delivered`.
+
 ## Writing helpers and backups
 - Order: Claude API key (`ANTHROPIC_API_KEY`, if set), Cloudflare Workers AI, the backups in `worker/ai.js`, then the one-paste route with the user's own Claude account.
 - Backups switch on when their secret is set in Cloudflare: `SAMBANOVA_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `CEREBRAS_API_KEY`, `SCALEWAY_API_KEY`, `BASETEN_API_KEY`, `ZAI_API_KEY`. OVHcloud needs no key: the Worker tries it, then `spare.js` tries it from the browser, where the limit of two requests a minute is the user's own. Never put a key in this repository.
