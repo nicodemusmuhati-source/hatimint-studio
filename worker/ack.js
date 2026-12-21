@@ -38,7 +38,7 @@ export async function order(env, origin, x, art, now = Date.now()) {
   const S = 136, sx = W - MX - 203, base = Math.max(y + 74, 628); // signature line
   if (art && art.stamp) {
     const cx = sx - S / 2 + 8, cy = base + 2, a = .2, off = 78 / 760 * S, t = clock(now, { day: '2-digit', month: 'short', year: 'numeric' }).replace('Sept', 'Sep').toUpperCase(), z = 5.5, tw = wide(t, 'B', z, .5), C = Math.cos(a), D = Math.sin(a), px = cx + D * off - C * tw / 2, py = H - cy - C * off - D * tw / 2;
-    c.push(`q ${S} 0 0 ${S} ${(cx - S / 2).toFixed(2)} ${(H - cy - S / 2).toFixed(2)} cm /Stamp Do Q`, `BT ${T} rg /B ${z} Tf .5 Tc ${C.toFixed(4)} ${D.toFixed(4)} ${(-D).toFixed(4)} ${C.toFixed(4)} ${px.toFixed(2)} ${py.toFixed(2)} Tm <${codes(t).map(n => n.toString(16).padStart(2, '0')).join('')}> Tj ET`);
+    c.push(`q ${S} 0 0 ${S} ${(cx - S / 2).toFixed(2)} ${(H - cy - S / 2).toFixed(2)} cm /Stamp Do Q`, `BT 0.753 0.157 0.176 rg /B ${z} Tf .5 Tc ${C.toFixed(4)} ${D.toFixed(4)} ${(-D).toFixed(4)} ${C.toFixed(4)} ${px.toFixed(2)} ${py.toFixed(2)} Tm <${codes(t).map(n => n.toString(16).padStart(2, '0')).join('')}> Tj ET`);
   }
   if (art) {
     const gh = 182 * art.sig.h / art.sig.w; c.push(`q 182 0 0 ${gh.toFixed(2)} ${sx + 14} ${(H - base + 4).toFixed(2)} cm /Sig Do Q`);
