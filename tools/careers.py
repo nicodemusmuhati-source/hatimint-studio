@@ -7,6 +7,16 @@ ML=f'mailto:{MAIL}?subject={quote("HatiMint Careers enquiry")}'
 LOGO='<picture><source media="(max-width:560px)" srcset="/careers/img/wordmark.svg" width="478" height="90"><img class="lgo" src="/careers/img/logo.svg" width="488" height="130" alt="HatiMint Career and Professional Services"></picture>'
 LOGOW='<img class="lgw" src="/careers/img/logo-white.svg" width="488" height="130" alt="HatiMint Career and Professional Services">'
 def img(i,alt,lazy=True): return f'<img src="/careers/img/{i}.webp?v={4 if i=="letter" else 3}" width="1500" height="1125" alt="{e(alt)}"{" loading=lazy" if lazy else " fetchpriority=high"}>'
+def jobq(p):
+    up=lambda i,n,h,m='': f'<div class="up sm"><input id="{p}{i}" name="{n}" type="file"{m} accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt"><span class="ub" aria-hidden="true">Attach a file</span><span class="fn" data-for="{p}{i}">{h}</span></div>'
+    return f"""<fieldset class="yn" id="{p}ap"><legend>Are you applying for a job right now?</legend><div class="ys"><label class="ck"><input type="radio" name="applying" value="yes"><span>Yes</span></label><label class="ck"><input type="radio" name="applying" value="no"><span>No, not yet</span></label></div></fieldset>
+<div class="jobx" id="{p}jx" hidden><p class="nl">Nothing below is required, but the more we know about the job, the closer we can fit your CV to it.</p>
+<label for="{p}jd">The job description <i>(highly recommended)</i></label><p class="nl rec">Please share it if you can. It is the single most useful thing you can send: it tells us exactly what this employer is looking for, so we can fit your CV, and your letter if you want one, to this job and give you the best chance.</p><textarea id="{p}jd" name="jd" rows="4" maxlength="20000" placeholder="Paste the advert or the job description, or attach it below."></textarea>{up("jf","jdfile","PDF, Word, text or a clear photo.")}
+<label for="{p}og">About the organisation <i>(optional)</i></label><textarea id="{p}og" name="org" rows="3" maxlength="20000" placeholder="Paste their profile or About us page, or attach it below."></textarea>{up("of","orgfile","A brochure, profile or report, in any of the formats above.")}
+<label for="{p}ws">The organisation's website <i>(optional)</i></label><input id="{p}ws" name="site" inputmode="url" autocomplete="off" maxlength="300" placeholder="www.example.org">
+<label for="{p}ex">Anything else we should know <i>(optional)</i></label><textarea id="{p}ex" name="extra" rows="3" maxlength="4000" placeholder="For example: the closing date, who to address, or a referee they asked for."></textarea>{up("mf","morefile","Any other file that helps. Up to two.",' multiple')}
+<fieldset class="yn"><legend>Would you like us to write a cover letter for this job too?</legend><div class="ys"><label class="ck"><input type="radio" name="letter" value="yes"><span>Yes, please</span></label><label class="ck"><input type="radio" name="letter" value="no"><span>No, thank you</span></label></div><p class="nl">A cover letter is a small extra cost. It is written for this job and this employer, and we confirm the price before any work starts.</p></fieldset></div>"""
+
 CV=[
  dict(id='cv-revamp',n='CV revamps',img='cv',h='A CV that gets read.',p='We rewrite your CV around what you have achieved and the role you want next.',short='Rewritten, ATS-ready, in three formats',alt='A plain CV, a designed CV and a phone version of the same CV',need='a CV revamp',
   items=[('Full rewrite','Clear, achievement-focused wording in place of long lists of duties.'),('ATS-ready layout','Many employers sort applications with software first. We lay your CV out so that software can read it.'),('The right keywords','Matched to the role you are applying for, in plain language.'),('Professional summary','A short opening that says who you are and what you bring.'),('Three versions','One for online applications, one to print or email, and one that reads well on a phone.'),('Email introduction','One strong paragraph to send to the employer with your CV attached.')]),
@@ -34,7 +44,7 @@ WD=f'''<dialog id="wd" aria-labelledby="wh"><button type="button" class="wx" id=
 <form id="wf" class="fm" novalidate><h2 id="wh" tabindex="-1">Send your CV with your message.</h2><p>Attach your CV and tell us your preferences. They go to our inbox, and you get a signed order receipt straight away.</p>
 <label for="w1">Your name</label><input id="w1" name="name" autocomplete="name" maxlength="80"><label for="w2">Your WhatsApp number</label><input id="w2" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +254 7XX XXX XXX"><label for="w6">Your email</label><input id="w6" name="email" type="email" autocomplete="email" maxlength="120">
 <label for="w4">Your CV <i>(optional)</i></label><div class="up"><input id="w4" name="files" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="w4h"><span class="ub" aria-hidden="true">Choose files</span><span id="w4h">PDF, Word or a clear photo. Up to three files, 8 MB together.</span></div><ul id="wl" class="fl"></ul>
-<label for="w3">The job you want <i>(optional)</i></label><input id="w3" name="role" autocomplete="off" maxlength="120">
+<label for="w3">The job you want <i>(optional)</i></label><input id="w3" name="role" autocomplete="off" maxlength="120">{jobq("w")}
 <label for="w5">Your preferences <i>(optional)</i></label><textarea id="w5" name="note" rows="4" maxlength="1200" placeholder="For example: two pages, navy design, ready by Friday."></textarea><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="pv">We keep what you send for up to 30 days. We keep your finished CV so that you can come back for changes, and delete it whenever you ask.</p><p id="we" class="er" role="alert"></p><button class="btn" type="submit" id="wg">Send to HatiMint</button><a class="wj" id="wj" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp without sending a CV</a></form>
 <div id="wdn" class="fm" tabindex="-1" hidden><h2 id="wc">Your CV is in our inbox.</h2><p>Thank you. We are thrilled to work with you. Your order number is <b id="wr"></b>.</p><p id="wn"></p><a class="btn" id="wo" data-direct href="{wa("I would like help with my CV.")}">Open WhatsApp</a></div></dialog>'''
@@ -54,8 +64,8 @@ def page(path,title,desc,body,cur=''):
 <link rel="icon" href="/careers/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="{N}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/careers/careers.css?v=18">
-<script src="/careers/careers.js?v=6" defer></script>
+<link rel="stylesheet" href="/style.css?v=8"><link rel="stylesheet" href="/careers/careers.css?v=19">
+<script src="/careers/careers.js?v=7" defer></script>
 </head>
 <body class="cr">
 <a class="skip" href="#main">Skip to content</a>
@@ -117,7 +127,8 @@ page('contact','Send your CV | HatiMint Careers',f'Send your CV and tell us what
 <div><form id="ask" class="fm" novalidate>{opt("c1","Your name")}<input id="c1" name="name" autocomplete="name" maxlength="80">
 <div class="em">{opt("ce","Your email")}<input id="ce" name="email" type="email" autocomplete="email" maxlength="120">{opt("cp","Phone or WhatsApp",1)}<input id="cp" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
 {opt("c2","The job or move you are aiming for")}<input id="c2" name="role" autocomplete="off" maxlength="120">
-<div class="em">{opt("cf","Your CV and any job advert")}<div class="up"><input id="cf" name="files" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="fh"><span class="ub" aria-hidden="true">Choose files</span><span id="fh">PDF, Word or a clear photo. Up to three files, 8 MB together.</span></div><ul id="fl" class="fl"></ul></div>
+<div class="em">{opt("cf","Your CV")}<div class="up"><input id="cf" name="files" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="fh"><span class="ub" aria-hidden="true">Choose files</span><span id="fh">PDF, Word or a clear photo. Up to three files, 8 MB together.</span></div><ul id="fl" class="fl"></ul></div>
+{jobq("c")}
 <fieldset><legend>What do you need?</legend>{"".join(f'<label class="ck"><input type="checkbox" name="need" value="{s["need"].removeprefix("a ")}"><span>{s["n"]}</span></label>' for s in CV)}</fieldset>
 <div class="em">{opt("cs","Which CV design do you like?",1)}<select id="cs" name="style"><option value="">Help me choose</option><option>Plain only</option><option>Plain and light blue</option><option>Plain and navy</option></select><a class="see" href="{B}samples/" target="_blank" rel="noopener">See the sample CVs</a></div>
 {opt("c3","Your instructions")}<textarea id="c3" name="note" rows="6" maxlength="4000" placeholder="For example: keep it to two pages, use British spelling, bring out my leadership experience, leave out my first job."></textarea>

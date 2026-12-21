@@ -21,6 +21,12 @@
     inp.addEventListener('change',function(){clear();[].forEach.call(inp.files,function(x){var t=list.reduce(function(a,b){return a+b.size},0);if(!/\.(pdf|docx?|jpe?g|png)$/i.test(x.name))fail('Please attach a PDF, Word, JPG or PNG file.');else if(list.length>=3)fail('Please attach up to three files.');else if(t+x.size>8388608)fail('Those files are larger than 8 MB together. Please choose a smaller copy.');else list.push(x)});inp.value='';draw()});
     return draw;
   }
+  // "Are you applying for a job right now?" Only a yes shows the job description, the organisation, the website, other files and the cover letter question.
+  [].forEach.call(document.querySelectorAll('.yn[id$="ap"]'),function(q){var x=$(q.id.replace(/ap$/,'jx'));q.addEventListener('change',function(){x.hidden=!q.querySelector('input[value=yes]:checked')})});
+  [].forEach.call(document.querySelectorAll('.up.sm input'),function(i){var s=document.querySelector('[data-for="'+i.id+'"]'),h=s.textContent;i.addEventListener('change',function(){var n=[].map.call(i.files,function(x){return x.name});if(n.length>2){i.value='';n=[];s.textContent='Please choose up to two files.';return}s.textContent=n.length?n.join(', '):h;i.closest('.up').classList.toggle('on',!!n.length)})});
+  // Takes out the job details when the client is not applying now, and checks the size of every file together.
+  function jobdata(f,d,list){if(!f.querySelector('input[name=applying][value=yes]:checked'))['jd','org','site','extra','letter','jdfile','orgfile','morefile'].forEach(function(k){d.delete(k)});else['jdfile','orgfile','morefile'].forEach(function(k){var v=d.getAll(k).filter(function(x){return x&&x.size});d.delete(k);v.forEach(function(x){d.append(k,x)})});
+    var all=list.concat(['jdfile','orgfile','morefile'].reduce(function(a,k){return a.concat(d.getAll(k))},[]));if(all.some(function(x){return !/\.(pdf|docx?|jpe?g|png|txt)$/i.test(x.name)}))return'Please attach PDF, Word, text, JPG or PNG files only.';if(all.reduce(function(a,x){return a+x.size},0)>10485760)return'Your files are larger than 10 MB together. Please send smaller copies.';return''}
   // The signed order receipt, ready to download.
   function slip(box,x){var o=box.querySelector('.slip');if(o)o.remove();if(!x.pdf)return;var s=atob(x.pdf),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     var d=document.createElement('div'),p=document.createElement('p'),a=document.createElement('a');d.className='slip';p.textContent='Your signed order receipt is ready. Please keep it for your records.';a.className='btn';a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download='HatiMint order receipt '+x.ref+'.pdf';a.textContent='Download your order receipt';d.append(p,a);box.insertBefore(d,box.querySelector('a.btn'))}
@@ -40,7 +46,7 @@
       if(!n)return fail('Please add your name.',$('c1'));
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return fail('Please check your email address, so that we can reply.',$('ce'));
       if(!list.length&&!$('c3').value.trim()&&!f.querySelector('.ck input:checked'))return fail('Please attach your CV or tell us what you need.',cf);
-      var d=new FormData(f);d.delete('files');list.forEach(function(x){d.append('files',x)});
+      var d=new FormData(f);d.delete('files');list.forEach(function(x){d.append('files',x)});var big=jobdata(f,d,list);if(big)return fail(big);
       go.disabled=true;go.textContent='Sending…';
       fetch('/api/cv',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(x){
         if(x.ok){$('okn').textContent=n;$('oke').textContent=em;$('okr').textContent=x.ref;slip($('ok'),x);f.hidden=true;$('ok').hidden=false;$('ok').focus();$('ok').scrollIntoView({block:'center'});return}
@@ -69,7 +75,7 @@
       if(p.replace(/\D/g,'').length<9)return fail('Please check your WhatsApp number, so that we can match your message to your CV.',$('w2'));
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('w6').value.trim()))return fail('Please check your email address, so that we can reply.',$('w6'));
       m.n=n;m.r=r;save();
-      var d=new FormData(w);d.delete('files');d.append('via','whatsapp');if(req)d.append('need',req);list.forEach(function(q){d.append('files',q)});
+      var d=new FormData(w);d.delete('files');d.append('via','whatsapp');if(req)d.append('need',req);list.forEach(function(q){d.append('files',q)});var big=jobdata(w,d,list);if(big)return fail(big);
       wg.disabled=true;wg.textContent=list.length?'Sending your CV…':'Sending…';
       fetch('/api/cv',{method:'POST',body:d}).then(function(q){return q.json()}).then(function(q){
         if(!q.ok)throw q;

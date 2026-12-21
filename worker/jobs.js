@@ -8,7 +8,7 @@ export class Jobs extends DurableObject {
     for (const [i, f] of files.entries()) {
       const b = new Uint8Array(f.content), n = Math.ceil(b.length / CHUNK);
       for (let k = 0; k < n; k++) await s.put(`f${i}:${k}`, b.slice(k * CHUNK, (k + 1) * CHUNK));
-      list.push({ name: f.filename, type: f.type, size: b.length, parts: n });
+      list.push({ name: f.filename, type: f.type, size: b.length, parts: n, role: f.role || '' });
     }
     await s.put('info', { ...info, files: list, at: Date.now() });
     await s.setAlarm(Date.now() + KEEP);

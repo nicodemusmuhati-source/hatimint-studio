@@ -48,3 +48,6 @@
 @media(min-width:1001px){.six{grid-template-columns:repeat(12,1fr)}.cr .six .tile{grid-column:span 4}.cr .six .tile:nth-child(n+4){grid-column:span 3}}@media(min-width:561px) and (max-width:1000px){.cr .six .tile:first-child{grid-column:1/-1}}.cr .nv .ld+.ld{margin-top:14px}.cr .nv .btn{margin-top:22px}
 .cr .lf{margin:clamp(28px,3.4vw,48px) 0 0;max-width:80ch;border-left:5px solid var(--t);padding:4px 0 4px 20px}
 .cr #letters{scroll-margin-top:80px}
+.yn{border:0;padding:0;margin:0;min-width:0}.yn legend{font-weight:700;margin-bottom:8px}.ys{display:flex;flex-wrap:wrap;gap:8px 22px}.jobx{display:grid;gap:10px;border-left:4px solid var(--s);padding:4px 0 4px 16px}.jobx[hidden]{display:none}.up.sm{padding:12px 14px}.up.sm .fn{overflow-wrap:anywhere}
+.jobx label:not(.ck){font-weight:700}.jobx label i{font-weight:400}
+.jobx .rec{margin:-4px 0 2px;color:var(--n)}
