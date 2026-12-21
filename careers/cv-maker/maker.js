@@ -222,13 +222,13 @@
   function paid(){return PAY[all.cur]===true}
   function draft(){return!(HMCV.has(d.jobs)||HMCV.has(d.letter.body))?false:!(d.final&&paid()&&!spots().length)}
   HMCV.lock=function(){return draft()};
-  // Copies made for the client show only the start of the profile summary until the invoice is paid in full. The preview here always shows all of it.
+  // Until the invoice is paid in full, the client's copies, and the preview here, show about 70% of the profile summary and 85-90% of the letter, exactly as the client will see them. The full text stays under Edit.
   var OUT=0;HMCV.cut=function(){return OUT>0&&HMCV.has(d.jobs)&&!paid()};HMCV.cutl=function(){return OUT>0&&HMCV.has(d.letter.body)&&!paid()};
   function paystate(id,docs){var inv=(docs||[]).filter(function(r){return r.kind==='INV'&&r.state==='ok'}),was=PAY[id];PAY[id]=!inv.length?'none':inv.every(function(r){return r.paid>=r.cents});if(id===all.cur&&was!==PAY[id]){okbar();render()}}
   async function payof(){var id=all.cur;asked1[id]=1;try{var a=await fetch('/careers/cv-maker/books?cv='+encodeURIComponent(id));if(a.ok)paystate(id,(await a.json()).docs)}catch(e){}return paid()}
   window.addEventListener('hm-books',function(e){paystate(e.detail.id,e.detail.docs)});
   function okbar(){if(!asked1[all.cur]&&HMCV.has(d.jobs)){asked1[all.cur]=1;payof()}var n=now==='letter'?0:spots().length,dr=draft();$('okb').hidden=!n&&!dr;$('okg').hidden=!!d.final&&!n;
-    $('okt').textContent=n?'For review only: '+n+(n===1?' estimate':' estimates')+' highlighted':!dr?'':!d.final&&!paid()?'For review only: not yet approved by the client, and not paid in full. The client\'s copies show only the start of the profile summary':!d.final?'For review only: not yet approved by the client':PAY[all.cur]===undefined?'For review only: checking the invoice…':PAY[all.cur]==='none'?'For review only: no invoice has been made for this CV yet. The client\'s copies show only the start of the profile summary':'For review only: the invoice is not paid in full. The client\'s copies show only the start of the profile summary'}
+    $('okt').textContent=n?'For review only: '+n+(n===1?' estimate':' estimates')+' highlighted':!dr?'':!d.final&&!paid()?'For review only: not yet approved by the client, and not paid in full. The summary and letter are shortened for the client, as the preview shows; the full text is under Edit':!d.final?'For review only: not yet approved by the client':PAY[all.cur]===undefined?'For review only: checking the invoice…':PAY[all.cur]==='none'?'For review only: no invoice has been made for this CV yet. The summary and letter are shortened for the client, as the preview shows; the full text is under Edit':'For review only: the invoice is not paid in full. The summary and letter are shortened for the client, as the preview shows; the full text is under Edit'}
   function guesses(){
     var l=spots();if(!l.length)return'';var bx=el('div',{className:'ask'},[el('h2',{},'Estimates for the client to confirm ('+l.length+')'),el('p',{className:'hint'},'Every download is a review copy with these highlighted, until you settle them here.'),el('div',{className:'row'},[btn('Download the review copy',function(){$('dl').click()},'go'),btn('Send to client',client),btn('Client approved: make the final CV',approve)])]);
     l.forEach(function(x){var i=el(x.whole?'textarea':'input',{value:x.v,rows:3,'aria-label':'Figure for: '+x.text});
@@ -480,8 +480,8 @@
   var mark=function(){var r=HMATS.analyse({lines:plain(),columns:false,pages:made&&now==='cv'?made.pages:undefined,big:d.name},d.jd);return r};
   async function render(){
     if(d.only&&!HMCV.has(d.letter.body)){++turn;++drawn;made=null;$('sc').textContent='';$('vs').textContent='';return $('pages').replaceChildren(el('p',{className:'ask'},'The cover letter will appear here when it is written.'))}
-    var me=++turn;try{var m=await HMCV.make(d,d.design,d.colour,d.limit,now==='letter')}catch(e){console.error(e);$('vs').textContent='The preview could not be made. Please undo the last change.';return}
-    if(me!==turn)return;made=m;var r=mark();$('sc').textContent=r.unreadable||d.only?'':'Score '+r.score+'/100';
+    var me=++turn;OUT++;try{var m=await HMCV.make(d,d.design,d.colour,d.limit,now==='letter')}catch(e){OUT--;console.error(e);$('vs').textContent='The preview could not be made. Please undo the last change.';return}
+    OUT--;if(me!==turn)return;made=m;var r=mark();$('sc').textContent=r.unreadable||d.only?'':'Score '+r.score+'/100';
     $('vs').textContent=now==='letter'?(m.over?'The letter is longer than one page. Cut a few lines.':'One page. This is exactly what will download.'):m.long?'One long page, without breaks. Best for reading on a screen. For printing, choose "Split into pages".':m.over?'This is '+m.pages+' pages, more than your limit. Cut some words, or allow more pages.':m.pages+(m.pages===1?' page':' pages')+'. This is exactly what will download.';
     paint();large();if(document.body.dataset.tab==='check')check()}
   var P,drawn=0;async function paint(){
