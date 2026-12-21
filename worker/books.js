@@ -39,6 +39,9 @@ export class Books extends DurableObject {
     this.sql.exec("UPDATE doc SET state = 'void' WHERE no = ?", no); return { ok: true };
   }
 }
+// How to pay, added whenever an unpaid invoice in Kenya Shillings is emailed. The same words are in payText() in the CV maker.
+const kes = c => 'KES ' + (c / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pay = c => `How to pay\nKindly pay ${kes(c)} by M-Pesa:\n1. Open M-Pesa and choose Lipa na M-Pesa, then Pay Bill.\n2. Business number: 600100\n3. Account number: 0100013353322\n4. Amount: ${kes(c)}\n\nOnce you have paid, please reply to this email with your proof of payment: a screenshot of the M-Pesa confirmation message, or the receipt from Safaricom or Stanbic Bank. We will then send your official receipt.`;
 const json = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
 // The signature and the "Received" stamp for the order receipt (ack.js), as JPEG bytes.
 export async function art(env, studio) {
@@ -79,8 +82,8 @@ export async function books(req, env, url) {
   if (b.do === 'cancel') { const r = await db.cancel(t(b.no, 30)); return json(r.error ? 409 : 200, r) }
   if (b.do === 'send') {
     const v = await db.one(t(b.no, 30)), to = t(b.to, 160), pdf = typeof b.pdf === 'string' ? b.pdf : ''; if (!v || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(to) || !/^JVBER[A-Za-z0-9+/=]+$/.test(pdf) || pdf.length > 4e6) return json(400, { error: 'It could not be sent.' });
-    const first = studio ? v.name : v.name.split(/\s+/)[0], brand = studio ? 'HatiMint Studio' : 'HatiMint', what = v.kind === 'INV' ? 'invoice' : 'receipt', l = [`Hello ${first},`, v.kind === 'INV' ? `Thank you for choosing ${brand}. Your invoice ${v.no} is attached.` : `Thank you for your payment. Your receipt ${v.no} is attached.`, 'If you have a question about it, reply to this email.', 'HatiMint Team'];
-    try { await mail(env, to, `Your ${brand} ${what} ${v.no}`, l.join('\n\n'), `<div style="font:16px/1.55 Arial,sans-serif;color:#14213d;max-width:560px">${l.map(x => `<p>${x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`).join('')}</div>`, { name: v.no + '.pdf', b64: pdf }, studio ? 'HatiMint Studio' : undefined); return json(200, { sent: true }) }
+    const first = studio ? v.name : v.name.split(/\s+/)[0], brand = studio ? 'HatiMint Studio' : 'HatiMint', what = v.kind === 'INV' ? 'invoice' : 'receipt', left = v.kind === 'INV' && v.cur === 'KES' ? v.cents - await db.paid(v.no) : 0, l = [`Hello ${first},`, v.kind === 'INV' ? `Thank you for choosing ${brand}. Your invoice ${v.no} is attached.` : `Thank you for your payment. Your receipt ${v.no} is attached.`, ...(left > 0 ? [pay(left)] : []), 'If you have a question about it, reply to this email.', 'HatiMint Team'];
+    try { await mail(env, to, `Your ${brand} ${what} ${v.no}`, l.join('\n\n'), `<div style="font:16px/1.55 Arial,sans-serif;color:#14213d;max-width:560px">${l.join('\n\n').split(/\n{2,}/).map(x => `<p>${x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/\n/g, '<br>')}</p>`).join('')}</div>`, { name: v.no + '.pdf', b64: pdf }, studio ? 'HatiMint Studio' : undefined); return json(200, { sent: true }) }
     catch (e) { console.error('paper not emailed', e && e.message); return json(200, { sent: false }) }
   }
   return json(400, { error: 'Nothing was sent.' });
