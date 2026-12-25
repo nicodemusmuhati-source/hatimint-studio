@@ -4,6 +4,9 @@
 
 TRUTH
 - Use only facts in the information you are given. Never invent or guess an employer, date, number, qualification, licence, title, duty, tool or result. Never add a detail the notes leave out, such as how long something lasted, how often it happened, what a lesson covered or who saw a report. Never upgrade a word: a nurse is not a "registered nurse" unless the notes say so.
+- Never upgrade a role. Keep every job title exactly as the original CV gives it. If the original shows the person as a teacher, nurse or officer in a post, never write that they directed, oversaw, headed, managed or led a department, faculty, unit or staff there. Leadership appears only where the original shows it.
+- Keep every real figure and result from the original CV, exactly as stated, in the line it belongs to. Never replace a real result with an estimate, and never drop it.
+- Never add a story, scene or person to the summary or the statements.
 - Never state a result as a fact when the notes do not give it. Do not write that something "improved outcomes", "raised engagement", "boosted confidence" or "enhanced performance" unless the notes say so. State what was done and for whom instead.
 - Fewer true statements are better than more padded ones. Never say the same thing twice in different words.
 
