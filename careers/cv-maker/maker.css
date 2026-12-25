@@ -53,3 +53,7 @@ dialog{border:0;border-radius:16px;padding:clamp(20px,3vw,34px);width:min(720px,
 .rp{margin:10px 0 0;display:grid;gap:4px}.rp dt{font-weight:700;margin-top:10px}.rp dd{margin:0;padding:8px 12px;background:#fff;border-left:4px solid var(--t,#1f6f78);border-radius:4px}.ask details summary{cursor:pointer;font-weight:700}
 #db .rp dd{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}#db .pv1{display:block;width:100%;height:auto;margin:10px 0;border:1px solid #c9d6d3;border-radius:6px}#db .pvf{display:grid;gap:8px;min-width:0}#db .pvs{max-height:70vh;overflow:auto}
 #send .ask.rvw{border-left:6px solid #B7791F;background:#FFF8E6}#send .ask.fin{border-left:6px solid #1F6F78;background:#E6F4EF}#send .cln{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:400}#send .cln input{margin-top:5px;width:20px;height:20px;flex:none}
+
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .06s,background-color .06s}button:active:not(:disabled){transform:scale(.96)}button.busy{position:relative;cursor:progress;opacity:.85}button.busy::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.hd.off{opacity:.65;border-style:dashed}.hd .row{align-self:end}
+#pages{transition:opacity .12s}#pages.wait{opacity:.55}

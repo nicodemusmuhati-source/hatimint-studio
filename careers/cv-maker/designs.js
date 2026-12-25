@@ -53,7 +53,7 @@
   var has=function(x){return Array.isArray(x)?x.some(function(y){return typeof y==='string'?y.trim():y&&Object.keys(y).some(function(k){return Array.isArray(y[k])?has(y[k]):String(y[k]||'').trim()})}):!!String(x||'').trim()},clean=function(l){return (l||[]).filter(function(x){return String(x).trim()})};
   var dates=function(j){return [j.f,j.to].filter(function(x){return x&&x.trim()}).join(' – ')};
   function build(d,D,colour,k,opt,tight){
-    var g=tight||1;
+    var g=tight||1,HD=function(k){return head(d,k)};
     var P=COLOURS[colour]||COLOURS[D.col],A=D.ats?'#111111':P[1],T=P[2],T2=P[3]||P[2],LN=P[4]||P[1],ink=D.ats?'#111111':'#1d2430',soft=D.ats?'#222222':'#4a5362',s=(D.size||1)*k,z=function(n){return Math.round(n*s*100)/100},W=595,PH=opt&&opt.high||841.89,mx=D.k==='side'?38:46,base=z(10),sideW=D.sw||(D.side==='left'?158:164),gold=D.gold&&A==='#1F2E4D';
     var full=W-mx*2,mainW=D.k==='side'?full-sideW-(D.line?12:26):D.k==='rail'?full-100:D.k==='label'?full-112:full;
     function H(t,w,side){
@@ -95,18 +95,18 @@
       if(D.ats)return l.map(function(x){return{text:[{text:x.n,bold:true},[''].concat(clean([x.r,x.o,x.c])).join(' | ')],margin:[0,0,0,z(3)]}});
       var c=l.map(function(x){return{width:'*',unbreakable:true,stack:[{text:x.n,bold:true}].concat(clean([x.r,x.o,x.c]).map(function(t){return{text:t,color:soft}})),margin:[0,0,0,z(5)]}});if(side)return c;var o=[];for(var i=0;i<c.length;i+=2)o.push(ind({columnGap:14,columns:[c[i],c[i+1]||{width:'*',text:''}]}));return o};
     var lines=function(l){return clean(l).map(li)},inl=function(l){return ind({text:clean(l).join(D.ats?' | ':'  ·  '),margin:[0,0,0,z(2)]})},two=function(l){l=clean(l);var n=D.grid?3:2,c=[],q=Math.ceil(l.length/n);for(var i=0;i<n;i++)c.push({width:'*',stack:l.slice(i*q,i*q+q).map(li)});return ind({columns:c,columnGap:12})};
-    var extra=[['certs','Certifications'],['tools',d.toolsTitle||'Tools and Systems'],['awards','Awards and Memberships'],['langs','Languages']];
+    var extra=[['certs',HD('certs')],['tools',HD('tools')],['awards',HD('awards')],['langs',HD('langs')]].concat(more(d).map(function(x){return[x.id,HD(x.id)]}));
     // Builds one section, either for the wide column or for the side column.
     var sw=sideW-(D.line?14:26),L=layout(d,D),X={};extra.forEach(function(x){X[x[0]]=x[1]});
     var mk=function(k,side){var w=side?sw:mainW;
-      if(k==='summary'){if(!has(d.summary))return[];if(side)return sec('Professional Summary',[{text:sumt(d)}],w,1);var q=sec('Professional Summary',[D.box?{table:{widths:['*'],body:[[{text:sumt(d),margin:[9,7,9,7]}]]},layout:{defaultBorder:false,fillColor:function(){return T}}}:ind({text:sumt(d)})],w);if(D.box)q[0].stack[1].margin=[0,2,0,0];return q}
-      if(k==='jobs')return has(d.jobs)?sec('Professional Experience',flat(d.jobs.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
-      if(k==='projects')return has(d.projects)?sec('Key Projects',d.projects.filter(function(p){return has([p])}).map(function(p){var t={text:[{text:p.t+(p.t&&!/[.:]$/.test(p.t)?'. ':' '),bold:true},p.d],margin:[0,0,0,z(4)]};return side?t:ind(t)}),w,side):[];
-      if(k==='vol')return has(d.vol)?sec('Volunteering and Community Service',flat(d.vol.filter(function(j){return has([j])}).map(function(j){return job(j,w,side)})),w,side):[];
-      if(k==='edu')return eduL.length?sec('Education',edu(side?1:0),w,side):[];
-      if(k==='refs')return sec('References',people(side?1:0),w,side);
-      if(k==='skills'){if(!has(d.skills))return[];return sec('Core Skills',side?(D.sig?clean(d.skills).map(row):D.tags?clean(d.skills).map(tag):D.chips?clean(d.skills).map(chip):lines(d.skills)):[D.ats?inl(d.skills):two(d.skills)],w,side)}
-      if(!has(d[k]))return[];if(side)return sec(X[k],lines(d[k]),w,1);var l=clean(d[k]);return sec(X[k],k==='certs'||k==='awards'?(D.ats||l.length<4?l.map(function(t){return ind(li(t))}):[two(l)]):[inl(l)],mainW)};
+      if(k==='summary'){if(!has(d.summary))return[];if(side)return sec(HD('summary'),[{text:sumt(d)}],w,1);var q=sec(HD('summary'),[D.box?{table:{widths:['*'],body:[[{text:sumt(d),margin:[9,7,9,7]}]]},layout:{defaultBorder:false,fillColor:function(){return T}}}:ind({text:sumt(d)})],w);if(D.box)q[0].stack[1].margin=[0,2,0,0];return q}
+      if(k==='jobs')return has(d.jobs)?sec(HD('jobs'),flat(d.jobs.filter(function(j){return has([j])}).map(function(j){return job(j,mainW)})),mainW):[];
+      if(k==='projects')return has(d.projects)?sec(HD('projects'),d.projects.filter(function(p){return has([p])}).map(function(p){var t={text:[{text:p.t+(p.t&&!/[.:]$/.test(p.t)?'. ':' '),bold:true},p.d],margin:[0,0,0,z(4)]};return side?t:ind(t)}),w,side):[];
+      if(k==='vol')return has(d.vol)?sec(HD('vol'),flat(d.vol.filter(function(j){return has([j])}).map(function(j){return job(j,w,side)})),w,side):[];
+      if(k==='edu')return eduL.length?sec(HD('edu'),edu(side?1:0),w,side):[];
+      if(k==='refs')return sec(HD('refs'),people(side?1:0),w,side);
+      if(k==='skills'){if(!has(d.skills))return[];return sec(HD('skills'),side?(D.sig?clean(d.skills).map(row):D.tags?clean(d.skills).map(tag):D.chips?clean(d.skills).map(chip):lines(d.skills)):[D.ats?inl(d.skills):two(d.skills)],w,side)}
+      if(!has(d[k]))return[];if(side)return sec(X[k],lines(d[k]),w,1);var l=clean(d[k]);return sec(X[k],k==='certs'||k==='awards'||/^x\d+$/.test(k)?(D.ats||l.length<4?l.map(function(t){return ind(li(t))}):[two(l)]):[inl(l)],mainW)};
     var body=function(side){return L.order.filter(function(k){return !!L.side[k]===!!side}).map(function(k){return mk(k,side)})};
     var name={text:D.caps||D.ats?(d.name||'').toUpperCase():d.name||'',font:D.hf,bold:D.hf!=='Lora',color:D.ats||D.black?ink:A,fontSize:z(D.ats?20:D.k==='side'&&D.mono?23:D.hf==='Mont'?24:27),lineHeight:1.05},role={text:D.rc?(d.role||'').replace(/\s*\|\s*/g,'  ·  ').toUpperCase():d.role||'',bold:!D.black,characterSpacing:D.rc?.5:0,color:gold?'#7A5C14':soft,fontSize:z(D.rc?8.8:10.8),margin:[0,z(3),0,0]};
     var ct=function(al,sep){return{text:contact.join(sep||(D.ats?' | ':'   ·   ')),fontSize:z(9.4),color:soft,alignment:al,margin:[0,z(4),0,0]}},rule=function(lw){return{id:'rule1',canvas:[{type:'line',x1:0,y1:0,x2:full,y2:0,lineWidth:lw,lineColor:A}],margin:[0,z(9),0,z(11)]}};
@@ -146,8 +146,8 @@
       // so no text from another column can be mixed into an achievement.
       var gw=24,lw=full-196-gw,hw=(full-gw)/2,cell=function(l,r,wl,wr,tint){while(l.length&&l[l.length-1].text==='')l.pop();while(r.length&&r[r.length-1].text==='')r.pop();if(!l.length||!r.length)return l.concat(r,[{text:'',fontSize:.1,margin:[0,0,0,gap]}]);
         return[{table:{dontBreakRows:true,widths:[wl,wr],body:[[{stack:l,fillColor:tint===2?T2:undefined,margin:tint===2?[12,z(8),8,z(8)]:[0,tint?z(7):0,gw-10,0]},{stack:r,fillColor:tint===1?T2:undefined,margin:tint===1?[12,z(8),8,z(8)]:tint===2?[14,z(7),0,0]:[0,0,0,0]}]]},layout:{defaultBorder:false,paddingLeft:function(){return 0},paddingRight:function(){return 0},paddingTop:function(){return 0},paddingBottom:function(){return 0}},margin:[0,0,0,gap+z(tint?4:0)]}]};
-      var sk=has(d.skills)?sec('Core Skills',lines(d.skills),180,1):[],su=has(d.summary)?sec('Professional Summary',[{text:sumt(d)}],lw):[];
-      var ed=eduL.length?sec('Education',edu(1),hw-10):[],ex={};extra.forEach(function(x){ex[x[0]]=has(d[x[0]])?sec(x[1],x[0]==='tools'||x[0]==='langs'?[inl(d[x[0]])]:lines(d[x[0]]),hw):[]});var named=(d.refl||[]).some(function(r){return r&&r.n}),rf=named?[]:sec('References',people(1),hw-10);
+      var sk=has(d.skills)?sec(HD('skills'),lines(d.skills),180,1):[],su=has(d.summary)?sec(HD('summary'),[{text:sumt(d)}],lw):[];
+      var ed=eduL.length?sec(HD('edu'),edu(1),hw-10):[],ex={};extra.forEach(function(x){ex[x[0]]=has(d[x[0]])?sec(x[1],x[0]==='tools'||x[0]==='langs'?[inl(d[x[0]])]:lines(d[x[0]]),hw):[]});var named=(d.refl||[]).some(function(r){return r&&r.n}),rf=named?[]:sec(HD('refs'),people(1),hw-10);
       // Side by side only when the two are about the same height. Otherwise each takes the full width, so no page is left half empty.
       var pair=has(d.skills)&&has(d.summary)&&d.skills.length<=Math.max(6,Math.ceil(d.summary.length/46)+2);
       if(d.order){
@@ -158,7 +158,7 @@
           else if(k1==='skills'&&k2==='summary'&&pair){content=content.concat(cell(sk,su,196,'*',2));qi++}
           else if(short(k1)&&short(k2)){content=content.concat(cell(half(k1),half(k2),'*',hw));qi++}
           else content=content.concat(mk(k1))}}
-      else content=top.concat(pair?cell(su,sk,'*',196,1):mk('summary').concat(mk('skills')),mk('jobs'),mk('projects'),mk('vol'),cell(ed.concat(ex.langs,rf),ex.certs.concat(ex.tools,ex.awards),'*',hw),named?mk('refs'):[])}
+      else content=top.concat(pair?cell(su,sk,'*',196,1):mk('summary').concat(mk('skills')),mk('jobs'),mk('projects'),mk('vol'),flat(more(d).map(function(x){return mk(x.id)})),cell(ed.concat(ex.langs,rf),ex.certs.concat(ex.tools,ex.awards),'*',hw),named?mk('refs'):[])}
     else content=top.concat(flat(body(0)));
     while(content.length&&content[content.length-1].text==='')content.pop();
     // Marks the end of the text, so that one long page can be cut to the right length.
@@ -177,11 +177,18 @@
   function round(u){return rounds[u.length+u.slice(-60)]||(rounds[u.length+u.slice(-60)]=new Promise(function(a){var m=new Image();m.onload=function(){var c=document.createElement('canvas'),x;c.width=c.height=360;x=c.getContext('2d');x.beginPath();x.arc(180,180,179,0,7);x.clip();x.drawImage(m,0,0,360,360);a(c.toDataURL('image/png'))};m.onerror=function(){a('')};m.src=u}))}
   // The order of the sections, and which stand in the side column. d.order and d.place hold HatiMint's own choice. Without one, each design keeps its usual order.
   var KEYS=['summary','skills','jobs','projects','edu','certs','tools','awards','langs','vol','refs'],ASIDE={skills:1,edu:1,certs:1,tools:1,awards:1,langs:1,refs:1};
+  // Section headings: the usual name, or the name HatiMint gave it. Sections can be hidden, and new ones added (keys x1, x2, ...).
+  var NAMES={summary:'Professional Summary',skills:'Core Skills',jobs:'Professional Experience',projects:'Key Projects',edu:'Education',certs:'Certifications',tools:'Tools and Systems',awards:'Awards and Memberships',langs:'Languages',vol:'Volunteering and Community Service',refs:'References'};
+  function more(d){return(Array.isArray(d.more)?d.more:[]).filter(function(x){return x&&/^x\d+$/.test(x.id)})}
+  function head(d,k){var m=more(d).filter(function(x){return x.id===k})[0];if(m)return String(m.t||'').trim()||'New Section';var n=d.names&&String(d.names[k]||'').trim();return n||(k==='tools'&&String(d.toolsTitle||'').trim())||NAMES[k]}
+  function hidden(d,k){return!!(d.hide&&d.hide[k])}
+  // A copy of the CV as it is printed: hidden sections emptied, and each added section's lines under its own key.
+  function shown(d){d=JSON.parse(JSON.stringify(d));KEYS.forEach(function(k){if(!hidden(d,k))return;if(k==='refs'){d.refl=[];d.refs=''}else if(k==='summary')d.summary='';else d[k]=[]});more(d).forEach(function(x){d[x.id]=hidden(d,x.id)?[]:String(x.b||'').split('\n').map(function(t){return t.replace(/^\s*[•\-*]\s*/,'').trim()}).filter(Boolean)});return d}
   function layout(d,D){
     if(!D)D=shape(STORE.filter(function(x){return x.id===d.design})[0]||STORE[0],d.format);
-    var usual=D.edu?['summary','edu','jobs','projects','skills','certs','tools','awards','langs','vol','refs']:KEYS,o=(Array.isArray(d.order)?d.order:[]).filter(function(k,i,l){return KEYS.indexOf(k)>=0&&l.indexOf(k)===i}),side={},p=d.place||{};
+    var xs=more(d).map(function(x){return x.id}),ALL=KEYS.concat(xs),usual=(D.edu?['summary','edu','jobs','projects','skills','certs','tools','awards','langs','vol']:KEYS.slice(0,10)).concat(xs,['refs']),o=(Array.isArray(d.order)?d.order:[]).filter(function(k,i,l){return ALL.indexOf(k)>=0&&l.indexOf(k)===i}),side={},p=d.place||{};
     if(!o.length)o=usual.slice();else usual.forEach(function(k,i){if(o.indexOf(k)<0)o.splice(i,0,k)});
-    if(D.k==='side')KEYS.forEach(function(k){if(k!=='jobs'&&(p[k]?p[k]==='side':ASIDE[k]))side[k]=1});
+    if(D.k==='side')ALL.forEach(function(k){if(k!=='jobs'&&(p[k]?p[k]==='side':ASIDE[k]))side[k]=1});
     return{two:D.k==='side',left:D.side==='left',order:o,side:side}}
   // The same design as two columns, one column, or plain text for ATS.
   var kind=function(D){return D.safe?'safe':D.ats?'ats':D.k==='side'?'two':'one'};
@@ -195,7 +202,7 @@
   function light(n){if(Array.isArray(n)){n.forEach(light);return n}if(!n||typeof n!=='object')return n;if(typeof n.text==='string'&&/[\u2039\u203a]/.test(n.text))n.text=runs(n.text);else if(Array.isArray(n.text))n.text=n.text.reduce(function(a,x){if(typeof x==='string'&&/[\u2039\u203a]/.test(x))return a.concat(runs(x));light(x);return a.concat([x])},[]);['stack','columns','content'].forEach(function(k){if(n[k])light(n[k])});if(n.table)light(n.table.body);return n}
   // Makes the PDF, trying slightly smaller or larger text so that it fills, and does not pass, the page limit. Text never goes below about 9.4 pt.
   async function make(d,id,colour,limit,letter){
-    var D=shape(STORE.filter(function(x){return x.id===id})[0]||STORE[0],d.format);if(letter&&D.k!=='one')D=shape(D,'one');await fonts([D.hf,D.bf].concat(D.mono||D.head==='seal'?['Mont']:[]));d=deep(d);if(window.HMCV.clean0&&window.HMCV.clean0())d=JSON.parse(JSON.stringify(d).replace(/[\u2039\u203a]/g,''));if(letter)limit=1;var lock=!!(window.HMCV.lock&&window.HMCV.lock()),rv=!letter&&MK.test(JSON.stringify([d.summary,d.jobs,d.projects,d.vol]));if(d.photo&&!D.ats)d.photo=await round(d.photo);
+    var D=shape(STORE.filter(function(x){return x.id===id})[0]||STORE[0],d.format);if(letter&&D.k!=='one')D=shape(D,'one');await fonts([D.hf,D.bf].concat(D.mono||D.head==='seal'?['Mont']:[]));d=shown(deep(d));if(window.HMCV.clean0&&window.HMCV.clean0())d=JSON.parse(JSON.stringify(d).replace(/[\u2039\u203a]/g,''));if(letter)limit=1;var lock=!!(window.HMCV.lock&&window.HMCV.lock()),rv=!letter&&MK.test(JSON.stringify([d.summary,d.jobs,d.projects,d.vol]));if(d.photo&&!D.ats)d.photo=await round(d.photo);
     // A cover letter under review keeps about 85-90% of its body, ending at a full stop where one falls in that range.
     if(letter&&window.HMCV.cutl&&window.HMCV.cutl()&&has(d.letter&&d.letter.body)){var lw=String(d.letter.body).trim().split(/(\s+)/),wn=lw.filter(function(x){return/\S/.test(x)}).length,lo=Math.floor(wn*.85),hi=Math.floor(wn*.9),c=0,cut=-1,at88=-1;for(var j=0;j<lw.length;j++){if(!/\S/.test(lw[j]))continue;c++;if(c===Math.round(wn*.88))at88=j;if(c>=lo&&c<=hi&&/[.!?]["”’]?$/.test(lw[j]))cut=j}var end=cut>=0?cut:at88;d.letter.body=lw.slice(0,end+1).join('').replace(/[,;:]$/,'').replace(/[.!?]$/,'')+'…';d.letter.cutnote='[Shortened for review. Your full cover letter is ready and will appear here as soon as your payment is complete.]'}
     // Until the client has paid in full, their copies carry about 70% of the summary (ending at a full stop where one falls between 60% and 70%).
@@ -209,5 +216,5 @@
     // A last page with only a few lines looks careless: use slightly smaller text when that saves a page.
     if(best.pages>1&&best.scale>.96){for(var k=i+1;k<sizes.length&&sizes[k][0]>=.96;k++){var less=await run(sizes[k][0],sizes[k][1]);if(less.pages<best.pages){best=less;break}}}
     if(limit)best.over=best.pages>limit;return best}
-  window.HMCV={layout:layout,keys:KEYS,bare:bare,runs:runs,kind:kind,tidy:tidy,deep:deep,store:STORE,colours:COLOURS,make:make,has:has,dates:dates,clean:clean};
+  window.HMCV={names:NAMES,head:head,shown:shown,more:more,layout:layout,keys:KEYS,bare:bare,runs:runs,kind:kind,tidy:tidy,deep:deep,store:STORE,colours:COLOURS,make:make,has:has,dates:dates,clean:clean};
 })();
