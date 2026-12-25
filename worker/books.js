@@ -74,17 +74,23 @@ export async function books(req, env, url) {
   const b = await req.json().catch(() => null); if (!b) return json(400, { error: 'Nothing was sent.' });
   if (b.do === 'invoice') {
     const c = cents(b.amount), day = date(b.day), to = b.to || {}, cv = t(b.cv, 40), data = { to: { name: t(to.name, 120), city: t(to.city, 120), phone: t(to.phone, 80), email: t(to.email, 160) }, item: t(b.item, 200), points: (Array.isArray(b.points) ? b.points : []).slice(0, 8).map(x => t(x, 240)).filter(Boolean), pay: t(b.pay, 300), due: t(b.due, 60) || 'On receipt', ...(studio && b.qty > 1 && b.qty <= 1e6 && Number.isInteger(Number(b.qty)) ? { qty: Number(b.qty) } : {}) };
+    // A second service on the same invoice (the cover letter is its own service), with its own amount.
+    const e = !studio && b.extra && typeof b.extra === 'object' ? { item: t(b.extra.item, 200), points: (Array.isArray(b.extra.points) ? b.extra.points : []).slice(0, 8).map(x => t(x, 240)).filter(Boolean), cents: cents(b.extra.amount) } : null;
+    if (e && (!e.item || !e.cents)) return json(400, { error: 'Type the cover letter\'s amount, or untick it.' });
     if (!c) return json(400, { error: 'Type the amount agreed.' }); if (!day) return json(400, { error: 'Choose the date.' }); if (!data.to.name || !data.item || !/^[\w-]{1,40}$/.test(cv)) return json(400, { error: 'The client\'s name and the service are needed.' });
     // Already paid, in full or in part: the receipt is made in the same step.
-    const now = b.paid === 'full' ? c : b.paid === 'part' ? cents(b.got) : 0;
-    if (b.paid === 'part' && !now) return json(400, { error: 'Type the amount received.' }); if (b.paid === 'part' && now >= c) return json(400, { error: 'The part paid must be less than the amount agreed. Choose "Paid in full" instead.' });
-    return json(200, await db.invoice({ studio, cv, day, cents: c, cur: CUR.includes(b.cur) ? b.cur : 'KES', data, now, how: t(b.how, 40), ref: t(b.ref, 40) }));
+    const now = b.paid === 'full' ? (e ? c + e.cents : c) : b.paid === 'part' ? cents(b.got) : 0;
+    if (b.paid === 'part' && !now) return json(400, { error: 'Type the amount received.' }); 
+    if (e) data.lines = [{ item: data.item, points: data.points, cents: c }, e];
+    const all = e ? c + e.cents : c;
+    if (b.paid === 'part' && now >= all) return json(400, { error: 'The part paid must be less than the total. Choose "Paid in full" instead.' });
+    return json(200, await db.invoice({ studio, cv, day, cents: all, cur: CUR.includes(b.cur) ? b.cur : 'KES', data, now, how: t(b.how, 40), ref: t(b.ref, 40) }));
   }
   if (b.do === 'pay') { const c = cents(b.amount), day = date(b.day); if (!c) return json(400, { error: 'Type the amount received.' }); if (!day) return json(400, { error: 'Choose the date.' }); const r = await db.pay(t(b.no, 30), c, day, t(b.how, 40), t(b.ref, 40)); return json(r.error ? 409 : 200, r) }
   if (b.do === 'cancel') { const r = await db.cancel(t(b.no, 30)); return json(r.error ? 409 : 200, r) }
   if (b.do === 'send') {
     const v = await db.one(t(b.no, 30)), to = t(b.to, 160), pdf = typeof b.pdf === 'string' ? b.pdf : ''; if (!v || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(to) || !/^JVBER[A-Za-z0-9+/=]+$/.test(pdf) || pdf.length > 4e6) return json(400, { error: 'It could not be sent.' });
-    const first = studio ? v.name : v.name.split(/\s+/)[0], brand = studio ? 'HatiMint Studio' : 'HatiMint', what = v.kind === 'INV' ? 'invoice' : 'receipt', left = v.kind === 'INV' && v.cur === 'KES' ? v.cents - await db.paid(v.no) : 0, l = [`Dear ${first},`, left > 0 ? `Thank you for your request. We have reviewed it, and ${costs(JSON.parse(v.data).item, left)} Your invoice ${v.no} is attached.` : v.kind === 'INV' ? `Thank you for choosing ${brand}. Your invoice ${v.no} is attached.` : `Thank you for your payment. Your receipt ${v.no} is attached.`, ...(left > 0 ? [pay(left)] : []), 'If you have a question about it, reply to this email.', 'HatiMint Team'];
+    const first = studio ? v.name : v.name.split(/\s+/)[0], brand = studio ? 'HatiMint Studio' : 'HatiMint', what = v.kind === 'INV' ? 'invoice' : 'receipt', left = v.kind === 'INV' && v.cur === 'KES' ? v.cents - await db.paid(v.no) : 0, l = [`Dear ${first},`, left > 0 ? `Thank you for your request. We have reviewed it, and ${costs(((d0 => d0.lines ? d0.lines.map(x => x.item).join(' and ') : d0.item)(JSON.parse(v.data))), left)} Your invoice ${v.no} is attached.` : v.kind === 'INV' ? `Thank you for choosing ${brand}. Your invoice ${v.no} is attached.` : `Thank you for your payment. Your receipt ${v.no} is attached.`, ...(left > 0 ? [pay(left)] : []), 'If you have a question about it, reply to this email.', 'HatiMint Team'];
     try { await mail(env, to, `Your ${brand} ${what} ${v.no}`, l.join('\n\n'), `<div style="font:16px/1.55 Arial,sans-serif;color:#14213d;max-width:560px">${l.join('\n\n').split(/\n{2,}/).map(x => `<p>${x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/\n/g, '<br>')}</p>`).join('')}</div>`, { name: v.no + '.pdf', b64: pdf }, studio ? 'HatiMint Studio' : undefined); return json(200, { sent: true }) }
     catch (e) { console.error('paper not emailed', e && e.message); return json(200, { sent: false }) }
   }
