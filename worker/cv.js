@@ -3,6 +3,7 @@
 import { job, newId } from './jobs.js';
 import { order, thank, b64 } from './ack.js';
 import { art } from './books.js';
+import { pitch } from './pitch.js';
 const MAX = 10 * 1024 * 1024, FILES = 3;
 const TYPES = {
   pdf: ['application/pdf', [0x25, 0x50, 0x44, 0x46]],
@@ -58,21 +59,23 @@ export async function handle(req, env, ctx) {
   const rows = [['Reference', ref], ['Name', name], ['Email', email], [chat ? 'WhatsApp' : 'Phone or WhatsApp', phone], ['Aiming for', role], ['Applying for a job now', applying === 'yes' ? 'Yes' : applying === 'no' ? 'No' : ''], ['Cover letter wanted', letter === 'yes' ? 'Yes' : letter === 'no' ? 'No' : ''], ['Organisation website', site], ['Needs', needs.join(', ')], ['CV design', style], ['Closing date', by], ['Job advert', advert], ['Files', attachments.map(a => a.filename).join(', ') || 'None attached']].filter(r => r[1]);
   const parts = [['The job description', jd], ['About the organisation', org], ['Anything else from the client', extra]].filter(p => p[1]);
   // Without the copy the email still goes out, only without the button.
-  let id = env.JOBS ? newId() : '';
+  // A cold sales offer (SEO, "errors on your website") is passed on marked, with no copy in the CV maker and no receipt.
+  const sales = !files.length && pitch(role, note);
+  let id = env.JOBS && !sales ? newId() : '';
   if (id) try { await job(env, id).save({ name, email, phone, role, style, by, advert, note, needs, ref, num, applying, jd, org, site, extra, letter }, attachments) } catch (e) { console.error('copy not kept', e && e.message); id = '' }
   const start = id ? `https://${host}/careers/cv-maker/?job=${id}` : '';
   try {
     await env.EMAIL.send({
       to: env.INBOX, from: { email: 'website@hatimintstudio.com', name: 'HatiMint Careers website' }, ...(email ? { replyTo: { email, name } } : {}),
-      subject: `${chat ? `WhatsApp request ${ref}` : 'CV request'}: ${name}${role ? `, ${role}` : ''}`.slice(0, 200),
+      subject: (sales ? `Likely sales pitch: ${name}` : `${chat ? `WhatsApp request ${ref}` : 'CV request'}: ${name}${role ? `, ${role}` : ''}`).slice(0, 200),
       text: rows.map(r => r.join(': ')).join('\n') + `\n\nInstructions from the client:\n${note || 'None given'}\n\n${parts.map(p => `${p[0]}:\n${p[1]}\n\n`).join('')}${start ? `Start this CV, with the details and files already filled in:\n${start}\nThe link works for 30 days and opens only for HatiMint.\n\n` : ''}${how}${chat && email ? '\nOr press Reply to answer by email.' : ''}`,
-      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:640px"><h2 style="color:#1f6f78;margin:0 0 14px">${chat ? 'New WhatsApp request' : 'New CV request'}</h2>${start ? `<p style="margin:0 0 8px"><a href="${start}" style="display:inline-block;background:#1f6f78;color:#ffffff;font-weight:bold;font-size:18px;text-decoration:none;padding:15px 30px;border-radius:30px">Start this CV</a></p><p style="margin:0 0 20px;color:#4a5a6b;font-size:14px">Opens the CV maker with the details and files already filled in. The link works for 30 days and opens only for HatiMint.</p>` : ''}<table cellpadding="0" cellspacing="0" style="font-size:16px">${rows.map(r => `<tr><td style="padding:5px 22px 5px 0;vertical-align:top;color:#4a5a6b;white-space:nowrap">${r[0]}</td><td style="padding:5px 0"><b>${esc(r[1])}</b></td></tr>`).join('')}</table><h3 style="margin:24px 0 6px">Instructions from the client</h3><div style="white-space:pre-wrap;background:#e6f4ef;padding:16px 18px">${esc(note || 'None given')}</div>${parts.map(p => `<h3 style="margin:24px 0 6px">${p[0]}</h3><div style="white-space:pre-wrap;background:#f4f6f8;padding:16px 18px">${esc(p[1])}</div>`).join('')}<p style="color:#4a5a6b">${chatLink ? `<a href="${chatLink}" style="color:#1f6f78;font-weight:bold">Answer ${esc(name)} on WhatsApp</a>` : esc(how)}${chat && email ? `<br>Or press Reply to answer by email.` : ''}</p></div>`,
+      html: `<div style="font:16px/1.5 Arial,sans-serif;color:#14213d;max-width:640px"><h2 style="color:#1f6f78;margin:0 0 14px">${sales ? 'Likely sales pitch' : chat ? 'New WhatsApp request' : 'New CV request'}</h2>${sales ? '<p style="margin:0 0 14px;padding:10px 14px;background:#fff4e0;border-radius:8px">This reads like a cold sales offer (for example SEO or "errors on your website"), not a client order. No order receipt was sent and nothing was added to the CV maker. There is no need to reply.</p>' : ''}${start ? `<p style="margin:0 0 8px"><a href="${start}" style="display:inline-block;background:#1f6f78;color:#ffffff;font-weight:bold;font-size:18px;text-decoration:none;padding:15px 30px;border-radius:30px">Start this CV</a></p><p style="margin:0 0 20px;color:#4a5a6b;font-size:14px">Opens the CV maker with the details and files already filled in. The link works for 30 days and opens only for HatiMint.</p>` : ''}<table cellpadding="0" cellspacing="0" style="font-size:16px">${rows.map(r => `<tr><td style="padding:5px 22px 5px 0;vertical-align:top;color:#4a5a6b;white-space:nowrap">${r[0]}</td><td style="padding:5px 0"><b>${esc(r[1])}</b></td></tr>`).join('')}</table><h3 style="margin:24px 0 6px">Instructions from the client</h3><div style="white-space:pre-wrap;background:#e6f4ef;padding:16px 18px">${esc(note || 'None given')}</div>${parts.map(p => `<h3 style="margin:24px 0 6px">${p[0]}</h3><div style="white-space:pre-wrap;background:#f4f6f8;padding:16px 18px">${esc(p[1])}</div>`).join('')}<p style="color:#4a5a6b">${chatLink ? `<a href="${chatLink}" style="color:#1f6f78;font-weight:bold">Answer ${esc(name)} on WhatsApp</a>` : esc(how)}${chat && email ? `<br>Or press Reply to answer by email.` : ''}</p></div>`,
       attachments: attachments.map(({ role, ...a }) => a),
     });
   } catch (e) { console.error('send failed', e && e.code, e && e.message); if (id) await job(env, id).wipe().catch(() => {}); return json(502, { error: 'unavailable' }) }
   // The signed order receipt, for the page and for the client's email. The request is safe by now, so a fault here only leaves it out.
   let pdf = '';
-  try {
+  if (!sales) try {
     const x = { name, email, phone, role, needs, style, by: /^\d{4}-\d\d-\d\d$/.test(by) ? new Date(by + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : by, files: attachments.length, ref }, u = await order(env, `https://${host}`, x, await art(env).catch(() => null));
     pdf = b64(u); if (email) ctx.waitUntil(thank(env, x, u).catch(e => console.error('order receipt not emailed', e && e.message)));
   } catch (e) { console.error('no order receipt', e && e.message) }
